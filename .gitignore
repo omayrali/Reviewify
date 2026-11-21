@@ -33,3 +33,16 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Prisma
+# Generated client (Prisma 7 writes it to a custom `output` path; regenerate with `npx prisma generate`)
+**/generated/prisma/
+**/src/generated/
+# Local SQLite databases, if ever used for dev
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+# Keep prisma/migrations/ committed — it is the schema history
+
+/prisma/prisma/generated/prisma
