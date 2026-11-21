@@ -1,8 +1,265 @@
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  HR
+  MANAGER
+  EMPLOYEE
+}
+
+enum CycleStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum AssessmentStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum ReopenStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DONE
+}
+
+enum NotificationType {
+  SELF_REMINDER
+  MANAGER_REMINDER
+  REOPEN_DECISION
+}
+
+model Department {
+  id               Int               @id @default(autoincrement())
+  name             String            @unique
+  employees        Employee[]
+  cycleDepartments CycleDepartment[]
+
+  @@map("departments")
+}
+
+model Employee {
+  id             Int             @id @default(autoincrement())
+  fullName       String          @map("full_name")
+  email          String          @unique
+  passwordHash   String          @map("password_hash")
+  role           Role
+  isActive       Boolean         @default(true) @map("is_active")
+  departmentId   Int?            @map("department_id")
+  department     Department?     @relation(fields: [departmentId], references: [id])
+  managerId      Int?            @map("manager_id")
+  manager        Employee?       @relation("ManagerReports", fields: [managerId], references: [id])
+  reports        Employee[]      @relation("ManagerReports")
+  sessions       Session[]
+  reviewsAsStaff Review[]        @relation("ReviewEmployee")
+  reviewsAsLead  Review[]        @relation("ReviewManager")
+  decidedReopens ReopenRequest[] @relation("ReopenDecidedBy")
+
+  @@index([departmentId])
+  @@index([managerId])
+  @@map("employees")
+}
+
+model Cycle {
+  id                     Int               @id @default(autoincrement())
+  name                   String
+  startDate              DateTime          @map("start_date") @db.Date
+  endDate                DateTime          @map("end_date") @db.Date
+  selfAssessmentDeadline DateTime          @map("self_assessment_deadline") @db.Date
+  managerReviewDeadline  DateTime          @map("manager_review_deadline") @db.Date
+  goalsWeight            Int               @default(0) @map("goals_weight")
+  status                 CycleStatus       @default(DRAFT)
+  departments            CycleDepartment[]
+  criteria               CycleCriterion[]
+  reviews                Review[]
+
+  @@map("cycles")
+}
+
+model CycleDepartment {
+  cycleId      Int        @map("cycle_id")
+  departmentId Int        @map("department_id")
+  cycle        Cycle      @relation(fields: [cycleId], references: [id])
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  @@id([cycleId, departmentId])
+  @@map("cycle_departments")
+}
+
+model Criterion {
+  id             Int                    @id @default(autoincrement())
+  name           String                 @unique
+  cycleCriteria  CycleCriterion[]
+  selfRatings    SelfAssessmentRating[]
+  managerRatings ManagerReviewRating[]
+
+  @@map("criteria")
+}
+
+model CycleCriterion {
+  cycleId     Int       @map("cycle_id")
+  criterionId Int       @map("criterion_id")
+  weight      Int
+  cycle       Cycle     @relation(fields: [cycleId], references: [id])
+  criterion   Criterion @relation(fields: [criterionId], references: [id])
+
+  @@id([cycleId, criterionId])
+  @@map("cycle_criteria")
+}
+
+model Review {
+  id             Int             @id @default(autoincrement())
+  cycleId        Int             @map("cycle_id")
+  employeeId     Int             @map("employee_id")
+  managerId      Int             @map("manager_id")
+  cycle          Cycle           @relation(fields: [cycleId], references: [id])
+  employee       Employee        @relation("ReviewEmployee", fields: [employeeId], references: [id])
+  manager        Employee        @relation("ReviewManager", fields: [managerId], references: [id])
+  notifications  Notification[]
+  selfAssessment SelfAssessment?
+  managerReview  ManagerReview?
+  goals          Goal[]
+
+  @@unique([cycleId, employeeId])
+  @@index([managerId])
+  @@index([employeeId])
+  @@map("reviews")
+}
+
+model Notification {
+  id       Int              @id @default(autoincrement())
+  reviewId Int              @map("review_id")
+  type     NotificationType
+  sentAt   DateTime         @default(now()) @map("sent_at") @db.Timestamptz(6)
+  review   Review           @relation(fields: [reviewId], references: [id])
+
+  @@index([reviewId, type])
+  @@map("notifications")
+}
+
+model SelfAssessment {
+  reviewId       Int                    @id @map("review_id")
+  review         Review                 @relation(fields: [reviewId], references: [id])
+  achievements   String?
+  challenges     String?
+  status         AssessmentStatus       @default(DRAFT)
+  submittedAt    DateTime?              @map("submitted_at") @db.Timestamptz(6)
+  ratings        SelfAssessmentRating[]
+  evidenceFiles  EvidenceFile[]
+  reopenRequests ReopenRequest[]
+
+  @@map("self_assessments")
+}
+
+model SelfAssessmentRating {
+  reviewId       Int            @map("review_id")
+  criterionId    Int            @map("criterion_id")
+  score          Int
+  selfAssessment SelfAssessment @relation(fields: [reviewId], references: [reviewId])
+  criterion      Criterion      @relation(fields: [criterionId], references: [id])
+
+  @@id([reviewId, criterionId])
+  @@map("self_assessment_ratings")
+}
+
+model EvidenceFile {
+  id             Int            @id @default(autoincrement())
+  reviewId       Int            @map("review_id")
+  s3Key          String         @unique @map("s3_key")
+  fileName       String         @map("file_name")
+  mimeType       String         @map("mime_type")
+  sizeBytes      Int            @map("size_bytes")
+  uploadedAt     DateTime       @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  selfAssessment SelfAssessment @relation(fields: [reviewId], references: [reviewId])
+
+  @@index([reviewId])
+  @@map("evidence_files")
+}
+
+model ReopenRequest {
+  id             Int            @id @default(autoincrement())
+  reviewId       Int            @map("review_id")
+  reason         String
+  status         ReopenStatus   @default(PENDING)
+  newDeadline    DateTime?      @map("new_deadline") @db.Date
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt      DateTime?      @map("decided_at") @db.Timestamptz(6)
+  decidedById    Int?           @map("decided_by_id")
+  decidedBy      Employee?      @relation("ReopenDecidedBy", fields: [decidedById], references: [id])
+  selfAssessment SelfAssessment @relation(fields: [reviewId], references: [reviewId])
+
+  @@index([reviewId, status])
+  @@map("reopen_requests")
+}
+
+model Goal {
+  id          Int         @id @default(autoincrement())
+  reviewId    Int         @map("review_id")
+  title       String
+  description String?
+  targetDate  DateTime    @map("target_date") @db.Date
+  progressPct Int         @default(0) @map("progress_pct")
+  status      GoalStatus  @default(NOT_STARTED)
+  review      Review      @relation(fields: [reviewId], references: [id])
+  result      GoalResult?
+
+  @@index([reviewId])
+  @@map("goals")
+}
+
+model ManagerReview {
+  reviewId    Int                   @id @map("review_id")
+  review      Review                @relation(fields: [reviewId], references: [id])
+  comments    String?
+  submittedAt DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  ratings     ManagerReviewRating[]
+
+  @@map("manager_reviews")
+}
+
+model ManagerReviewRating {
+  reviewId      Int           @map("review_id")
+  criterionId   Int           @map("criterion_id")
+  score         Int
+  managerReview ManagerReview @relation(fields: [reviewId], references: [reviewId])
+  criterion     Criterion     @relation(fields: [criterionId], references: [id])
+
+  @@id([reviewId, criterionId])
+  @@map("manager_review_ratings")
+}
+
+model GoalResult {
+  goalId      Int  @id @map("goal_id")
+  achievedPct Int  @map("achieved_pct")
+  goal        Goal @relation(fields: [goalId], references: [id])
+
+  @@map("goal_results")
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  employeeId Int      @map("employee_id")
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  refreshJti String   @unique @map("refresh_jti")
+  deviceInfo String?  @map("device_info")
+  revoked    Boolean  @default(false)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([employeeId])
+  @@map("sessions")
 }
