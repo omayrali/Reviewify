@@ -285,3 +285,18 @@ model Session {
   @@index([employeeId])
   @@map("sessions")
 }
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  level      String   @default("info")
+  message    String
+  actor      String?
+  action     String?
+  targetType String?
+  targetId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([actor])
+  @@index([targetType, targetId])
+  @@map("activity_logs")
+}
