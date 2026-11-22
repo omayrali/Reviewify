@@ -31,9 +31,16 @@ enum ReopenStatus {
 }
 
 enum GoalStatus {
-  NOT_STARTED
   IN_PROGRESS
-  DONE
+  ACHIEVED
+  PARTIALLY_ACHIEVED
+  NOT_ACHIEVED
+}
+
+enum Outcome {
+  ACHIEVED
+  PARTIALLY_ACHIEVED
+  NOT_ACHIEVED
 }
 
 enum NotificationType {
@@ -112,7 +119,6 @@ model Criterion {
 model CycleCriterion {
   cycleId     Int       @map("cycle_id")
   criterionId Int       @map("criterion_id")
-  weight      Int
   cycle       Cycle     @relation(fields: [cycleId], references: [id])
   criterion   Criterion @relation(fields: [criterionId], references: [id])
 
@@ -206,18 +212,33 @@ model ReopenRequest {
 }
 
 model Goal {
-  id          Int         @id @default(autoincrement())
-  reviewId    Int         @map("review_id")
+  id          Int        @id @default(autoincrement())
+  reviewId    Int        @map("review_id")
   title       String
   description String?
-  targetDate  DateTime    @map("target_date") @db.Date
-  progressPct Int         @default(0) @map("progress_pct")
-  status      GoalStatus  @default(NOT_STARTED)
-  review      Review      @relation(fields: [reviewId], references: [id])
-  result      GoalResult?
+  targetDate  DateTime   @map("target_date") @db.Date
+  status      GoalStatus @default(IN_PROGRESS)
+  review      Review     @relation(fields: [reviewId], references: [id])
+  subGoals    SubGoal[]
 
   @@index([reviewId])
   @@map("goals")
+}
+
+model SubGoal {
+  id                Int       @id @default(autoincrement())
+  goalId            Int       @map("goal_id")
+  title             String
+  employeeOutcome   Outcome?  @map("employee_outcome")
+  employeeMarkedAt  DateTime? @map("employee_marked_at") @db.Timestamptz(6)
+  managerOutcome    Outcome?  @map("manager_outcome")
+  managerComment    String?   @map("manager_comment")
+  managerVerifiedAt DateTime? @map("manager_verified_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  goal              Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+  @@map("sub_goals")
 }
 
 model ManagerReview {
@@ -241,20 +262,11 @@ model ManagerReviewRating {
   @@map("manager_review_ratings")
 }
 
-model GoalResult {
-  goalId      Int  @id @map("goal_id")
-  achievedPct Int  @map("achieved_pct")
-  goal        Goal @relation(fields: [goalId], references: [id])
-
-  @@map("goal_results")
-}
-
 model Session {
   id         String   @id @default(uuid())
   employeeId Int      @map("employee_id")
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   refreshJti String   @unique @map("refresh_jti")
-  deviceInfo String?  @map("device_info")
   revoked    Boolean  @default(false)
   expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
