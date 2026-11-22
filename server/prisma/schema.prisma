@@ -50,7 +50,7 @@ enum NotificationType {
 }
 
 model Department {
-  id               Int               @id @default(autoincrement())
+  id               String            @id @default(uuid())
   name             String            @unique
   employees        Employee[]
   cycleDepartments CycleDepartment[]
@@ -59,15 +59,15 @@ model Department {
 }
 
 model Employee {
-  id             Int             @id @default(autoincrement())
+  id             String          @id @default(uuid())
   fullName       String          @map("full_name")
   email          String          @unique
   passwordHash   String          @map("password_hash")
   role           Role
   isActive       Boolean         @default(true) @map("is_active")
-  departmentId   Int?            @map("department_id")
+  departmentId   String?         @map("department_id")
   department     Department?     @relation(fields: [departmentId], references: [id])
-  managerId      Int?            @map("manager_id")
+  managerId      String?         @map("manager_id")
   manager        Employee?       @relation("ManagerReports", fields: [managerId], references: [id])
   reports        Employee[]      @relation("ManagerReports")
   sessions       Session[]
@@ -81,7 +81,7 @@ model Employee {
 }
 
 model Cycle {
-  id                     Int               @id @default(autoincrement())
+  id                     String            @id @default(uuid())
   name                   String
   startDate              DateTime          @map("start_date") @db.Date
   endDate                DateTime          @map("end_date") @db.Date
@@ -97,8 +97,8 @@ model Cycle {
 }
 
 model CycleDepartment {
-  cycleId      Int        @map("cycle_id")
-  departmentId Int        @map("department_id")
+  cycleId      String     @map("cycle_id")
+  departmentId String     @map("department_id")
   cycle        Cycle      @relation(fields: [cycleId], references: [id])
   department   Department @relation(fields: [departmentId], references: [id])
 
@@ -107,47 +107,50 @@ model CycleDepartment {
 }
 
 model Criterion {
-  id             Int                    @id @default(autoincrement())
-  name           String                 @unique
-  cycleCriteria  CycleCriterion[]
-  selfRatings    SelfAssessmentRating[]
-  managerRatings ManagerReviewRating[]
+  id            String           @id @default(uuid())
+  name          String           @unique
+  cycleCriteria CycleCriterion[]
 
   @@map("criteria")
 }
 
 model CycleCriterion {
-  cycleId     Int       @map("cycle_id")
-  criterionId Int       @map("criterion_id")
-  cycle       Cycle     @relation(fields: [cycleId], references: [id])
-  criterion   Criterion @relation(fields: [criterionId], references: [id])
+  cycleId        String                 @map("cycle_id")
+  criterionId    String                 @map("criterion_id")
+  cycle          Cycle                  @relation(fields: [cycleId], references: [id])
+  criterion      Criterion              @relation(fields: [criterionId], references: [id])
+  selfRatings    SelfAssessmentRating[]
+  managerRatings ManagerReviewRating[]
 
   @@id([cycleId, criterionId])
   @@map("cycle_criteria")
 }
 
 model Review {
-  id             Int             @id @default(autoincrement())
-  cycleId        Int             @map("cycle_id")
-  employeeId     Int             @map("employee_id")
-  managerId      Int             @map("manager_id")
-  cycle          Cycle           @relation(fields: [cycleId], references: [id])
-  employee       Employee        @relation("ReviewEmployee", fields: [employeeId], references: [id])
-  manager        Employee        @relation("ReviewManager", fields: [managerId], references: [id])
+  id             String                 @id @default(uuid())
+  cycleId        String                 @map("cycle_id")
+  employeeId     String                 @map("employee_id")
+  managerId      String                 @map("manager_id")
+  cycle          Cycle                  @relation(fields: [cycleId], references: [id])
+  employee       Employee               @relation("ReviewEmployee", fields: [employeeId], references: [id])
+  manager        Employee               @relation("ReviewManager", fields: [managerId], references: [id])
   notifications  Notification[]
   selfAssessment SelfAssessment?
   managerReview  ManagerReview?
   goals          Goal[]
+  selfRatings    SelfAssessmentRating[]
+  managerRatings ManagerReviewRating[]
 
   @@unique([cycleId, employeeId])
+  @@unique([id, cycleId])
   @@index([managerId])
   @@index([employeeId])
   @@map("reviews")
 }
 
 model Notification {
-  id       Int              @id @default(autoincrement())
-  reviewId Int              @map("review_id")
+  id       String           @id @default(uuid())
+  reviewId String           @map("review_id")
   type     NotificationType
   sentAt   DateTime         @default(now()) @map("sent_at") @db.Timestamptz(6)
   review   Review           @relation(fields: [reviewId], references: [id])
@@ -157,7 +160,7 @@ model Notification {
 }
 
 model SelfAssessment {
-  reviewId       Int                    @id @map("review_id")
+  reviewId       String                 @id @map("review_id")
   review         Review                 @relation(fields: [reviewId], references: [id])
   achievements   String?
   challenges     String?
@@ -171,19 +174,22 @@ model SelfAssessment {
 }
 
 model SelfAssessmentRating {
-  reviewId       Int            @map("review_id")
-  criterionId    Int            @map("criterion_id")
+  reviewId       String         @map("review_id")
+  cycleId        String         @map("cycle_id")
+  criterionId    String         @map("criterion_id")
   score          Int
   selfAssessment SelfAssessment @relation(fields: [reviewId], references: [reviewId])
-  criterion      Criterion      @relation(fields: [criterionId], references: [id])
+  review         Review         @relation(fields: [reviewId, cycleId], references: [id, cycleId])
+  cycleCriterion CycleCriterion @relation(fields: [cycleId, criterionId], references: [cycleId, criterionId])
 
   @@id([reviewId, criterionId])
+  @@index([cycleId, criterionId])
   @@map("self_assessment_ratings")
 }
 
 model EvidenceFile {
-  id             Int            @id @default(autoincrement())
-  reviewId       Int            @map("review_id")
+  id             String         @id @default(uuid())
+  reviewId       String         @map("review_id")
   s3Key          String         @unique @map("s3_key")
   fileName       String         @map("file_name")
   mimeType       String         @map("mime_type")
@@ -196,14 +202,14 @@ model EvidenceFile {
 }
 
 model ReopenRequest {
-  id             Int            @id @default(autoincrement())
-  reviewId       Int            @map("review_id")
+  id             String         @id @default(uuid())
+  reviewId       String         @map("review_id")
   reason         String
   status         ReopenStatus   @default(PENDING)
   newDeadline    DateTime?      @map("new_deadline") @db.Date
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   decidedAt      DateTime?      @map("decided_at") @db.Timestamptz(6)
-  decidedById    Int?           @map("decided_by_id")
+  decidedById    String?        @map("decided_by_id")
   decidedBy      Employee?      @relation("ReopenDecidedBy", fields: [decidedById], references: [id])
   selfAssessment SelfAssessment @relation(fields: [reviewId], references: [reviewId])
 
@@ -212,13 +218,13 @@ model ReopenRequest {
 }
 
 model Goal {
-  id          Int        @id @default(autoincrement())
-  reviewId    Int        @map("review_id")
+  id          String     @id @default(uuid())
+  reviewId    String     @map("review_id")
   title       String
   description String?
   targetDate  DateTime   @map("target_date") @db.Date
   status      GoalStatus @default(IN_PROGRESS)
-  review      Review     @relation(fields: [reviewId], references: [id])
+  review      Review     @relation(fields: [reviewId], references: [id], onDelete: Cascade)
   subGoals    SubGoal[]
 
   @@index([reviewId])
@@ -226,8 +232,8 @@ model Goal {
 }
 
 model SubGoal {
-  id                Int       @id @default(autoincrement())
-  goalId            Int       @map("goal_id")
+  id                String    @id @default(uuid())
+  goalId            String    @map("goal_id")
   title             String
   employeeOutcome   Outcome?  @map("employee_outcome")
   employeeMarkedAt  DateTime? @map("employee_marked_at") @db.Timestamptz(6)
@@ -242,29 +248,33 @@ model SubGoal {
 }
 
 model ManagerReview {
-  reviewId    Int                   @id @map("review_id")
-  review      Review                @relation(fields: [reviewId], references: [id])
-  comments    String?
-  submittedAt DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(6)
-  ratings     ManagerReviewRating[]
+  reviewId      String                @id @map("review_id")
+  review        Review                @relation(fields: [reviewId], references: [id])
+  comments      String?
+  submittedAt   DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  overallRating Int
+  ratings       ManagerReviewRating[]
 
   @@map("manager_reviews")
 }
 
 model ManagerReviewRating {
-  reviewId      Int           @map("review_id")
-  criterionId   Int           @map("criterion_id")
-  score         Int
-  managerReview ManagerReview @relation(fields: [reviewId], references: [reviewId])
-  criterion     Criterion     @relation(fields: [criterionId], references: [id])
+  reviewId       String         @map("review_id")
+  cycleId        String         @map("cycle_id")
+  criterionId    String         @map("criterion_id")
+  score          Int
+  managerReview  ManagerReview  @relation(fields: [reviewId], references: [reviewId])
+  review         Review         @relation(fields: [reviewId, cycleId], references: [id, cycleId])
+  cycleCriterion CycleCriterion @relation(fields: [cycleId, criterionId], references: [cycleId, criterionId])
 
   @@id([reviewId, criterionId])
+  @@index([cycleId, criterionId])
   @@map("manager_review_ratings")
 }
 
 model Session {
   id         String   @id @default(uuid())
-  employeeId Int      @map("employee_id")
+  employeeId String   @map("employee_id")
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   refreshJti String   @unique @map("refresh_jti")
   revoked    Boolean  @default(false)
