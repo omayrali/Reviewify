@@ -20,7 +20,7 @@ export const allModules = [authModule, cycleOrgModule, selfAssessmentModule, rev
 
 export const createApp = (modules = []) => {
   validateEnv();
-  smtpService.checkSMTP();
+  smtpService.checkEmailService();
 
   const app = express();
 
