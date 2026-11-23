@@ -1,5 +1,8 @@
 import { createTransport } from "nodemailer";
 
+import { InternalServerErrorException } from "../utils/errorHandler.util.js";
+import { serverLogger } from "../utils/logger.util.js";
+
 export class SmtpService {
   constructor() {
     this.transporter = createTransport({
@@ -15,9 +18,11 @@ export class SmtpService {
   async checkSMTP() {
     try {
       await this.transporter.verify();
-      console.log("SMTP service is ready");
+      serverLogger.info("SMTP service is ready");
+      return true;
     } catch (error) {
-      console.log(`SMTP Service Error: ${error}`);
+      serverLogger.error({ err: error }, "SMTP service error");
+      return false;
     }
   }
 
@@ -29,9 +34,10 @@ export class SmtpService {
         html,
         subject,
       });
-      console.log(`Email sent successfully to ${to} with subject: ${subject}`);
+      serverLogger.info({ to, subject }, "Email sent");
     } catch (error) {
-      console.log(`SMTP Error: ${error}`);
+      serverLogger.error({ err: error, to, subject }, "Failed to send email");
+      throw new InternalServerErrorException("Failed to send email", { cause: error });
     }
   }
 }

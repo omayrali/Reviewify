@@ -1,5 +1,5 @@
 import "dotenv/config";
 
-import { bootstrap } from "./src/app.js";
+import { bootstrap } from "./src/bootstrap.js";
 
 bootstrap();

@@ -5,11 +5,15 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@aws-sdk/client-cloudwatch-logs": "^3.1171.0",
     "@aws-sdk/client-dynamodb": "^3.1171.0",
+    "@aws-sdk/client-lambda": "^3.1171.0",
     "@aws-sdk/client-s3": "^3.1171.0",
     "@aws-sdk/lib-dynamodb": "^3.1171.0",
     "@aws-sdk/s3-request-presigner": "^3.1171.0",
