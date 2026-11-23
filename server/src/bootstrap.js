@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
+import { doubleCsrfProtection } from "./common/middlewares/csrf.middleware.js";
 import { errorHandler, notFoundHandler } from "./common/middlewares/error.middleware.js";
 import { globalLimiter } from "./common/middlewares/rateLimit.middleware.js";
 import { serverLogger } from "./common/utils/logger.util.js";
@@ -30,6 +31,7 @@ export const createApp = (modules = []) => {
     }),
   );
   app.use(cookieParser());
+  app.use(doubleCsrfProtection);
   app.use(express.json());
   app.use(globalLimiter);
 

@@ -1,4 +1,4 @@
-import { ACCESS_COOKIE_NAME } from "../constants/index.js";
+import { ACCESS_COOKIE_NAME, AUTH_MESSAGES } from "../constants/index.js";
 import { decodeToken } from "../services/token.service.js";
 import {
   ForbiddenException,
@@ -18,13 +18,13 @@ export const authenticate = (req, _res, next) => {
   }
 
   if (!token) {
-    throw new UnauthorizedException("Authentication required");
+    throw new UnauthorizedException(AUTH_MESSAGES.AUTHENTICATION_REQUIRED);
   }
 
-  const { id, email, role, jti, iat, exp } = decodeToken({ token, type: "access" });
+  const { id, email, role, sid, jti, iat, exp } = decodeToken({ token, type: "access" });
 
   req.user = { id, email, role };
-  req.decoded = { jti, iat, exp };
+  req.decoded = { sid, jti, iat, exp };
 
   next();
 };
@@ -32,13 +32,11 @@ export const authenticate = (req, _res, next) => {
 export const authorize = (...roles) => {
   return (req, _res, next) => {
     if (!req.user) {
-      throw new UnauthorizedException("Authentication required");
+      throw new UnauthorizedException(AUTH_MESSAGES.AUTHENTICATION_REQUIRED);
     }
 
     if (!roles.includes(req.user.role)) {
-      throw new ForbiddenException(
-        "You don't have permission to access this resource",
-      );
+      throw new ForbiddenException(AUTH_MESSAGES.FORBIDDEN);
     }
 
     next();
