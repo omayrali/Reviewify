@@ -5,4 +5,6 @@ export const AUTH_MESSAGES = Object.freeze({
   LOGIN_SUCCESS: "Logged in successfully",
   CSRF_TOKEN_CREATED: "CSRF token created",
   INVALID_CSRF_TOKEN: "Invalid or missing CSRF token",
+  PROFILE_FETCHED: "Profile fetched successfully",
+  ACCOUNT_NOT_FOUND: "Account not found or deactivated",
 });

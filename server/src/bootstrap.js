@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
+import { API_PREFIX } from "./common/constants/index.js";
 import { doubleCsrfProtection } from "./common/middlewares/csrf.middleware.js";
 import { errorHandler, notFoundHandler } from "./common/middlewares/error.middleware.js";
 import { globalLimiter } from "./common/middlewares/rateLimit.middleware.js";
@@ -38,7 +39,7 @@ export const createApp = (modules = []) => {
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
   for (const { path, router } of modules) {
-    app.use(path, router);
+    app.use(`${API_PREFIX}${path}`, router);
   }
 
   app.use(notFoundHandler);

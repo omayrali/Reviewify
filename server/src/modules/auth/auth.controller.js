@@ -20,3 +20,9 @@ export const getCsrfToken = (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.CSRF_TOKEN_CREATED, data: { csrfToken } });
 };
+
+export const getMe = async (req, res) => {
+  const employee = await authService.getMe(req.user.id);
+
+  successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.PROFILE_FETCHED, data: { employee } });
+};
