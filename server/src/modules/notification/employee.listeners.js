@@ -1,5 +1,6 @@
 import { serverLogger } from "../../common/utils/logger.util.js";
-import { EVENTS, emitter } from "../../common/events/emitter.js";
+import { EVENTS } from "../../common/constants/index.js";
+import { emitter } from "../../common/events/emitter.js";
 
 const onReopenDecided = async (payload) => {
   serverLogger.info(

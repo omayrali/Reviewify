@@ -5,9 +5,15 @@ const REQUIRED = [
   "JWT_ACCESS_EXP",
   "JWT_REFRESH_SECRET",
   "JWT_REFRESH_EXP",
+  "CSRF_SECRET",
   "AWS_REGION",
   "EVIDENCE_BUCKET",
   "CORS_ORIGIN",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "MAIL_FROM",
 ];
 
 export const validateEnv = () => {

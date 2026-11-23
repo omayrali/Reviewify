@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
+
 import jwt from "jsonwebtoken";
-import { nanoid } from "nanoid";
 
 import {
   InternalServerErrorException,
@@ -39,24 +40,40 @@ export const verifyToken = ({ token, type = "access" }) => {
 };
 
 export const decodeToken = ({ token, type = "access" }) => {
-  const { id, email, role, jti, iat } = verifyToken({ token, type });
-  return { id, email, role, jti, iat };
+  const { id, email, role, sid, jti, iat, exp } = verifyToken({ token, type });
+  return { id, email, role, sid, jti, iat, exp };
 };
 
-export const generateTokens = ({ id, email, role }) => {
-  const jti = nanoid(25);
-  const payload = { id, email, role };
+const readTokenInfo = (token) => {
+  const { jti, iat, exp } = jwt.decode(token);
+
+  return {
+    jti,
+    issuedAt: new Date(iat * 1000),
+    expiresAt: new Date(exp * 1000),
+  };
+};
+
+export const generateTokens = ({ id, email, role, sessionId }) => {
+  const payload = { id, email, role, sid: sessionId };
 
   const accessToken = generateToken({
     payload,
-    options: { jwtid: jti, expiresIn: tokenExpiry.access },
+    options: { jwtid: randomUUID(), expiresIn: tokenExpiry.access },
   });
 
   const refreshToken = generateToken({
     type: "refresh",
     payload,
-    options: { jwtid: jti, expiresIn: tokenExpiry.refresh },
+    options: { jwtid: randomUUID(), expiresIn: tokenExpiry.refresh },
   });
 
-  return { accessToken, refreshToken };
+  return {
+    accessToken,
+    refreshToken,
+    tokensInfo: {
+      access: readTokenInfo(accessToken),
+      refresh: readTokenInfo(refreshToken),
+    },
+  };
 };

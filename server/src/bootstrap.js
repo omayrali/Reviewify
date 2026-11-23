@@ -3,8 +3,11 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 
+import { API_PREFIX } from "./common/constants/index.js";
+import { doubleCsrfProtection } from "./common/middlewares/csrf.middleware.js";
 import { errorHandler, notFoundHandler } from "./common/middlewares/error.middleware.js";
 import { globalLimiter } from "./common/middlewares/rateLimit.middleware.js";
+import { smtpService } from "./common/services/smtp.service.js";
 import { serverLogger } from "./common/utils/logger.util.js";
 import { validateEnv } from "./configs/env.config.js";
 import { authModule } from "./modules/auth/auth.routes.js";
@@ -17,6 +20,7 @@ export const allModules = [authModule, cycleOrgModule, selfAssessmentModule, rev
 
 export const createApp = (modules = []) => {
   validateEnv();
+  smtpService.checkSMTP();
 
   const app = express();
 
@@ -30,13 +34,14 @@ export const createApp = (modules = []) => {
     }),
   );
   app.use(cookieParser());
+  app.use(doubleCsrfProtection);
   app.use(express.json());
   app.use(globalLimiter);
 
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
   for (const { path, router } of modules) {
-    app.use(path, router);
+    app.use(`${API_PREFIX}${path}`, router);
   }
 
   app.use(notFoundHandler);

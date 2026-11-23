@@ -1,5 +1,6 @@
 import { serverLogger } from "../../common/utils/logger.util.js";
-import { EVENTS, emitter } from "../../common/events/emitter.js";
+import { EVENTS } from "../../common/constants/index.js";
+import { emitter } from "../../common/events/emitter.js";
 
 const onReopenRequested = async (payload) => {
   serverLogger.info({ event: EVENTS.REOPEN_REQUESTED, payload }, "Manager notified: reopen requested");

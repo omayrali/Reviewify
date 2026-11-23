@@ -1,14 +1,22 @@
+import { SEVEN_DAYS, THIRTY_MINUTES } from "../common/constants/index.js";
 
-export const ACCESS_COOKIE_OPTION ={
-  maxAge: 30 * 60 * 1000,
+const isDevelopment = process.env.NODE_ENV === "development";
+
+const baseCookieOptions = {
   httpOnly: true,
-  secure: true,
-  sameSite: 'none',
+  secure: !isDevelopment,
+  sameSite: isDevelopment ? "lax" : "none",
+  path: "/",
 };
 
-export const REFRESH_COOKIE_OPTION= {
-  maxAge: 60 * 60 * 24 * 7 * 1000,
-  httpOnly: true,
-  secure: true,
-  sameSite: 'none',
+export const ACCESS_COOKIE_OPTION = {
+  ...baseCookieOptions,
+  maxAge: THIRTY_MINUTES,
 };
+
+export const REFRESH_COOKIE_OPTION = {
+  ...baseCookieOptions,
+  maxAge: SEVEN_DAYS,
+};
+
+export const CSRF_COOKIE_OPTION = baseCookieOptions;

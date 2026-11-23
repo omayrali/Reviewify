@@ -1,9 +1,8 @@
 import { rateLimit } from "express-rate-limit";
 import { StatusCodes } from "http-status-codes";
 
+import { TEN_MINUTES } from "../constants/index.js";
 import { errorRes } from "../utils/response.util.js";
-
-const TEN_MINUTES = 10 * 60 * 1000;
 
 const createLimiter = ({ windowMs, limit, message }) =>
   rateLimit({
