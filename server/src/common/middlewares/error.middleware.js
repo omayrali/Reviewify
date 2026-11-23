@@ -1,15 +1,10 @@
 import { StatusCodes } from "http-status-codes";
 import { MulterError } from "multer";
 
+import { MULTER_MESSAGES } from "../constants/index.js";
 import { HttpException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 import { errorRes } from "../utils/response.util.js";
-
-const MULTER_MESSAGES = {
-  LIMIT_FILE_SIZE: "File is too large",
-  LIMIT_FILE_COUNT: "Too many files",
-  LIMIT_UNEXPECTED_FILE: "Unexpected file field",
-};
 
 export const notFoundHandler = (req, res) => {
   errorRes({ res, status: StatusCodes.NOT_FOUND, message: `Cannot ${req.method} ${req.originalUrl}` });
