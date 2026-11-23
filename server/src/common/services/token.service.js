@@ -39,8 +39,8 @@ export const verifyToken = ({ token, type = "access" }) => {
 };
 
 export const decodeToken = ({ token, type = "access" }) => {
-  const { id, email, role, jti, iat } = verifyToken({ token, type });
-  return { id, email, role, jti, iat };
+  const { id, email, role, jti, iat, exp } = verifyToken({ token, type });
+  return { id, email, role, jti, iat, exp };
 };
 
 export const generateTokens = ({ id, email, role }) => {
