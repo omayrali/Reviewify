@@ -1,1 +1,1 @@
-export { EVENTS, emitEvent } from "./emitter.js";
+export { EVENTS, EVENT_SOURCE, emitEvent, runLocalEvent } from "./emitter.js";

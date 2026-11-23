@@ -11,6 +11,8 @@ DB_INSTANCE_ID=reviewfy-db
 
 aws s3 mb "s3://$EVIDENCE_BUCKET" 2>/dev/null || echo "bucket exists"
 
+aws events create-event-bus --name "${EVENT_BUS_NAME:-reviewify-events}" >/dev/null 2>&1 || echo "event bus exists"
+
 aws logs create-log-group --log-group-name "$LOG_GROUP" 2>/dev/null || echo "log group exists"
 aws logs create-log-stream --log-group-name "$LOG_GROUP" --log-stream-name "$LOG_STREAM" 2>/dev/null || echo "log stream exists"
 
