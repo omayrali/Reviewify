@@ -9,6 +9,11 @@ const REQUIRED = [
   "AWS_REGION",
   "EVIDENCE_BUCKET",
   "CORS_ORIGIN",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "MAIL_FROM",
 ];
 
 export const validateEnv = () => {

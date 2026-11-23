@@ -7,6 +7,7 @@ import { API_PREFIX } from "./common/constants/index.js";
 import { doubleCsrfProtection } from "./common/middlewares/csrf.middleware.js";
 import { errorHandler, notFoundHandler } from "./common/middlewares/error.middleware.js";
 import { globalLimiter } from "./common/middlewares/rateLimit.middleware.js";
+import { smtpService } from "./common/services/smtp.service.js";
 import { serverLogger } from "./common/utils/logger.util.js";
 import { validateEnv } from "./configs/env.config.js";
 import { authModule } from "./modules/auth/auth.routes.js";
@@ -19,6 +20,7 @@ export const allModules = [authModule, cycleOrgModule, selfAssessmentModule, rev
 
 export const createApp = (modules = []) => {
   validateEnv();
+  smtpService.checkSMTP();
 
   const app = express();
 

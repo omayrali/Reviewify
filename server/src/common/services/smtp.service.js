@@ -3,16 +3,22 @@ import { createTransport } from "nodemailer";
 import { InternalServerErrorException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 
+const createSmtpTransport = () => {
+  const auth = {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  };
+
+  return createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT),
+    auth,
+  });
+};
+
 export class SmtpService {
   constructor() {
-    this.transporter = createTransport({
-      port: Number(process.env.SMTP_PORT),
-      service: process.env.SMTP_SERVICE,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+    this.transporter = createSmtpTransport();
   }
 
   async checkSMTP() {
@@ -29,7 +35,7 @@ export class SmtpService {
   async sendMail({ to, subject, html }) {
     try {
       await this.transporter.sendMail({
-        from: process.env.SMTP_USER,
+        from: process.env.MAIL_FROM,
         to,
         html,
         subject,
