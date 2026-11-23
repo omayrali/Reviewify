@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "53057982-92e1-4428-8652-d85ef257c623",
     "name": "Reviewify API",
-    "description": "Select the \"Reviewify Local\" environment.\n\nOrder: Get CSRF Token \u2192 Login \u2192 Get CSRF Token again. The CSRF token is tied to the access token, so get a new one after login and after every refresh.\n\nEvery POST, PUT, PATCH and DELETE request needs the header x-csrf-token: {{csrfToken}}.",
+    "description": "Select the \"Reviewify Local\" environment.\n\nOrder: Get CSRF Token \u2192 Login \u2192 Get CSRF Token again. The CSRF token is tied to the session, so get a new one after every login. Refresh keeps the same session, so the token stays valid.\n\nEvery POST, PUT, PATCH and DELETE request needs the header x-csrf-token: {{csrfToken}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -114,6 +114,47 @@
           }
         },
         {
+          "name": "Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tokens refreshed\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"accessToken\", pm.cookies.get(\"accessToken\"));",
+                  "pm.environment.set(\"refreshToken\", pm.cookies.get(\"refreshToken\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Issues new access and refresh tokens in the same session. The CSRF token stays valid."
+          }
+        },
+        {
           "name": "Me",
           "request": {
             "method": "GET",
@@ -131,6 +172,48 @@
               ]
             },
             "description": "Returns the logged-in employee. Needs Login first."
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Logged out\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.environment.unset(\"accessToken\");",
+                  "pm.environment.unset(\"refreshToken\");",
+                  "pm.environment.unset(\"csrfToken\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revokes the session and clears the access, refresh and CSRF cookies. Works even if the access token has expired."
           }
         }
       ]

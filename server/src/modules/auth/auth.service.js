@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { AUTH_MESSAGES } from "../../common/constants/index.js";
 import { prisma } from "../../common/database/prisma.js";
 import { securityService } from "../../common/services/security.service.js";
-import { generateTokens } from "../../common/services/token.service.js";
+import { decodeToken, generateTokens } from "../../common/services/token.service.js";
 import { UnauthorizedException } from "../../common/utils/errorHandler.util.js";
 
 export const login = async ({ email, password }) => {
@@ -76,4 +76,93 @@ export const getMe = async (employeeId) => {
     department: employee.department,
     manager: employee.manager,
   };
+};
+
+const revokeSession = async (sessionId) => {
+  await prisma.session.update({
+    where: { id: sessionId },
+    data: { revoked: true },
+  });
+};
+
+export const refresh = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new UnauthorizedException(AUTH_MESSAGES.AUTHENTICATION_REQUIRED);
+  }
+
+  const { sid, jti } = decodeToken({ token: refreshToken, type: "refresh" });
+
+  if (!sid) {
+    throw new UnauthorizedException(AUTH_MESSAGES.SESSION_EXPIRED);
+  }
+
+  const session = await prisma.session.findUnique({
+    where: { id: sid },
+    include: { employee: true },
+  });
+
+  if (!session || session.revoked || session.expiresAt < new Date()) {
+    throw new UnauthorizedException(AUTH_MESSAGES.SESSION_EXPIRED);
+  }
+
+  if (session.refreshJti !== jti) {
+    await revokeSession(session.id);
+    throw new UnauthorizedException(AUTH_MESSAGES.SESSION_EXPIRED);
+  }
+
+  const { employee } = session;
+
+  if (!employee.isActive) {
+    await revokeSession(session.id);
+    throw new UnauthorizedException(AUTH_MESSAGES.ACCOUNT_NOT_FOUND);
+  }
+
+  const tokens = generateTokens({
+    id: employee.id,
+    email: employee.email,
+    role: employee.role,
+    sessionId: session.id,
+  });
+
+  const { count } = await prisma.session.updateMany({
+    where: { id: session.id, refreshJti: jti, revoked: false },
+    data: {
+      refreshJti: tokens.tokensInfo.refresh.jti,
+      expiresAt: tokens.tokensInfo.refresh.expiresAt,
+    },
+  });
+
+  if (count === 0) {
+    await revokeSession(session.id);
+    throw new UnauthorizedException(AUTH_MESSAGES.SESSION_EXPIRED);
+  }
+
+  return {
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  };
+};
+
+export const logout = async (refreshToken) => {
+  if (!refreshToken) {
+    return;
+  }
+
+  let sessionId;
+
+  try {
+    const { sid } = decodeToken({ token: refreshToken, type: "refresh" });
+    sessionId = sid;
+  } catch {
+    return;
+  }
+
+  if (!sessionId) {
+    return;
+  }
+
+  await prisma.session.updateMany({
+    where: { id: sessionId, revoked: false },
+    data: { revoked: true },
+  });
 };

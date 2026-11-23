@@ -7,4 +7,7 @@ export const AUTH_MESSAGES = Object.freeze({
   INVALID_CSRF_TOKEN: "Invalid or missing CSRF token",
   PROFILE_FETCHED: "Profile fetched successfully",
   ACCOUNT_NOT_FOUND: "Account not found or deactivated",
+  SESSION_EXPIRED: "Session expired, please log in again",
+  TOKENS_REFRESHED: "Tokens refreshed successfully",
+  LOGOUT_SUCCESS: "Logged out successfully",
 });

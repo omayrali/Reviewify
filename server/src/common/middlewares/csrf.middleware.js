@@ -1,16 +1,23 @@
 import { doubleCsrf } from "csrf-csrf";
+import jwt from "jsonwebtoken";
 
 import { CSRF_COOKIE_OPTION } from "../../configs/cookie.config.js";
-import { ACCESS_COOKIE_NAME, CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from "../constants/index.js";
+import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, REFRESH_COOKIE_NAME } from "../constants/index.js";
 
 const getSessionIdentifier = (req) => {
-  const accessToken = req.cookies[ACCESS_COOKIE_NAME];
+  const refreshToken = req.cookies[REFRESH_COOKIE_NAME];
 
-  if (!accessToken) {
+  if (!refreshToken) {
     return "anonymous";
   }
 
-  return accessToken;
+  const decoded = jwt.decode(refreshToken);
+
+  if (!decoded || !decoded.sid) {
+    return "anonymous";
+  }
+
+  return decoded.sid;
 };
 
 export const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
