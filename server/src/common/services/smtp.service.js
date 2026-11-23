@@ -1,33 +1,37 @@
+import axios from "axios";
+import { MailtrapTransport } from "mailtrap";
 import { createTransport } from "nodemailer";
 
+import { EMAIL_MESSAGES, MAILTRAP_ACCOUNTS_URL, TEN_SECONDS } from "../constants/index.js";
 import { InternalServerErrorException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 
-const createSmtpTransport = () => {
-  const auth = {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  };
-
-  return createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    auth,
-  });
+const createMailTransport = () => {
+  return createTransport(
+    MailtrapTransport({
+      token: process.env.MAILTRAP_API_TOKEN,
+      sandbox: true,
+      sandboxId: Number(process.env.MAILTRAP_INBOX_ID),
+    }),
+  );
 };
 
 export class SmtpService {
   constructor() {
-    this.transporter = createSmtpTransport();
+    this.transporter = createMailTransport();
   }
 
-  async checkSMTP() {
+  async checkEmailService() {
     try {
-      await this.transporter.verify();
-      serverLogger.info("SMTP service is ready");
+      await axios.get(MAILTRAP_ACCOUNTS_URL, {
+        headers: { "Api-Token": process.env.MAILTRAP_API_TOKEN },
+        timeout: TEN_SECONDS,
+      });
+
+      serverLogger.info(EMAIL_MESSAGES.SERVICE_READY);
       return true;
     } catch (error) {
-      serverLogger.error({ err: error }, "SMTP service error");
+      serverLogger.error({ err: error }, EMAIL_MESSAGES.SERVICE_ERROR);
       return false;
     }
   }
@@ -40,10 +44,10 @@ export class SmtpService {
         html,
         subject,
       });
-      serverLogger.info({ to, subject }, "Email sent");
+      serverLogger.info({ to, subject }, EMAIL_MESSAGES.SENT);
     } catch (error) {
-      serverLogger.error({ err: error, to, subject }, "Failed to send email");
-      throw new InternalServerErrorException("Failed to send email", { cause: error });
+      serverLogger.error({ err: error, to, subject }, EMAIL_MESSAGES.SEND_FAILED);
+      throw new InternalServerErrorException(EMAIL_MESSAGES.SEND_FAILED, { cause: error });
     }
   }
 }

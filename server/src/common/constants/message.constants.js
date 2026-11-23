@@ -17,3 +17,10 @@ export const AUTH_MESSAGES = Object.freeze({
   NEW_PASSWORD_SAME: "New password must be different from the current password",
   PASSWORD_CHANGED: "Password changed successfully",
 });
+
+export const EMAIL_MESSAGES = Object.freeze({
+  SERVICE_READY: "Email service is ready",
+  SERVICE_ERROR: "Email service error",
+  SENT: "Email sent",
+  SEND_FAILED: "Failed to send email",
+});
