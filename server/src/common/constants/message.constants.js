@@ -10,4 +10,10 @@ export const AUTH_MESSAGES = Object.freeze({
   SESSION_EXPIRED: "Session expired, please log in again",
   TOKENS_REFRESHED: "Tokens refreshed successfully",
   LOGOUT_SUCCESS: "Logged out successfully",
+  PASSWORD_REQUIRED: "Password is required",
+  CURRENT_PASSWORD_REQUIRED: "Current password is required",
+  NEW_PASSWORD_TOO_SHORT: "New password must be at least 8 characters",
+  CURRENT_PASSWORD_INCORRECT: "Current password is incorrect",
+  NEW_PASSWORD_SAME: "New password must be different from the current password",
+  PASSWORD_CHANGED: "Password changed successfully",
 });

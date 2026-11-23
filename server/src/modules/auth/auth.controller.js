@@ -77,3 +77,14 @@ export const logout = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.LOGOUT_SUCCESS });
 };
+
+export const changePassword = async (req, res) => {
+  await authService.changePassword({
+    employeeId: req.user.id,
+    sessionId: req.decoded.sid,
+    currentPassword: req.body.currentPassword,
+    newPassword: req.body.newPassword,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.PASSWORD_CHANGED });
+};

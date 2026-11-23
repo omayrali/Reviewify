@@ -3,8 +3,14 @@ import { randomUUID } from "node:crypto";
 import { AUTH_MESSAGES } from "../../common/constants/index.js";
 import { prisma } from "../../common/database/prisma.js";
 import { securityService } from "../../common/services/security.service.js";
-import { decodeToken, generateTokens } from "../../common/services/token.service.js";
-import { UnauthorizedException } from "../../common/utils/errorHandler.util.js";
+import {
+  decodeToken,
+  generateTokens,
+} from "../../common/services/token.service.js";
+import {
+  BadRequestException,
+  UnauthorizedException,
+} from "../../common/utils/errorHandler.util.js";
 
 export const login = async ({ email, password }) => {
   const employee = await prisma.employee.findUnique({
@@ -15,7 +21,10 @@ export const login = async ({ email, password }) => {
     throw new UnauthorizedException(AUTH_MESSAGES.INVALID_CREDENTIALS);
   }
 
-  const passwordMatches = await securityService.verify(employee.passwordHash, password);
+  const passwordMatches = await securityService.verify(
+    employee.passwordHash,
+    password,
+  );
   if (!passwordMatches) {
     throw new UnauthorizedException(AUTH_MESSAGES.INVALID_CREDENTIALS);
   }
@@ -165,4 +174,44 @@ export const logout = async (refreshToken) => {
     where: { id: sessionId, revoked: false },
     data: { revoked: true },
   });
+};
+
+export const changePassword = async ({
+  employeeId,
+  sessionId,
+  currentPassword,
+  newPassword,
+}) => {
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+  });
+
+  if (!employee || !employee.isActive) {
+    throw new UnauthorizedException(AUTH_MESSAGES.ACCOUNT_NOT_FOUND);
+  }
+
+  const currentPasswordMatches = await securityService.verify(
+    employee.passwordHash,
+    currentPassword,
+  );
+  if (!currentPasswordMatches) {
+    throw new UnauthorizedException(AUTH_MESSAGES.CURRENT_PASSWORD_INCORRECT);
+  }
+
+  if (currentPassword === newPassword) {
+    throw new BadRequestException(AUTH_MESSAGES.NEW_PASSWORD_SAME);
+  }
+
+  const passwordHash = await securityService.hash(newPassword);
+
+  await prisma.$transaction([
+    prisma.employee.update({
+      where: { id: employeeId },
+      data: { passwordHash },
+    }),
+    prisma.session.updateMany({
+      where: { employeeId, revoked: false, id: { not: sessionId } },
+      data: { revoked: true },
+    }),
+  ]);
 };
