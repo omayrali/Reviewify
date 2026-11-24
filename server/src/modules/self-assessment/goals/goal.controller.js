@@ -1,0 +1,60 @@
+import { StatusCodes } from "http-status-codes";
+
+import { GOAL_MESSAGES } from "../../../common/constants/index.js";
+import { successRes } from "../../../common/utils/response.util.js";
+import * as goalService from "./goal.service.js";
+
+export const listGoals = async (req, res) => {
+  const goals = await goalService.listGoals({
+    user: req.user,
+    reviewId: req.query.reviewId,
+    page: req.query.page,
+    limit: req.query.limit,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.LIST_FETCHED, data: goals });
+};
+
+export const getGoal = async (req, res) => {
+  const goal = await goalService.getGoal({
+    user: req.user,
+    goalId: req.params.goalId,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.FETCHED, data: { goal } });
+};
+
+export const createGoal = async (req, res) => {
+  const goal = await goalService.createGoal({
+    user: req.user,
+    reviewId: req.body.reviewId,
+    title: req.body.title,
+    description: req.body.description,
+    targetDate: req.body.targetDate,
+    subGoals: req.body.subGoals,
+  });
+
+  successRes({ res, status: StatusCodes.CREATED, message: GOAL_MESSAGES.CREATED, data: { goal } });
+};
+
+export const updateGoal = async (req, res) => {
+  const goal = await goalService.updateGoal({
+    user: req.user,
+    goalId: req.params.goalId,
+    title: req.body.title,
+    description: req.body.description,
+    targetDate: req.body.targetDate,
+    status: req.body.status,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.UPDATED, data: { goal } });
+};
+
+export const deleteGoal = async (req, res) => {
+  await goalService.deleteGoal({
+    user: req.user,
+    goalId: req.params.goalId,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.DELETED });
+};

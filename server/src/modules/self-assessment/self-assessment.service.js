@@ -30,7 +30,7 @@ import {
   NotFoundException,
 } from "../../common/utils/errorHandler.util.js";
 
-const getReviewContext = async (reviewId) => {
+export const getReviewContext = async (reviewId) => {
   const context = await callModule("cycle-org", "getReviewContext", {
     reviewId,
   });
