@@ -46,3 +46,6 @@ lerna-debug.log*
 # Keep prisma/migrations/ committed — it is the schema history
 
 /prisma/prisma/generated/prisma
+
+# Floci local data
+infra/floci/data/
