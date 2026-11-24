@@ -739,6 +739,110 @@
             },
             "description": "A goal must keep at least one sub-goal."
           }
+        },
+        {
+          "name": "Set Employee Outcome",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeOutcome\": \"ACHIEVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId/employee-outcome",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId",
+                "employee-outcome"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Log in as the review's employee. ACHIEVED, PARTIALLY_ACHIEVED or NOT_ACHIEVED. Only until the self-assessment deadline."
+          }
+        },
+        {
+          "name": "Set Manager Outcome",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerOutcome\": \"ACHIEVED\",\n  \"managerComment\": \"Well done.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId/manager-outcome",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId",
+                "manager-outcome"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Log in as the review's manager. managerComment is optional."
+          }
         }
       ]
     }

@@ -9,13 +9,17 @@ import {
   deleteSubGoal,
   getGoal,
   listGoals,
+  setEmployeeOutcome,
+  setManagerOutcome,
   updateGoal,
   updateSubGoal,
 } from "./goal.controller.js";
 import {
   createGoalSchema,
+  employeeOutcomeSchema,
   goalIdParamsSchema,
   listGoalsQuerySchema,
+  managerOutcomeSchema,
   subGoalBodySchema,
   subGoalParamsSchema,
   updateGoalSchema,
@@ -57,4 +61,18 @@ goalRouter.delete(
   authenticate,
   validate({ params: subGoalParamsSchema }),
   deleteSubGoal,
+);
+
+goalRouter.patch(
+  "/:goalId/sub-goals/:subGoalId/employee-outcome",
+  authenticate,
+  validate({ params: subGoalParamsSchema, body: employeeOutcomeSchema }),
+  setEmployeeOutcome,
+);
+
+goalRouter.patch(
+  "/:goalId/sub-goals/:subGoalId/manager-outcome",
+  authenticate,
+  validate({ params: subGoalParamsSchema, body: managerOutcomeSchema }),
+  setManagerOutcome,
 );

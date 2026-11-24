@@ -9,6 +9,7 @@ import {
   ROLES,
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
+import { EVENTS, emitEvent } from "../../../common/events/index.js";
 import { assertReviewAccess } from "../../../common/utils/access.util.js";
 import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
 import {
@@ -300,6 +301,93 @@ export const deleteSubGoal = async ({ user, goalId, subGoalId }) => {
     action: ACTIVITY_ACTIONS.SUB_GOAL_DELETED,
     message: ACTIVITY_MESSAGES.SUB_GOAL_DELETED,
     subGoalId,
+  });
+
+  return updatedGoal;
+};
+
+const assertEmployeeCanMarkOutcome = (cycle) => {
+  const deadlinePassed = startOfTodayUtc() > new Date(cycle.selfAssessmentDeadline);
+
+  if (deadlinePassed) {
+    throw new ConflictException(GOAL_MESSAGES.EMPLOYEE_OUTCOME_LOCKED);
+  }
+};
+
+const allSubGoalsMarkedByEmployee = (subGoals) => {
+  return subGoals.every((subGoal) => subGoal.employeeOutcome);
+};
+
+export const setEmployeeOutcome = async ({ user, goalId, subGoalId, employeeOutcome }) => {
+  const { goal, context } = await loadGoalWithContext(goalId);
+  assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+  assertCycleActive(context.cycle);
+  assertEmployeeCanMarkOutcome(context.cycle);
+
+  await findSubGoal({ goalId, subGoalId });
+
+  const wasReadyBefore = allSubGoalsMarkedByEmployee(goal.subGoals);
+
+  const updatedGoal = await prisma.$transaction(async (tx) => {
+    await tx.subGoal.update({
+      where: { id: subGoalId },
+      data: { employeeOutcome, employeeMarkedAt: new Date() },
+    });
+    return recalculateGoalStatus(tx, goalId);
+  });
+
+  await logSubGoalActivity({
+    user,
+    action: ACTIVITY_ACTIONS.SUB_GOAL_EMPLOYEE_OUTCOME_SET,
+    message: ACTIVITY_MESSAGES.SUB_GOAL_EMPLOYEE_OUTCOME_SET,
+    subGoalId,
+  });
+
+  const isReadyNow = allSubGoalsMarkedByEmployee(updatedGoal.subGoals);
+
+  if (!wasReadyBefore && isReadyNow) {
+    await emitEvent(EVENTS.GOALS_READY_FOR_VERIFICATION, {
+      reviewId: context.review.id,
+      employeeId: context.review.employeeId,
+      managerId: context.review.managerId,
+      goalId,
+      goalTitle: updatedGoal.title,
+    });
+  }
+
+  return updatedGoal;
+};
+
+export const setManagerOutcome = async ({ user, goalId, subGoalId, managerOutcome, managerComment }) => {
+  const { context } = await loadGoalWithContext(goalId);
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+  assertCycleActive(context.cycle);
+
+  const subGoal = await findSubGoal({ goalId, subGoalId });
+
+  const updatedGoal = await prisma.$transaction(async (tx) => {
+    await tx.subGoal.update({
+      where: { id: subGoalId },
+      data: { managerOutcome, managerComment, managerVerifiedAt: new Date() },
+    });
+    return recalculateGoalStatus(tx, goalId);
+  });
+
+  await logSubGoalActivity({
+    user,
+    action: ACTIVITY_ACTIONS.SUB_GOAL_MANAGER_OUTCOME_SET,
+    message: ACTIVITY_MESSAGES.SUB_GOAL_MANAGER_OUTCOME_SET,
+    subGoalId,
+  });
+
+  await emitEvent(EVENTS.SUBGOAL_MARKED, {
+    reviewId: context.review.id,
+    employeeId: context.review.employeeId,
+    managerId: context.review.managerId,
+    goalId,
+    subGoalId,
+    subGoalTitle: subGoal.title,
+    managerOutcome,
   });
 
   return updatedGoal;

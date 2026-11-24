@@ -89,3 +89,26 @@ export const deleteSubGoal = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.SUB_GOAL_DELETED, data: { goal } });
 };
+
+export const setEmployeeOutcome = async (req, res) => {
+  const goal = await goalService.setEmployeeOutcome({
+    user: req.user,
+    goalId: req.params.goalId,
+    subGoalId: req.params.subGoalId,
+    employeeOutcome: req.body.employeeOutcome,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.EMPLOYEE_OUTCOME_SAVED, data: { goal } });
+};
+
+export const setManagerOutcome = async (req, res) => {
+  const goal = await goalService.setManagerOutcome({
+    user: req.user,
+    goalId: req.params.goalId,
+    subGoalId: req.params.subGoalId,
+    managerOutcome: req.body.managerOutcome,
+    managerComment: req.body.managerComment,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.MANAGER_OUTCOME_SAVED, data: { goal } });
+};

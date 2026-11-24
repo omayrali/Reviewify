@@ -55,6 +55,8 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SUB_GOAL_ADDED: "Sub-goal added",
   SUB_GOAL_UPDATED: "Sub-goal updated",
   SUB_GOAL_DELETED: "Sub-goal deleted",
+  SUB_GOAL_EMPLOYEE_OUTCOME_SET: "Employee marked a sub-goal outcome",
+  SUB_GOAL_MANAGER_OUTCOME_SET: "Manager verified a sub-goal",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -87,4 +89,8 @@ export const GOAL_MESSAGES = Object.freeze({
   SUB_GOAL_UPDATED: "Sub-goal updated successfully",
   SUB_GOAL_DELETED: "Sub-goal deleted successfully",
   LAST_SUB_GOAL: "A goal must keep at least one sub-goal",
+  EMPLOYEE_OUTCOME_SAVED: "Sub-goal outcome saved",
+  MANAGER_OUTCOME_SAVED: "Sub-goal verified",
+  EMPLOYEE_OUTCOME_LOCKED: "Sub-goal outcomes can't be changed after the self-assessment deadline",
+  COMMENT_TOO_LONG: "Comment must be at most 1000 characters",
 });
