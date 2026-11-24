@@ -18,3 +18,20 @@ export const REOPEN_STATUS = Object.freeze({
 export const SCORE_MIN = 1;
 export const SCORE_MAX = 5;
 export const ASSESSMENT_TEXT_MAX_LENGTH = 5000;
+
+export const GOAL_STATUS = Object.freeze({
+  IN_PROGRESS: "IN_PROGRESS",
+  ACHIEVED: "ACHIEVED",
+  PARTIALLY_ACHIEVED: "PARTIALLY_ACHIEVED",
+  NOT_ACHIEVED: "NOT_ACHIEVED",
+});
+
+export const OUTCOME = Object.freeze({
+  ACHIEVED: "ACHIEVED",
+  PARTIALLY_ACHIEVED: "PARTIALLY_ACHIEVED",
+  NOT_ACHIEVED: "NOT_ACHIEVED",
+});
+
+export const GOAL_TITLE_MIN_LENGTH = 3;
+export const GOAL_TITLE_MAX_LENGTH = 150;
+export const GOAL_DESCRIPTION_MAX_LENGTH = 1000;

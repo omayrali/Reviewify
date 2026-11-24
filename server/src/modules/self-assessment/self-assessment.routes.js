@@ -4,6 +4,7 @@ import { authenticate } from "../../common/middlewares/auth.middleware.js";
 import { uploadEvidence as uploadEvidenceFiles } from "../../common/middlewares/upload.middleware.js";
 import { validate } from "../../common/middlewares/validation.middleware.js";
 import { EVIDENCE_FIELD_NAME } from "../../common/constants/index.js";
+import { goalRouter } from "./goals/goal.routes.js";
 import {
   deleteEvidence,
   getEvidenceLink,
@@ -15,6 +16,8 @@ import {
 import { evidenceParamsSchema, reviewIdParamsSchema, saveDraftSchema } from "./self-assessment.validation.js";
 
 const router = Router();
+
+router.use("/goals", goalRouter);
 
 router.get("/:reviewId", authenticate, validate({ params: reviewIdParamsSchema }), getSelfAssessment);
 

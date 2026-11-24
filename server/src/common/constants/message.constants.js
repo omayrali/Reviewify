@@ -60,3 +60,9 @@ export const EVIDENCE_MESSAGES = Object.freeze({
   TOO_MANY_FILES: "A self-assessment can have at most 5 evidence files",
   S3_DELETE_FAILED: "Failed to delete evidence file from S3",
 });
+
+export const GOAL_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Goals fetched successfully",
+  FETCHED: "Goal fetched successfully",
+  NOT_FOUND: "Goal not found",
+});

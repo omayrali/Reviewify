@@ -25,12 +25,10 @@ export const getPaginationArgs = ({ page, limit }) => {
 
 export const buildPage = ({ items, total, page, limit }) => {
   return {
-    data: { items },
-    metadata: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    },
+    items,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
   };
 };
