@@ -492,6 +492,44 @@
               ]
             }
           }
+        },
+        {
+          "name": "Create Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"title\": \"Lead the Q1 planning\",\n  \"description\": \"Own the planning sessions.\",\n  \"targetDate\": \"2026-12-20\",\n  \"subGoals\": [\n    {\n      \"title\": \"Draft the roadmap\"\n    },\n    {\n      \"title\": \"Present it to the team\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals"
+              ]
+            },
+            "description": "Log in as the review's manager. Replace reviewId with a review id from the seed output."
+          }
         }
       ]
     }

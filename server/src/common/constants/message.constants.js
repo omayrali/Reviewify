@@ -49,6 +49,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
   EVIDENCE_UPLOADED: "Evidence uploaded",
   EVIDENCE_DELETED: "Evidence deleted",
+  GOAL_CREATED: "Goal created",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -65,4 +66,11 @@ export const GOAL_MESSAGES = Object.freeze({
   LIST_FETCHED: "Goals fetched successfully",
   FETCHED: "Goal fetched successfully",
   NOT_FOUND: "Goal not found",
+  CREATED: "Goal created successfully",
+  CYCLE_NOT_ACTIVE: "Goals can only be changed while the cycle is active",
+  TARGET_DATE_AFTER_CYCLE_END: "The target date can't be after the cycle ends",
+  TITLE_LENGTH: "Title must be between 3 and 150 characters",
+  DESCRIPTION_TOO_LONG: "Description must be at most 1000 characters",
+  SUB_GOAL_REQUIRED: "A goal needs at least one sub-goal",
+  INVALID_DATE: "Date must be in YYYY-MM-DD format",
 });

@@ -23,3 +23,16 @@ export const getGoal = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.FETCHED, data: { goal } });
 };
+
+export const createGoal = async (req, res) => {
+  const goal = await goalService.createGoal({
+    user: req.user,
+    reviewId: req.body.reviewId,
+    title: req.body.title,
+    description: req.body.description,
+    targetDate: req.body.targetDate,
+    subGoals: req.body.subGoals,
+  });
+
+  successRes({ res, status: StatusCodes.CREATED, message: GOAL_MESSAGES.CREATED, data: { goal } });
+};
