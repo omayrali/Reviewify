@@ -1,0 +1,207 @@
+import {
+  ACTIVITY_ACTIONS,
+  ACTIVITY_MESSAGES,
+  ACTIVITY_TARGETS,
+  ASSESSMENT_STATUS,
+  CYCLE_STATUS,
+  REOPEN_STATUS,
+  ROLES,
+  SELF_ASSESSMENT_MESSAGES,
+} from "../../common/constants/index.js";
+import { prisma } from "../../common/database/prisma.js";
+import { callModule } from "../../common/modules/call-module.js";
+// import { assertReviewAccess } from "../../common/utils/access.util.js";
+import { startOfTodayUtc } from "../../common/utils/date.util.js";
+import { activityLogger } from "../../common/utils/logger.util.js";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from "../../common/utils/errorHandler.util.js";
+
+const getReviewContext = async (reviewId) => {
+  const context = await callModule("cycle-org", "getReviewContext", { reviewId });
+
+  if (!context) {
+    throw new NotFoundException(SELF_ASSESSMENT_MESSAGES.REVIEW_NOT_FOUND);
+  }
+
+  return context;
+};
+
+const findSelfAssessment = (reviewId) => {
+  return prisma.selfAssessment.findUnique({
+    where: { reviewId },
+    include: {
+      ratings: { select: { criterionId: true, score: true } },
+      evidenceFiles: { select: { id: true, fileName: true, mimeType: true, sizeBytes: true } },
+    },
+  });
+};
+
+const getEffectiveDeadline = async (reviewId, cycle) => {
+  const latestApprovedReopen = await prisma.reopenRequest.findFirst({
+    where: { reviewId, status: REOPEN_STATUS.APPROVED },
+    orderBy: { decidedAt: "desc" },
+  });
+
+  if (latestApprovedReopen && latestApprovedReopen.newDeadline) {
+    return new Date(latestApprovedReopen.newDeadline);
+  }
+
+  return new Date(cycle.selfAssessmentDeadline);
+};
+
+const getEditState = ({ cycle, status, effectiveDeadline }) => {
+  const cycleIsActive = cycle.status === CYCLE_STATUS.ACTIVE;
+  const isDraft = status === ASSESSMENT_STATUS.DRAFT;
+  const deadlineNotPassed = startOfTodayUtc() <= effectiveDeadline;
+
+  const canEdit = cycleIsActive && isDraft && deadlineNotPassed;
+  const isLocked = cycleIsActive && !canEdit;
+
+  return { canEdit, isLocked };
+};
+
+const buildResponse = ({ selfAssessment, context, effectiveDeadline }) => {
+  const status = selfAssessment ? selfAssessment.status : ASSESSMENT_STATUS.DRAFT;
+  const { canEdit, isLocked } = getEditState({ cycle: context.cycle, status, effectiveDeadline });
+
+  return {
+    reviewId: context.review.id,
+    status,
+    achievements: selfAssessment ? selfAssessment.achievements : null,
+    challenges: selfAssessment ? selfAssessment.challenges : null,
+    submittedAt: selfAssessment ? selfAssessment.submittedAt : null,
+    ratings: selfAssessment ? selfAssessment.ratings : [],
+    evidenceFiles: selfAssessment ? selfAssessment.evidenceFiles : [],
+    effectiveDeadline,
+    canEdit,
+    isLocked,
+    criteria: context.criteria,
+  };
+};
+
+const assertCanEdit = ({ selfAssessment, context, effectiveDeadline }) => {
+  const status = selfAssessment ? selfAssessment.status : ASSESSMENT_STATUS.DRAFT;
+  const { canEdit } = getEditState({ cycle: context.cycle, status, effectiveDeadline });
+
+  if (!canEdit) {
+    throw new ConflictException(SELF_ASSESSMENT_MESSAGES.NOT_EDITABLE);
+  }
+};
+
+const assertRatingsBelongToCycle = (ratings, criteria) => {
+  const cycleCriterionIds = criteria.map((criterion) => criterion.id);
+  const ratedCriterionIds = ratings.map((rating) => rating.criterionId);
+
+  const duplicates = ratedCriterionIds.filter((id, index) => ratedCriterionIds.indexOf(id) !== index);
+  if (duplicates.length > 0) {
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.DUPLICATE_CRITERIA, {
+      details: [...new Set(duplicates)].map((criterionId) => ({ criterionId })),
+    });
+  }
+
+  const invalid = ratedCriterionIds.filter((id) => !cycleCriterionIds.includes(id));
+  if (invalid.length > 0) {
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.INVALID_CRITERIA, {
+      details: invalid.map((criterionId) => ({ criterionId })),
+    });
+  }
+};
+
+export const getSelfAssessment = async ({ user, reviewId }) => {
+  const context = await getReviewContext(reviewId);
+  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR] });
+
+  const selfAssessment = await findSelfAssessment(reviewId);
+  const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
+
+  return buildResponse({ selfAssessment, context, effectiveDeadline });
+};
+
+export const saveDraft = async ({ user, reviewId, achievements, challenges, ratings }) => {
+  const context = await getReviewContext(reviewId);
+  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+
+  const existing = await findSelfAssessment(reviewId);
+  const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
+  assertCanEdit({ selfAssessment: existing, context, effectiveDeadline });
+
+  if (ratings) {
+    assertRatingsBelongToCycle(ratings, context.criteria);
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.selfAssessment.upsert({
+      where: { reviewId },
+      create: { reviewId, achievements, challenges },
+      update: { achievements, challenges },
+    });
+
+    if (!ratings) {
+      return;
+    }
+
+    for (const rating of ratings) {
+      await tx.selfAssessmentRating.upsert({
+        where: { reviewId_criterionId: { reviewId, criterionId: rating.criterionId } },
+        create: {
+          reviewId,
+          cycleId: context.cycle.id,
+          criterionId: rating.criterionId,
+          score: rating.score,
+        },
+        update: { score: rating.score },
+      });
+    }
+  });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.SELF_ASSESSMENT_DRAFT_SAVED,
+    targetType: ACTIVITY_TARGETS.SELF_ASSESSMENT,
+    targetId: reviewId,
+    message: ACTIVITY_MESSAGES.SELF_ASSESSMENT_DRAFT_SAVED,
+  });
+
+  const selfAssessment = await findSelfAssessment(reviewId);
+  return buildResponse({ selfAssessment, context, effectiveDeadline });
+};
+
+export const submitSelfAssessment = async ({ user, reviewId }) => {
+  const context = await getReviewContext(reviewId);
+  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+
+  const selfAssessment = await findSelfAssessment(reviewId);
+  const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
+  assertCanEdit({ selfAssessment, context, effectiveDeadline });
+
+  const ratedCriterionIds = selfAssessment ? selfAssessment.ratings.map((rating) => rating.criterionId) : [];
+  const missingCriteria = context.criteria.filter((criterion) => !ratedCriterionIds.includes(criterion.id));
+
+  if (missingCriteria.length > 0) {
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.MISSING_RATINGS, {
+      details: missingCriteria.map((criterion) => ({ criterionId: criterion.id, name: criterion.name })),
+    });
+  }
+
+  if (!selfAssessment.achievements || selfAssessment.achievements.trim() === "") {
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_REQUIRED);
+  }
+
+  const submitted = await prisma.selfAssessment.update({
+    where: { reviewId },
+    data: { status: ASSESSMENT_STATUS.SUBMITTED, submittedAt: new Date() },
+  });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.SELF_ASSESSMENT_SUBMITTED,
+    targetType: ACTIVITY_TARGETS.SELF_ASSESSMENT,
+    targetId: reviewId,
+    message: ACTIVITY_MESSAGES.SELF_ASSESSMENT_SUBMITTED,
+  });
+
+  return { status: submitted.status, submittedAt: submitted.submittedAt };
+};

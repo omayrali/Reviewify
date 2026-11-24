@@ -24,3 +24,27 @@ export const EMAIL_MESSAGES = Object.freeze({
   SENT: "Email sent",
   SEND_FAILED: "Failed to send email",
 });
+
+export const ACCESS_MESSAGES = Object.freeze({
+  REVIEW_ACCESS_DENIED: "You don't have access to this review",
+});
+
+export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
+  REVIEW_NOT_FOUND: "Review not found",
+  FETCHED: "Self-assessment fetched successfully",
+  DRAFT_SAVED: "Self-assessment draft saved",
+  SUBMITTED: "Self-assessment submitted",
+  NOT_EDITABLE: "This self-assessment can no longer be edited",
+  INVALID_CRITERIA: "Some criteria don't belong to this review's cycle",
+  DUPLICATE_CRITERIA: "Each criterion can only be rated once",
+  MISSING_RATINGS: "Every criterion must be rated before submitting",
+  ACHIEVEMENTS_REQUIRED: "Achievements are required before submitting",
+  SCORE_RANGE: "Score must be a whole number from 1 to 5",
+  TEXT_TOO_LONG: "Text must be at most 5000 characters",
+});
+
+export const ACTIVITY_MESSAGES = Object.freeze({
+  SAVE_FAILED: "Failed to save activity log",
+  SELF_ASSESSMENT_DRAFT_SAVED: "Self-assessment draft saved",
+  SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
+});
