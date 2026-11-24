@@ -6,10 +6,14 @@ export const ACTIVITY_ACTIONS = Object.freeze({
   GOAL_CREATED: "GOAL_CREATED",
   GOAL_UPDATED: "GOAL_UPDATED",
   GOAL_DELETED: "GOAL_DELETED",
+  SUB_GOAL_ADDED: "SUB_GOAL_ADDED",
+  SUB_GOAL_UPDATED: "SUB_GOAL_UPDATED",
+  SUB_GOAL_DELETED: "SUB_GOAL_DELETED",
 });
 
 export const ACTIVITY_TARGETS = Object.freeze({
   SELF_ASSESSMENT: "SelfAssessment",
   EVIDENCE_FILE: "EvidenceFile",
   GOAL: "Goal",
+  SUB_GOAL: "SubGoal",
 });

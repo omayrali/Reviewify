@@ -52,6 +52,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   GOAL_CREATED: "Goal created",
   GOAL_UPDATED: "Goal updated",
   GOAL_DELETED: "Goal deleted",
+  SUB_GOAL_ADDED: "Sub-goal added",
+  SUB_GOAL_UPDATED: "Sub-goal updated",
+  SUB_GOAL_DELETED: "Sub-goal deleted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -79,4 +82,9 @@ export const GOAL_MESSAGES = Object.freeze({
   DELETED: "Goal deleted successfully",
   NOTHING_TO_UPDATE: "Send at least one field to update",
   STATUS_BEFORE_DEADLINE: "The goal status can only be set after the self-assessment deadline",
+  SUB_GOAL_NOT_FOUND: "Sub-goal not found",
+  SUB_GOAL_ADDED: "Sub-goal added successfully",
+  SUB_GOAL_UPDATED: "Sub-goal updated successfully",
+  SUB_GOAL_DELETED: "Sub-goal deleted successfully",
+  LAST_SUB_GOAL: "A goal must keep at least one sub-goal",
 });

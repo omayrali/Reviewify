@@ -5,6 +5,7 @@ import {
   CYCLE_STATUS,
   GOAL_MESSAGES,
   GOAL_STATUS,
+  OUTCOME,
   ROLES,
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
@@ -177,4 +178,129 @@ export const deleteGoal = async ({ user, goalId }) => {
     targetId: goalId,
     message: ACTIVITY_MESSAGES.GOAL_DELETED,
   });
+};
+
+const getEffectiveOutcome = (subGoal) => {
+  if (subGoal.managerOutcome) {
+    return subGoal.managerOutcome;
+  }
+  return subGoal.employeeOutcome;
+};
+
+export const calculateGoalStatus = (subGoals) => {
+  const outcomes = subGoals.map(getEffectiveOutcome);
+
+  if (outcomes.some((outcome) => !outcome)) {
+    return GOAL_STATUS.IN_PROGRESS;
+  }
+
+  if (outcomes.every((outcome) => outcome === OUTCOME.ACHIEVED)) {
+    return GOAL_STATUS.ACHIEVED;
+  }
+
+  if (outcomes.every((outcome) => outcome === OUTCOME.NOT_ACHIEVED)) {
+    return GOAL_STATUS.NOT_ACHIEVED;
+  }
+
+  return GOAL_STATUS.PARTIALLY_ACHIEVED;
+};
+
+const recalculateGoalStatus = async (tx, goalId) => {
+  const subGoals = await tx.subGoal.findMany({ where: { goalId } });
+
+  return tx.goal.update({
+    where: { id: goalId },
+    data: { status: calculateGoalStatus(subGoals) },
+    include: goalInclude,
+  });
+};
+
+const findSubGoal = async ({ goalId, subGoalId }) => {
+  const subGoal = await prisma.subGoal.findFirst({
+    where: { id: subGoalId, goalId },
+  });
+
+  if (!subGoal) {
+    throw new NotFoundException(GOAL_MESSAGES.SUB_GOAL_NOT_FOUND);
+  }
+
+  return subGoal;
+};
+
+const loadGoalForManager = async ({ user, goalId }) => {
+  const { goal, context } = await loadGoalWithContext(goalId);
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+  assertCycleActive(context.cycle);
+  return goal;
+};
+
+const logSubGoalActivity = async ({ user, action, message, subGoalId }) => {
+  await activityLogger({
+    actor: user.id,
+    action,
+    targetType: ACTIVITY_TARGETS.SUB_GOAL,
+    targetId: subGoalId,
+    message,
+  });
+};
+
+export const addSubGoal = async ({ user, goalId, title }) => {
+  await loadGoalForManager({ user, goalId });
+
+  const { subGoal, goal } = await prisma.$transaction(async (tx) => {
+    const created = await tx.subGoal.create({ data: { goalId, title } });
+    const updatedGoal = await recalculateGoalStatus(tx, goalId);
+    return { subGoal: created, goal: updatedGoal };
+  });
+
+  await logSubGoalActivity({
+    user,
+    action: ACTIVITY_ACTIONS.SUB_GOAL_ADDED,
+    message: ACTIVITY_MESSAGES.SUB_GOAL_ADDED,
+    subGoalId: subGoal.id,
+  });
+
+  return goal;
+};
+
+export const updateSubGoal = async ({ user, goalId, subGoalId, title }) => {
+  await loadGoalForManager({ user, goalId });
+  await findSubGoal({ goalId, subGoalId });
+
+  await prisma.subGoal.update({
+    where: { id: subGoalId },
+    data: { title },
+  });
+
+  await logSubGoalActivity({
+    user,
+    action: ACTIVITY_ACTIONS.SUB_GOAL_UPDATED,
+    message: ACTIVITY_MESSAGES.SUB_GOAL_UPDATED,
+    subGoalId,
+  });
+
+  return findGoal(goalId);
+};
+
+export const deleteSubGoal = async ({ user, goalId, subGoalId }) => {
+  const goal = await loadGoalForManager({ user, goalId });
+  await findSubGoal({ goalId, subGoalId });
+
+  if (goal.subGoals.length <= 1) {
+    throw new ConflictException(GOAL_MESSAGES.LAST_SUB_GOAL);
+  }
+
+  const updatedGoal = await prisma.$transaction(async (tx) => {
+    await tx.subGoal.delete({ where: { id: subGoalId } });
+    return recalculateGoalStatus(tx, goalId);
+  });
+
+  await logSubGoalActivity({
+    user,
+    action: ACTIVITY_ACTIONS.SUB_GOAL_DELETED,
+    message: ACTIVITY_MESSAGES.SUB_GOAL_DELETED,
+    subGoalId,
+  });
+
+  return updatedGoal;
 };

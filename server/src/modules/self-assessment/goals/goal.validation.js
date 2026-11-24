@@ -43,3 +43,12 @@ export const updateGoalSchema = z
     status: z.enum(Object.values(GOAL_STATUS)).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, { message: GOAL_MESSAGES.NOTHING_TO_UPDATE });
+
+export const subGoalParamsSchema = z.object({
+  goalId: z.uuid(),
+  subGoalId: z.uuid(),
+});
+
+export const subGoalBodySchema = z.object({
+  title: titleSchema,
+});
