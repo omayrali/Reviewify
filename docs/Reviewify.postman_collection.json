@@ -285,6 +285,93 @@
           }
         }
       ]
+    },
+    {
+      "name": "Self-Assessment",
+      "description": "Set reviewId in the environment to a review ID from the seed output, e.g. emp2's Q4 review. Log in as that employee.",
+      "item": [
+        {
+          "name": "Get Self-Assessment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"achievements\": \"Delivered the new reporting page.\",\n  \"challenges\": \"Tight deadlines.\",\n  \"ratings\": [\n    {\n      \"criterionId\": \"{{criterionId}}\",\n      \"score\": 4\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}",
+                "submit"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
