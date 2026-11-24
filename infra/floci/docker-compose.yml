@@ -6,7 +6,7 @@ services:
       - "7001-7099:7001-7099"
     environment:
       FLOCI_STORAGE_MODE: persistent
-      FLOCI_DEFAULT_REGION: eu-central-1
+      FLOCI_DEFAULT_REGION: us-east-1
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/app/data
