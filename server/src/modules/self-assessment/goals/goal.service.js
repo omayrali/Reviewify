@@ -8,7 +8,7 @@ import {
   ROLES,
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
-// import { assertReviewAccess } from "../../../common/utils/access.util.js";
+import { assertReviewAccess } from "../../../common/utils/access.util.js";
 import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
 import {
   BadRequestException,
@@ -50,9 +50,9 @@ const findGoal = async (goalId) => {
 
 export const listGoals = async ({ user, reviewId, page, limit }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, {
-  //   allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
-  // });
+  assertReviewAccess(user, context.review, {
+    allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
+  });
 
   const where = { reviewId: context.review.id };
 
@@ -73,16 +73,16 @@ export const getGoal = async ({ user, goalId }) => {
   const goal = await findGoal(goalId);
 
   const context = await getReviewContext(goal.reviewId);
-  // assertReviewAccess(user, context.review, {
-  //   allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
-  // });
+  assertReviewAccess(user, context.review, {
+    allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
+  });
 
   return goal;
 };
 
 export const createGoal = async ({ user, reviewId, title, description, targetDate, subGoals }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
 
   assertCycleActive(context.cycle);
 
@@ -130,7 +130,7 @@ const assertStatusChangeAllowed = (cycle) => {
 
 export const updateGoal = async ({ user, goalId, title, description, targetDate, status }) => {
   const { context } = await loadGoalWithContext(goalId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
 
   assertCycleActive(context.cycle);
 
@@ -164,7 +164,7 @@ export const updateGoal = async ({ user, goalId, title, description, targetDate,
 
 export const deleteGoal = async ({ user, goalId }) => {
   const { context } = await loadGoalWithContext(goalId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
 
   assertCycleActive(context.cycle);
 
