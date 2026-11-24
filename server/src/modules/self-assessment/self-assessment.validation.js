@@ -29,3 +29,8 @@ export const saveDraftSchema = z.object({
   challenges: assessmentTextSchema.optional(),
   ratings: z.array(ratingSchema).optional(),
 });
+
+export const evidenceParamsSchema = z.object({
+  reviewId: z.uuid(),
+  fileId: z.uuid(),
+});

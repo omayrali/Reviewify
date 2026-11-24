@@ -47,4 +47,16 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SAVE_FAILED: "Failed to save activity log",
   SELF_ASSESSMENT_DRAFT_SAVED: "Self-assessment draft saved",
   SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
+  EVIDENCE_UPLOADED: "Evidence uploaded",
+  EVIDENCE_DELETED: "Evidence deleted",
+});
+
+export const EVIDENCE_MESSAGES = Object.freeze({
+  UPLOADED: "Evidence uploaded successfully",
+  LINK_CREATED: "Download link created",
+  DELETED: "Evidence deleted successfully",
+  NOT_FOUND: "Evidence file not found",
+  NO_FILES: "Attach at least one file",
+  TOO_MANY_FILES: "A self-assessment can have at most 5 evidence files",
+  S3_DELETE_FAILED: "Failed to delete evidence file from S3",
 });
