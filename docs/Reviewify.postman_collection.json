@@ -370,6 +370,106 @@
               ]
             }
           }
+        },
+        {
+          "name": "Upload Evidence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Evidence uploaded\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const { data } = pm.response.json();",
+                  "pm.environment.set(\"fileId\", data.evidenceFiles[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}",
+                "evidence"
+              ]
+            },
+            "description": "In Body > form-data, choose one or more files for the files key. PDF, DOC, DOCX, JPG, PNG or WEBP, at most 5 MB each and 5 per assessment. Saves the first file's id as fileId."
+          }
+        },
+        {
+          "name": "Get Evidence Link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}/evidence/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}",
+                "evidence",
+                "{{fileId}}"
+              ]
+            },
+            "description": "Returns a temporary download link."
+          }
+        },
+        {
+          "name": "Delete Evidence",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/{{reviewId}}/evidence/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "{{reviewId}}",
+                "evidence",
+                "{{fileId}}"
+              ]
+            }
+          }
         }
       ]
     }

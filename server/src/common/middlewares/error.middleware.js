@@ -1,7 +1,7 @@
 import { StatusCodes } from "http-status-codes";
 import { MulterError } from "multer";
 
-import { AUTH_MESSAGES, MULTER_MESSAGES } from "../constants/index.js";
+import { AUTH_MESSAGES, MULTER_FILE_TOO_LARGE_CODE, MULTER_MESSAGES } from "../constants/index.js";
 import { HttpException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 import { errorRes } from "../utils/response.util.js";
@@ -20,9 +20,14 @@ export const errorHandler = (err, req, res, _next) => {
   }
 
   if (err instanceof MulterError) {
+    let status = StatusCodes.BAD_REQUEST;
+    if (err.code === MULTER_FILE_TOO_LARGE_CODE) {
+      status = StatusCodes.REQUEST_TOO_LONG;
+    }
+
     return errorRes({
       res,
-      status: StatusCodes.BAD_REQUEST,
+      status,
       message: MULTER_MESSAGES[err.code] ?? err.message,
     });
   }
