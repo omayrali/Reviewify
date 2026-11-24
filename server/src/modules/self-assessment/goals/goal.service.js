@@ -9,7 +9,7 @@ import {
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
 // import { assertReviewAccess } from "../../../common/utils/access.util.js";
-import { toUtcDate } from "../../../common/utils/date.util.js";
+import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
 import {
   BadRequestException,
   ConflictException,
@@ -112,4 +112,69 @@ export const createGoal = async ({ user, reviewId, title, description, targetDat
   });
 
   return goal;
+};
+
+const loadGoalWithContext = async (goalId) => {
+  const goal = await findGoal(goalId);
+  const context = await getReviewContext(goal.reviewId);
+  return { goal, context };
+};
+
+const assertStatusChangeAllowed = (cycle) => {
+  const deadlinePassed = startOfTodayUtc() > new Date(cycle.selfAssessmentDeadline);
+
+  if (!deadlinePassed) {
+    throw new ConflictException(GOAL_MESSAGES.STATUS_BEFORE_DEADLINE);
+  }
+};
+
+export const updateGoal = async ({ user, goalId, title, description, targetDate, status }) => {
+  const { context } = await loadGoalWithContext(goalId);
+  // assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+
+  assertCycleActive(context.cycle);
+
+  const data = { title, description, status };
+
+  if (targetDate) {
+    data.targetDate = toUtcDate(targetDate);
+    assertTargetDateWithinCycle(data.targetDate, context.cycle);
+  }
+
+  if (status) {
+    assertStatusChangeAllowed(context.cycle);
+  }
+
+  const updated = await prisma.goal.update({
+    where: { id: goalId },
+    data,
+    include: goalInclude,
+  });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.GOAL_UPDATED,
+    targetType: ACTIVITY_TARGETS.GOAL,
+    targetId: goalId,
+    message: ACTIVITY_MESSAGES.GOAL_UPDATED,
+  });
+
+  return updated;
+};
+
+export const deleteGoal = async ({ user, goalId }) => {
+  const { context } = await loadGoalWithContext(goalId);
+  // assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+
+  assertCycleActive(context.cycle);
+
+  await prisma.goal.delete({ where: { id: goalId } });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.GOAL_DELETED,
+    targetType: ACTIVITY_TARGETS.GOAL,
+    targetId: goalId,
+    message: ACTIVITY_MESSAGES.GOAL_DELETED,
+  });
 };

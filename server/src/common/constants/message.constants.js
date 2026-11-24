@@ -50,6 +50,8 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   EVIDENCE_UPLOADED: "Evidence uploaded",
   EVIDENCE_DELETED: "Evidence deleted",
   GOAL_CREATED: "Goal created",
+  GOAL_UPDATED: "Goal updated",
+  GOAL_DELETED: "Goal deleted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -73,4 +75,8 @@ export const GOAL_MESSAGES = Object.freeze({
   DESCRIPTION_TOO_LONG: "Description must be at most 1000 characters",
   SUB_GOAL_REQUIRED: "A goal needs at least one sub-goal",
   INVALID_DATE: "Date must be in YYYY-MM-DD format",
+  UPDATED: "Goal updated successfully",
+  DELETED: "Goal deleted successfully",
+  NOTHING_TO_UPDATE: "Send at least one field to update",
+  STATUS_BEFORE_DEADLINE: "The goal status can only be set after the self-assessment deadline",
 });

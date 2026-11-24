@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   GOAL_DESCRIPTION_MAX_LENGTH,
   GOAL_MESSAGES,
+  GOAL_STATUS,
   GOAL_TITLE_MAX_LENGTH,
   GOAL_TITLE_MIN_LENGTH,
 } from "../../../common/constants/index.js";
@@ -33,3 +34,12 @@ export const createGoalSchema = z.object({
   targetDate: dateSchema,
   subGoals: z.array(z.object({ title: titleSchema })).min(1, GOAL_MESSAGES.SUB_GOAL_REQUIRED),
 });
+
+export const updateGoalSchema = z
+  .object({
+    title: titleSchema.optional(),
+    description: descriptionSchema.optional(),
+    targetDate: dateSchema.optional(),
+    status: z.enum(Object.values(GOAL_STATUS)).optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, { message: GOAL_MESSAGES.NOTHING_TO_UPDATE });

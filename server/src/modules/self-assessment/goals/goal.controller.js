@@ -36,3 +36,25 @@ export const createGoal = async (req, res) => {
 
   successRes({ res, status: StatusCodes.CREATED, message: GOAL_MESSAGES.CREATED, data: { goal } });
 };
+
+export const updateGoal = async (req, res) => {
+  const goal = await goalService.updateGoal({
+    user: req.user,
+    goalId: req.params.goalId,
+    title: req.body.title,
+    description: req.body.description,
+    targetDate: req.body.targetDate,
+    status: req.body.status,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.UPDATED, data: { goal } });
+};
+
+export const deleteGoal = async (req, res) => {
+  await goalService.deleteGoal({
+    user: req.user,
+    goalId: req.params.goalId,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: GOAL_MESSAGES.DELETED });
+};
