@@ -965,7 +965,7 @@
                 "decision"
               ]
             },
-            "description": "Log in as the review's manager, e.g. mgr.sales@ for emp5's pending request. Get the id from List Reopen Requests. decision is APPROVED or REJECTED. newDeadline is required to approve, must be after today and no later than the cycle end date. Approving sets the self-assessment back to DRAFT."
+            "description": "Log in as the review's manager, e.g. mgr.sales@ for emp5's pending request. Get the id from List Reopen Requests. decision is APPROVED or REJECTED. newDeadline is required to approve, must be after today and no later than the manager review deadline. Approving sets the self-assessment back to DRAFT."
           }
         }
       ]

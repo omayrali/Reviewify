@@ -124,7 +124,7 @@ export const REOPEN_MESSAGES = Object.freeze({
   NOT_PENDING: "This reopen request has already been decided",
   NEW_DEADLINE_REQUIRED: "A new deadline is required to approve the request",
   NEW_DEADLINE_NOT_IN_FUTURE: "The new deadline must be after today",
-  NEW_DEADLINE_AFTER_CYCLE_END: "The new deadline can't be after the cycle end date",
+  NEW_DEADLINE_AFTER_MANAGER_DEADLINE: "The new deadline can't be after the manager review deadline",
   INVALID_DATE: "Date must be in YYYY-MM-DD format",
   REASON_LENGTH: "Reason must be between 10 and 1000 characters",
   CYCLE_NOT_ACTIVE: "Reopen requests are only possible while the cycle is active",

@@ -179,8 +179,8 @@ const assertNewDeadlineValid = (newDeadline, cycle) => {
     throw new BadRequestException(REOPEN_MESSAGES.NEW_DEADLINE_NOT_IN_FUTURE);
   }
 
-  if (newDeadline > new Date(cycle.endDate)) {
-    throw new BadRequestException(REOPEN_MESSAGES.NEW_DEADLINE_AFTER_CYCLE_END);
+  if (newDeadline > new Date(cycle.managerReviewDeadline)) {
+    throw new BadRequestException(REOPEN_MESSAGES.NEW_DEADLINE_AFTER_MANAGER_DEADLINE);
   }
 };
 
