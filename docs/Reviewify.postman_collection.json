@@ -509,7 +509,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"title\": \"Lead the Q1 planning\",\n  \"description\": \"Own the planning sessions.\",\n  \"targetDate\": \"2026-12-20\",\n  \"subGoals\": [\n    {\n      \"title\": \"Draft the roadmap\"\n    },\n    {\n      \"title\": \"Present it to the team\"\n    }\n  ]\n}",
+              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"title\": \"Lead the Q1 planning\",\n  \"description\": \"Own the planning sessions.\",\n  \"targetDate\": \"2026-12-10\",\n  \"subGoals\": [\n    {\n      \"title\": \"Draft the roadmap\"\n    },\n    {\n      \"title\": \"Present it to the team\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -529,6 +529,319 @@
               ]
             },
             "description": "Log in as the review's manager. Replace reviewId with a review id from the seed output."
+          }
+        },
+        {
+          "name": "Update Goal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Improve test coverage\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Send any of title, description, targetDate. status can only be set after the self-assessment deadline."
+          }
+        },
+        {
+          "name": "Delete Goal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Sub-Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Write the test plan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Sub-Goal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Write the full test plan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Sub-Goal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "A goal must keep at least one sub-goal."
+          }
+        },
+        {
+          "name": "Set Employee Outcome",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeOutcome\": \"ACHIEVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId/employee-outcome",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId",
+                "employee-outcome"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Log in as the review's employee. ACHIEVED, PARTIALLY_ACHIEVED or NOT_ACHIEVED. Only until the self-assessment deadline."
+          }
+        },
+        {
+          "name": "Set Manager Outcome",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerOutcome\": \"ACHIEVED\",\n  \"managerComment\": \"Well done.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/goals/:goalId/sub-goals/:subGoalId/manager-outcome",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "goals",
+                ":goalId",
+                "sub-goals",
+                ":subGoalId",
+                "manager-outcome"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": ""
+                },
+                {
+                  "key": "subGoalId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Log in as the review's manager. managerComment is optional."
           }
         }
       ]

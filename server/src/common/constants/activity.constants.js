@@ -15,5 +15,6 @@ export const ACTIVITY_TARGETS = Object.freeze({
   SELF_ASSESSMENT: "SelfAssessment",
   EVIDENCE_FILE: "EvidenceFile",
   GOAL: "Goal",
+  SUB_GOAL: "SubGoal",
   DEPARTMENT: "Department",
 });
