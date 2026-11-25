@@ -25,3 +25,14 @@ export const listReopenRequests = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: REOPEN_MESSAGES.LIST_FETCHED, data: reopenRequests });
 };
+
+export const decideReopenRequest = async (req, res) => {
+  const reopenRequest = await reopenService.decideReopenRequest({
+    user: req.user,
+    reopenRequestId: req.params.reopenRequestId,
+    decision: req.body.decision,
+    newDeadline: req.body.newDeadline,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: REOPEN_MESSAGES.DECIDED, data: { reopenRequest } });
+};

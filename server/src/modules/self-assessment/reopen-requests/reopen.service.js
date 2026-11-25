@@ -11,7 +11,12 @@ import {
 import { prisma } from "../../../common/database/prisma.js";
 import { EVENTS, emitEvent } from "../../../common/events/index.js";
 import { assertReviewAccess } from "../../../common/utils/access.util.js";
-import { ConflictException } from "../../../common/utils/errorHandler.util.js";
+import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from "../../../common/utils/errorHandler.util.js";
 import { activityLogger } from "../../../common/utils/logger.util.js";
 import { buildPage, getPaginationArgs } from "../../../common/utils/pagination.util.js";
 import {
@@ -149,4 +154,102 @@ export const listReopenRequests = async ({ user, status, reviewId, page, limit }
   const items = reopenRequests.map(toReopenRequestResponse);
 
   return buildPage({ items, total, page, limit });
+};
+
+const findReopenRequest = async (reopenRequestId) => {
+  const reopenRequest = await prisma.reopenRequest.findUnique({
+    where: { id: reopenRequestId },
+  });
+
+  if (!reopenRequest) {
+    throw new NotFoundException(REOPEN_MESSAGES.NOT_FOUND);
+  }
+
+  return reopenRequest;
+};
+
+const assertPending = (reopenRequest) => {
+  if (reopenRequest.status !== REOPEN_STATUS.PENDING) {
+    throw new ConflictException(REOPEN_MESSAGES.NOT_PENDING);
+  }
+};
+
+const assertNewDeadlineValid = (newDeadline, cycle) => {
+  if (newDeadline <= startOfTodayUtc()) {
+    throw new BadRequestException(REOPEN_MESSAGES.NEW_DEADLINE_NOT_IN_FUTURE);
+  }
+
+  if (newDeadline > new Date(cycle.endDate)) {
+    throw new BadRequestException(REOPEN_MESSAGES.NEW_DEADLINE_AFTER_CYCLE_END);
+  }
+};
+
+const decisionActivity = {
+  [REOPEN_STATUS.APPROVED]: {
+    action: ACTIVITY_ACTIONS.REOPEN_APPROVED,
+    message: ACTIVITY_MESSAGES.REOPEN_APPROVED,
+  },
+  [REOPEN_STATUS.REJECTED]: {
+    action: ACTIVITY_ACTIONS.REOPEN_REJECTED,
+    message: ACTIVITY_MESSAGES.REOPEN_REJECTED,
+  },
+};
+
+export const decideReopenRequest = async ({ user, reopenRequestId, decision, newDeadline }) => {
+  const reopenRequest = await findReopenRequest(reopenRequestId);
+  const { reviewId } = reopenRequest;
+
+  const context = await getReviewContext(reviewId);
+  assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
+
+  assertPending(reopenRequest);
+  assertCycleActive(context.cycle);
+
+  const isApproved = decision === REOPEN_STATUS.APPROVED;
+  const newDeadlineValue = isApproved ? toUtcDate(newDeadline) : null;
+
+  if (isApproved) {
+    assertNewDeadlineValid(newDeadlineValue, context.cycle);
+  }
+
+  const decided = await prisma.$transaction(async (tx) => {
+    if (isApproved) {
+      await tx.selfAssessment.update({
+        where: { reviewId },
+        data: { status: ASSESSMENT_STATUS.DRAFT, submittedAt: null },
+      });
+    }
+
+    return tx.reopenRequest.update({
+      where: { id: reopenRequestId },
+      data: {
+        status: decision,
+        newDeadline: newDeadlineValue,
+        decidedAt: new Date(),
+        decidedById: user.id,
+      },
+      select: reopenRequestSelect,
+    });
+  });
+
+  const { action, message } = decisionActivity[decision];
+
+  await activityLogger({
+    actor: user.id,
+    action,
+    targetType: ACTIVITY_TARGETS.REOPEN_REQUEST,
+    targetId: reopenRequestId,
+    message,
+  });
+
+  await emitEvent(EVENTS.REOPEN_DECIDED, {
+    reopenRequestId,
+    reviewId,
+    employeeId: context.review.employeeId,
+    managerId: context.review.managerId,
+    decision,
+    newDeadline: newDeadlineValue,
+  });
+
+  return toReopenRequestResponse(decided);
 };

@@ -927,6 +927,46 @@
             },
             "description": "Log in as the review's employee. The self-assessment must be submitted or past its deadline, and the cycle must be active. Replace reviewId with a review id from the seed output."
           }
+        },
+        {
+          "name": "Decide Reopen Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"newDeadline\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/reopen-requests/replace-with-a-reopen-request-id/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "reopen-requests",
+                "replace-with-a-reopen-request-id",
+                "decision"
+              ]
+            },
+            "description": "Log in as the review's manager, e.g. mgr.sales@ for emp5's pending request. Get the id from List Reopen Requests. decision is APPROVED or REJECTED. newDeadline is required to approve, must be after today and no later than the cycle end date. Approving sets the self-assessment back to DRAFT."
+          }
         }
       ]
     },
