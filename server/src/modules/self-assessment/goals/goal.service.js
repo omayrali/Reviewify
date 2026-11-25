@@ -31,9 +31,9 @@ const assertCycleActive = (cycle) => {
   }
 };
 
-const assertTargetDateWithinCycle = (targetDate, cycle) => {
-  if (targetDate > new Date(cycle.endDate)) {
-    throw new BadRequestException(GOAL_MESSAGES.TARGET_DATE_AFTER_CYCLE_END);
+const assertTargetDateBeforeManagerReview = (targetDate, cycle) => {
+  if (targetDate > new Date(cycle.managerReviewDeadline)) {
+    throw new BadRequestException(GOAL_MESSAGES.TARGET_DATE_AFTER_MANAGER_REVIEW);
   }
 };
 
@@ -89,7 +89,7 @@ export const createGoal = async ({ user, reviewId, title, description, targetDat
   assertCycleActive(context.cycle);
 
   const targetDateValue = toUtcDate(targetDate);
-  assertTargetDateWithinCycle(targetDateValue, context.cycle);
+  assertTargetDateBeforeManagerReview(targetDateValue, context.cycle);
 
   const goal = await prisma.goal.create({
     data: {
@@ -122,16 +122,18 @@ const loadGoalWithContext = async (goalId) => {
   return { goal, context };
 };
 
-const assertStatusChangeAllowed = (cycle) => {
-  const deadlinePassed = startOfTodayUtc() > new Date(cycle.selfAssessmentDeadline);
+const isTargetDatePassed = (goal) => {
+  return startOfTodayUtc() > new Date(goal.targetDate);
+};
 
-  if (!deadlinePassed) {
-    throw new ConflictException(GOAL_MESSAGES.STATUS_BEFORE_DEADLINE);
+const assertStatusChangeAllowed = (goal) => {
+  if (!isTargetDatePassed(goal)) {
+    throw new ConflictException(GOAL_MESSAGES.STATUS_BEFORE_TARGET_DATE);
   }
 };
 
 export const updateGoal = async ({ user, goalId, title, description, targetDate, status }) => {
-  const { context } = await loadGoalWithContext(goalId);
+  const { goal, context } = await loadGoalWithContext(goalId);
   assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
 
   assertCycleActive(context.cycle);
@@ -140,11 +142,11 @@ export const updateGoal = async ({ user, goalId, title, description, targetDate,
 
   if (targetDate) {
     data.targetDate = toUtcDate(targetDate);
-    assertTargetDateWithinCycle(data.targetDate, context.cycle);
+    assertTargetDateBeforeManagerReview(data.targetDate, context.cycle);
   }
 
   if (status) {
-    assertStatusChangeAllowed(context.cycle);
+    assertStatusChangeAllowed(goal);
   }
 
   const updated = await prisma.goal.update({
@@ -306,10 +308,8 @@ export const deleteSubGoal = async ({ user, goalId, subGoalId }) => {
   return updatedGoal;
 };
 
-const assertEmployeeCanMarkOutcome = (cycle) => {
-  const deadlinePassed = startOfTodayUtc() > new Date(cycle.selfAssessmentDeadline);
-
-  if (deadlinePassed) {
+const assertEmployeeCanMarkOutcome = (goal) => {
+  if (isTargetDatePassed(goal)) {
     throw new ConflictException(GOAL_MESSAGES.EMPLOYEE_OUTCOME_LOCKED);
   }
 };
@@ -322,7 +322,7 @@ export const setEmployeeOutcome = async ({ user, goalId, subGoalId, employeeOutc
   const { goal, context } = await loadGoalWithContext(goalId);
   assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
   assertCycleActive(context.cycle);
-  assertEmployeeCanMarkOutcome(context.cycle);
+  assertEmployeeCanMarkOutcome(goal);
 
   await findSubGoal({ goalId, subGoalId });
 

@@ -509,7 +509,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"title\": \"Lead the Q1 planning\",\n  \"description\": \"Own the planning sessions.\",\n  \"targetDate\": \"2026-12-20\",\n  \"subGoals\": [\n    {\n      \"title\": \"Draft the roadmap\"\n    },\n    {\n      \"title\": \"Present it to the team\"\n    }\n  ]\n}",
+              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"title\": \"Lead the Q1 planning\",\n  \"description\": \"Own the planning sessions.\",\n  \"targetDate\": \"2026-12-10\",\n  \"subGoals\": [\n    {\n      \"title\": \"Draft the roadmap\"\n    },\n    {\n      \"title\": \"Present it to the team\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
