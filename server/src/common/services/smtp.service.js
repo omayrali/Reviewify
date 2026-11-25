@@ -1,30 +1,25 @@
 import axios from "axios";
-import { MailtrapTransport } from "mailtrap";
-import { createTransport } from "nodemailer";
 
-import { EMAIL_MESSAGES, MAILTRAP_ACCOUNTS_URL, TEN_SECONDS } from "../constants/index.js";
+import {
+  BREVO_HEALTH_URL,
+  BREVO_SEND_EMAIL_URL,
+  EMAIL_MESSAGES,
+  TEN_SECONDS,
+} from "../constants/index.js";
 import { InternalServerErrorException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 
-const createMailTransport = () => {
-  return createTransport(
-    MailtrapTransport({
-      token: process.env.MAILTRAP_API_TOKEN,
-      sandbox: true,
-      sandboxId: Number(process.env.MAILTRAP_INBOX_ID),
-    }),
-  );
+const getHeaders = () => {
+  return { "api-key": process.env.BREVO_API_KEY };
 };
 
-export class SmtpService {
-  constructor() {
-    this.transporter = createMailTransport();
-  }
 
+
+export class SmtpService {
   async checkEmailService() {
     try {
-      await axios.get(MAILTRAP_ACCOUNTS_URL, {
-        headers: { "Api-Token": process.env.MAILTRAP_API_TOKEN },
+      await axios.get(BREVO_HEALTH_URL, {
+        headers: getHeaders(),
         timeout: TEN_SECONDS,
       });
 
@@ -37,16 +32,22 @@ export class SmtpService {
   }
 
   async sendMail({ to, subject, html }) {
+
     try {
-      await this.transporter.sendMail({
-        from: process.env.MAIL_FROM,
-        to,
-        html,
-        subject,
-      });
-      serverLogger.info({ to, subject }, EMAIL_MESSAGES.SENT);
+      await axios.post(
+        BREVO_SEND_EMAIL_URL,
+        {
+          sender: { name: process.env.MAIL_FROM_NAME, email: process.env.MAIL_FROM },
+          to: [{ email: to }],
+          subject,
+          htmlContent: html,
+        },
+        { headers: getHeaders(), timeout: TEN_SECONDS },
+      );
+
+      serverLogger.info({ to: recipient, subject }, EMAIL_MESSAGES.SENT);
     } catch (error) {
-      serverLogger.error({ err: error, to, subject }, EMAIL_MESSAGES.SEND_FAILED);
+      serverLogger.error({ err: error, to: recipient, subject }, EMAIL_MESSAGES.SEND_FAILED);
       throw new InternalServerErrorException(EMAIL_MESSAGES.SEND_FAILED, { cause: error });
     }
   }
