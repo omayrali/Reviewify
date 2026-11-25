@@ -49,6 +49,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
   EVIDENCE_UPLOADED: "Evidence uploaded",
   EVIDENCE_DELETED: "Evidence deleted",
+  REOPEN_REQUESTED: "Reopen requested",
+  REOPEN_APPROVED: "Reopen request approved",
+  REOPEN_REJECTED: "Reopen request rejected",
   GOAL_CREATED: "Goal created",
   GOAL_UPDATED: "Goal updated",
   GOAL_DELETED: "Goal deleted",
@@ -60,6 +63,12 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   DEPARTMENT_CREATED: "Department created",
   DEPARTMENT_UPDATED: "Department updated",
   DEPARTMENT_DELETED: "Department deleted",
+  EMPLOYEE_CREATED: "Employee created",
+  EMPLOYEE_UPDATED: "Employee updated",
+  EMPLOYEE_DEACTIVATED: "Employee deactivated",
+  CRITERION_CREATED: "Criterion created",
+  CRITERION_UPDATED: "Criterion updated",
+  CRITERION_DELETED: "Criterion deleted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -78,7 +87,8 @@ export const GOAL_MESSAGES = Object.freeze({
   NOT_FOUND: "Goal not found",
   CREATED: "Goal created successfully",
   CYCLE_NOT_ACTIVE: "Goals can only be changed while the cycle is active",
-  TARGET_DATE_AFTER_MANAGER_REVIEW: "The target date can't be after the manager review deadline",
+  TARGET_DATE_AFTER_MANAGER_REVIEW:
+    "The target date can't be after the manager review deadline",
   TITLE_LENGTH: "Title must be between 3 and 150 characters",
   DESCRIPTION_TOO_LONG: "Description must be at most 1000 characters",
   SUB_GOAL_REQUIRED: "A goal needs at least one sub-goal",
@@ -86,7 +96,8 @@ export const GOAL_MESSAGES = Object.freeze({
   UPDATED: "Goal updated successfully",
   DELETED: "Goal deleted successfully",
   NOTHING_TO_UPDATE: "Send at least one field to update",
-  STATUS_BEFORE_TARGET_DATE: "The goal status can only be set after the goal's target date",
+  STATUS_BEFORE_TARGET_DATE:
+    "The goal status can only be set after the goal's target date",
   SUB_GOAL_NOT_FOUND: "Sub-goal not found",
   SUB_GOAL_ADDED: "Sub-goal added successfully",
   SUB_GOAL_UPDATED: "Sub-goal updated successfully",
@@ -94,7 +105,8 @@ export const GOAL_MESSAGES = Object.freeze({
   LAST_SUB_GOAL: "A goal must keep at least one sub-goal",
   EMPLOYEE_OUTCOME_SAVED: "Sub-goal outcome saved",
   MANAGER_OUTCOME_SAVED: "Sub-goal verified",
-  EMPLOYEE_OUTCOME_LOCKED: "Sub-goal outcomes can't be changed after the goal's target date",
+  EMPLOYEE_OUTCOME_LOCKED:
+    "Sub-goal outcomes can't be changed after the goal's target date",
   COMMENT_TOO_LONG: "Comment must be at most 1000 characters",
   STATUS_BEFORE_DEADLINE:
     "The goal status can only be set after the self-assessment deadline",
@@ -111,4 +123,59 @@ export const DEPARTMENT_MESSAGES = Object.freeze({
   NAME_TAKEN: "A department with this name already exists",
   HAS_EMPLOYEES: "A department with employees can't be deleted",
   USED_IN_CYCLE: "A department used in a cycle can't be deleted",
+});
+
+export const CRITERION_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Criteria fetched successfully",
+  NOT_FOUND: "Criterion not found",
+  CREATED: "Criterion created successfully",
+  UPDATED: "Criterion updated successfully",
+  DELETED: "Criterion deleted successfully",
+  NAME_LENGTH: "Name must be between 2 and 100 characters",
+  NAME_TAKEN: "A criterion with this name already exists",
+  SAME_NAME: "Criterion already has this name",
+  USED_IN_STARTED_CYCLE:
+    "A criterion used in an active or closed cycle can't be renamed",
+  USED_IN_CYCLE: "A criterion used in a cycle can't be deleted",
+});
+
+export const EMPLOYEE_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Employees fetched successfully",
+  TEAM_FETCHED: "Team fetched successfully",
+  FETCHED: "Employee fetched successfully",
+  NOT_FOUND: "Employee not found",
+  CREATED: "Employee created successfully",
+  UPDATED: "Employee updated successfully",
+  DEACTIVATED: "Employee deactivated successfully",
+  NAME_LENGTH: "Full name must be between 2 and 100 characters",
+  PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
+  EMAIL_TAKEN: "An employee with this email already exists",
+  INVALID_MANAGER:
+    "The manager must be an active employee with the manager role",
+  MANAGER_LOOP:
+    "This manager change would create a loop in the reporting chain",
+  HR_CANNOT_BE_MANAGED: "HR employees can't be assigned a manager",
+  ROLE_HAS_REPORTS: "A manager with active reports can't change role",
+  HAS_REPORTS: "A manager with active reports can't be deactivated",
+  ALREADY_INACTIVE: "This employee is already deactivated",
+  NOTHING_TO_UPDATE: "Send at least one field to update",
+});
+
+export const REOPEN_MESSAGES = Object.freeze({
+  CREATED: "Reopen request sent",
+  LIST_FETCHED: "Reopen requests fetched successfully",
+  DECIDED: "Reopen request decision saved",
+  NOT_FOUND: "Reopen request not found",
+  NOT_PENDING: "This reopen request has already been decided",
+  NEW_DEADLINE_REQUIRED: "A new deadline is required to approve the request",
+  NEW_DEADLINE_NOT_IN_FUTURE: "The new deadline must be after today",
+  NEW_DEADLINE_AFTER_MANAGER_DEADLINE:
+    "The new deadline can't be after the manager review deadline",
+  INVALID_DATE: "Date must be in YYYY-MM-DD format",
+  REASON_LENGTH: "Reason must be between 10 and 1000 characters",
+  CYCLE_NOT_ACTIVE:
+    "Reopen requests are only possible while the cycle is active",
+  NOT_LOCKED:
+    "You can only ask to reopen a self-assessment that is submitted or past its deadline",
+  ALREADY_PENDING: "There is already a pending reopen request for this review",
 });

@@ -9,9 +9,9 @@ const REQUIRED = [
   "AWS_REGION",
   "EVIDENCE_BUCKET",
   "CORS_ORIGIN",
-  "MAILTRAP_API_TOKEN",
-  "MAILTRAP_INBOX_ID",
+  "BREVO_API_KEY",
   "MAIL_FROM",
+  "MAIL_FROM_NAME",
 ];
 
 export const validateEnv = () => {
