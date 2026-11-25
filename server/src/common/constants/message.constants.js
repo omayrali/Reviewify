@@ -63,6 +63,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   DEPARTMENT_CREATED: "Department created",
   DEPARTMENT_UPDATED: "Department updated",
   DEPARTMENT_DELETED: "Department deleted",
+  EMPLOYEE_CREATED: "Employee created",
+  EMPLOYEE_UPDATED: "Employee updated",
+  EMPLOYEE_DEACTIVATED: "Employee deactivated",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -116,6 +119,28 @@ export const DEPARTMENT_MESSAGES = Object.freeze({
   USED_IN_CYCLE: "A department used in a cycle can't be deleted",
 });
 
+export const EMPLOYEE_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Employees fetched successfully",
+  TEAM_FETCHED: "Team fetched successfully",
+  FETCHED: "Employee fetched successfully",
+  NOT_FOUND: "Employee not found",
+  CREATED: "Employee created successfully",
+  UPDATED: "Employee updated successfully",
+  DEACTIVATED: "Employee deactivated successfully",
+  NAME_LENGTH: "Full name must be between 2 and 100 characters",
+  PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
+  EMAIL_TAKEN: "An employee with this email already exists",
+  INVALID_MANAGER:
+    "The manager must be an active employee with the manager role",
+  MANAGER_LOOP:
+    "This manager change would create a loop in the reporting chain",
+  HR_CANNOT_BE_MANAGED: "HR employees can't be assigned a manager",
+  ROLE_HAS_REPORTS: "A manager with active reports can't change role",
+  HAS_REPORTS: "A manager with active reports can't be deactivated",
+  ALREADY_INACTIVE: "This employee is already deactivated",
+  NOTHING_TO_UPDATE: "Send at least one field to update",
+});
+  
 export const REOPEN_MESSAGES = Object.freeze({
   CREATED: "Reopen request sent",
   LIST_FETCHED: "Reopen requests fetched successfully",
