@@ -535,179 +535,417 @@
     },
     {
       "name": "Cycle-Org",
-      "description": "Log in as HR. Fill departmentId in each request's Params tab, using an id from the List Departments response.",
+      "description": "Log in as HR, except for My Team, which needs a manager.",
       "item": [
         {
-          "name": "List Departments",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/cycle-org/departments?search=&page=1&limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cycle-org",
-                "departments"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": ""
+          "name": "Departments",
+          "description": "Fill departmentId in each request's Params tab, using an id from the List Departments response.",
+          "item": [
+            {
+              "name": "List Departments",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/departments?search=&page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "departments"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Department",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "departments",
+                    ":departmentId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "departmentId",
+                      "value": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Department",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Marketing\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
-                {
-                  "key": "page",
-                  "value": "1"
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/departments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "departments"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Department",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Digital Marketing\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
-                {
-                  "key": "limit",
-                  "value": "20"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get Department",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cycle-org",
-                "departments",
-                ":departmentId"
-              ],
-              "variable": [
-                {
-                  "key": "departmentId",
-                  "value": ""
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Create Department",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Marketing\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "departments",
+                    ":departmentId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "departmentId",
+                      "value": ""
+                    }
+                  ]
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/cycle-org/departments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cycle-org",
-                "departments"
-              ]
+            {
+              "name": "Delete Department",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "departments",
+                    ":departmentId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "departmentId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a department with no employees that isn't used in any cycle."
+              }
             }
-          }
+          ]
         },
         {
-          "name": "Update Department",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}"
+          "name": "Employees",
+          "description": "Fill employeeId in each request's Params tab, using an id from the List Employees response.",
+          "item": [
+            {
+              "name": "List Employees",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees?search=&page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "departmentId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "role",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "managerId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "isActive",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Enable a filter in the Params tab after filling its value. role is HR, MANAGER or EMPLOYEE. isActive is true or false."
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Digital Marketing\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            },
+            {
+              "name": "My Team",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/my-team?page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees",
+                    "my-team"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Log in as a manager."
+              }
+            },
+            {
+              "name": "Get Employee",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees",
+                    ":employeeId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "employeeId",
+                      "value": ""
+                    }
+                  ]
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cycle-org",
-                "departments",
-                ":departmentId"
-              ],
-              "variable": [
-                {
-                  "key": "departmentId",
-                  "value": ""
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Delete Department",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "x-csrf-token",
-                "value": "{{csrfToken}}"
+            {
+              "name": "Create Employee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Dina Mahmoud\",\n  \"email\": \"dina@reviewify.test\",\n  \"password\": \"Password123!\",\n  \"role\": \"EMPLOYEE\",\n  \"departmentId\": \"replace-with-a-department-id\",\n  \"managerId\": \"replace-with-a-manager-id\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees"
+                  ]
+                },
+                "description": "departmentId and managerId are optional, remove them to leave them empty. The manager must be active with the MANAGER role. HR can't have a manager."
               }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/cycle-org/departments/:departmentId",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "cycle-org",
-                "departments",
-                ":departmentId"
-              ],
-              "variable": [
-                {
-                  "key": "departmentId",
-                  "value": ""
-                }
-              ]
             },
-            "description": "Only works for a department with no employees that isn't used in any cycle."
-          }
+            {
+              "name": "Update Employee",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Dina Mahmoud Ali\",\n  \"role\": \"EMPLOYEE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees",
+                    ":employeeId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "employeeId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Send any of fullName, email, role, departmentId and managerId. Send managerId as null to remove the manager."
+              }
+            },
+            {
+              "name": "Deactivate Employee",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees",
+                    ":employeeId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "employeeId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for an active employee with no active reports. Their sessions are revoked."
+              }
+            }
+          ]
         }
       ]
     }
