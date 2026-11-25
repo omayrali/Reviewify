@@ -6,6 +6,7 @@ import { validate } from "../../../common/middlewares/validation.middleware.js";
 import {
   createCycle,
   deleteCycle,
+  extendDeadlines,
   getActiveCycle,
   getCycle,
   listCycles,
@@ -14,6 +15,7 @@ import {
 import {
   createCycleSchema,
   cycleIdParamsSchema,
+  extendDeadlinesSchema,
   listCyclesQuerySchema,
   updateCycleSchema,
 } from "./cycle.validation.js";
@@ -52,6 +54,14 @@ cycleRouter.patch(
   authorize(ROLES.HR),
   validate({ params: cycleIdParamsSchema, body: updateCycleSchema }),
   updateCycle,
+);
+
+cycleRouter.patch(
+  "/:cycleId/deadlines",
+  authenticate,
+  authorize(ROLES.HR),
+  validate({ params: cycleIdParamsSchema, body: extendDeadlinesSchema }),
+  extendDeadlines,
 );
 
 cycleRouter.delete(
