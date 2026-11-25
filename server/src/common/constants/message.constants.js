@@ -116,6 +116,7 @@ export const DEPARTMENT_MESSAGES = Object.freeze({
 
 export const REOPEN_MESSAGES = Object.freeze({
   CREATED: "Reopen request sent",
+  LIST_FETCHED: "Reopen requests fetched successfully",
   REASON_LENGTH: "Reason must be between 10 and 1000 characters",
   CYCLE_NOT_ACTIVE: "Reopen requests are only possible while the cycle is active",
   NOT_LOCKED: "You can only ask to reopen a self-assessment that is submitted or past its deadline",

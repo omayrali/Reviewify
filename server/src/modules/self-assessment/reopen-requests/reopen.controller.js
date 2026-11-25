@@ -13,3 +13,15 @@ export const createReopenRequest = async (req, res) => {
 
   successRes({ res, status: StatusCodes.CREATED, message: REOPEN_MESSAGES.CREATED, data: { reopenRequest } });
 };
+
+export const listReopenRequests = async (req, res) => {
+  const reopenRequests = await reopenService.listReopenRequests({
+    user: req.user,
+    status: req.query.status,
+    reviewId: req.query.reviewId,
+    page: req.query.page,
+    limit: req.query.limit,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: REOPEN_MESSAGES.LIST_FETCHED, data: reopenRequests });
+};

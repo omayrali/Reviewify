@@ -13,12 +13,55 @@ import { EVENTS, emitEvent } from "../../../common/events/index.js";
 import { assertReviewAccess } from "../../../common/utils/access.util.js";
 import { ConflictException } from "../../../common/utils/errorHandler.util.js";
 import { activityLogger } from "../../../common/utils/logger.util.js";
+import { buildPage, getPaginationArgs } from "../../../common/utils/pagination.util.js";
 import {
   findSelfAssessment,
   getEditState,
   getEffectiveDeadline,
   getReviewContext,
 } from "../self-assessment.service.js";
+
+const reopenRequestSelect = {
+  id: true,
+  reviewId: true,
+  reason: true,
+  status: true,
+  newDeadline: true,
+  createdAt: true,
+  decidedAt: true,
+  selfAssessment: {
+    select: {
+      review: {
+        select: {
+          employee: { select: { id: true, fullName: true } },
+        },
+      },
+    },
+  },
+};
+
+const toReopenRequestResponse = (reopenRequest) => {
+  const { selfAssessment, ...fields } = reopenRequest;
+
+  return {
+    ...fields,
+    employee: selfAssessment.review.employee,
+  };
+};
+
+const getVisibilityFilter = (user) => {
+  if (user.role === ROLES.HR) {
+    return {};
+  }
+
+  return {
+    selfAssessment: {
+      review: {
+        OR: [{ employeeId: user.id }, { managerId: user.id }],
+      },
+    },
+  };
+};
 
 const assertCycleActive = (cycle) => {
   if (cycle.status !== CYCLE_STATUS.ACTIVE) {
@@ -84,4 +127,26 @@ export const createReopenRequest = async ({ user, reviewId, reason }) => {
   });
 
   return reopenRequest;
+};
+
+export const listReopenRequests = async ({ user, status, reviewId, page, limit }) => {
+  const where = {
+    ...getVisibilityFilter(user),
+    status,
+    reviewId,
+  };
+
+  const [reopenRequests, total] = await prisma.$transaction([
+    prisma.reopenRequest.findMany({
+      where,
+      select: reopenRequestSelect,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      ...getPaginationArgs({ page, limit }),
+    }),
+    prisma.reopenRequest.count({ where }),
+  ]);
+
+  const items = reopenRequests.map(toReopenRequestResponse);
+
+  return buildPage({ items, total, page, limit });
 };

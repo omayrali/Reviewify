@@ -850,6 +850,47 @@
       "name": "Reopen Requests",
       "item": [
         {
+          "name": "List Reopen Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/reopen-requests?page=1&limit=10&status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "reopen-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "PENDING, APPROVED or REJECTED",
+                  "disabled": false
+                },
+                {
+                  "key": "reviewId",
+                  "value": "replace-with-a-review-id",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Employees see their own requests, managers see their team's requests, and HR sees all of them. status and reviewId are optional filters."
+          }
+        },
+        {
           "name": "Create Reopen Request",
           "request": {
             "method": "POST",
