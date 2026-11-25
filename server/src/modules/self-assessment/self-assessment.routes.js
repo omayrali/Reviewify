@@ -5,6 +5,7 @@ import { uploadEvidence as uploadEvidenceFiles } from "../../common/middlewares/
 import { validate } from "../../common/middlewares/validation.middleware.js";
 import { EVIDENCE_FIELD_NAME } from "../../common/constants/index.js";
 import { goalRouter } from "./goals/goal.routes.js";
+import { reopenRouter } from "./reopen-requests/reopen.routes.js";
 import {
   deleteEvidence,
   getEvidenceLink,
@@ -18,6 +19,7 @@ import { evidenceParamsSchema, reviewIdParamsSchema, saveDraftSchema } from "./s
 const router = Router();
 
 router.use("/goals", goalRouter);
+router.use("/reopen-requests", reopenRouter);
 
 router.get("/:reviewId", authenticate, validate({ params: reviewIdParamsSchema }), getSelfAssessment);
 

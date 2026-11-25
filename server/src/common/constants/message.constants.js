@@ -49,6 +49,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
   EVIDENCE_UPLOADED: "Evidence uploaded",
   EVIDENCE_DELETED: "Evidence deleted",
+  REOPEN_REQUESTED: "Reopen requested",
   GOAL_CREATED: "Goal created",
   GOAL_UPDATED: "Goal updated",
   GOAL_DELETED: "Goal deleted",
@@ -111,4 +112,12 @@ export const DEPARTMENT_MESSAGES = Object.freeze({
   NAME_TAKEN: "A department with this name already exists",
   HAS_EMPLOYEES: "A department with employees can't be deleted",
   USED_IN_CYCLE: "A department used in a cycle can't be deleted",
+});
+
+export const REOPEN_MESSAGES = Object.freeze({
+  CREATED: "Reopen request sent",
+  REASON_LENGTH: "Reason must be between 10 and 1000 characters",
+  CYCLE_NOT_ACTIVE: "Reopen requests are only possible while the cycle is active",
+  NOT_LOCKED: "You can only ask to reopen a self-assessment that is submitted or past its deadline",
+  ALREADY_PENDING: "There is already a pending reopen request for this review",
 });
