@@ -57,6 +57,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SUB_GOAL_DELETED: "Sub-goal deleted",
   SUB_GOAL_EMPLOYEE_OUTCOME_SET: "Employee marked a sub-goal outcome",
   SUB_GOAL_MANAGER_OUTCOME_SET: "Manager verified a sub-goal",
+  DEPARTMENT_CREATED: "Department created",
+  DEPARTMENT_UPDATED: "Department updated",
+  DEPARTMENT_DELETED: "Department deleted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -93,4 +96,19 @@ export const GOAL_MESSAGES = Object.freeze({
   MANAGER_OUTCOME_SAVED: "Sub-goal verified",
   EMPLOYEE_OUTCOME_LOCKED: "Sub-goal outcomes can't be changed after the goal's target date",
   COMMENT_TOO_LONG: "Comment must be at most 1000 characters",
+  STATUS_BEFORE_DEADLINE:
+    "The goal status can only be set after the self-assessment deadline",
+});
+
+export const DEPARTMENT_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Departments fetched successfully",
+  FETCHED: "Department fetched successfully",
+  NOT_FOUND: "Department not found",
+  CREATED: "Department created successfully",
+  UPDATED: "Department updated successfully",
+  DELETED: "Department deleted successfully",
+  NAME_LENGTH: "Name must be between 2 and 100 characters",
+  NAME_TAKEN: "A department with this name already exists",
+  HAS_EMPLOYEES: "A department with employees can't be deleted",
+  USED_IN_CYCLE: "A department used in a cycle can't be deleted",
 });

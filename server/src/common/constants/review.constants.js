@@ -35,3 +35,6 @@ export const OUTCOME = Object.freeze({
 export const GOAL_TITLE_MIN_LENGTH = 3;
 export const GOAL_TITLE_MAX_LENGTH = 150;
 export const GOAL_DESCRIPTION_MAX_LENGTH = 1000;
+
+export const DEPARTMENT_NAME_MIN_LENGTH = 2;
+export const DEPARTMENT_NAME_MAX_LENGTH = 100;
