@@ -847,6 +847,130 @@
       ]
     },
     {
+      "name": "Reopen Requests",
+      "item": [
+        {
+          "name": "List Reopen Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/reopen-requests?page=1&limit=10&status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "reopen-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "PENDING, APPROVED or REJECTED",
+                  "disabled": false
+                },
+                {
+                  "key": "reviewId",
+                  "value": "replace-with-a-review-id",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Employees see their own requests, managers see their team's requests, and HR sees all of them. status and reviewId are optional filters."
+          }
+        },
+        {
+          "name": "Create Reopen Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewId\": \"replace-with-a-review-id\",\n  \"reason\": \"I forgot to add the results of my last project.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/reopen-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "reopen-requests"
+              ]
+            },
+            "description": "Log in as the review's employee. The self-assessment must be submitted or past its deadline, and the cycle must be active. Replace reviewId with a review id from the seed output."
+          }
+        },
+        {
+          "name": "Decide Reopen Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-csrf-token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"newDeadline\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/self-assessment/reopen-requests/replace-with-a-reopen-request-id/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "self-assessment",
+                "reopen-requests",
+                "replace-with-a-reopen-request-id",
+                "decision"
+              ]
+            },
+            "description": "Log in as the review's manager, e.g. mgr.sales@ for emp5's pending request. Get the id from List Reopen Requests. decision is APPROVED or REJECTED. newDeadline is required to approve, must be after today and no later than the manager review deadline. Approving sets the self-assessment back to DRAFT."
+          }
+        }
+      ]
+    },
+    {
       "name": "Cycle-Org",
       "description": "Log in as HR. Fill departmentId in each request's Params tab, using an id from the List Departments response.",
       "item": [

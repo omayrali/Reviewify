@@ -49,6 +49,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   SELF_ASSESSMENT_SUBMITTED: "Self-assessment submitted",
   EVIDENCE_UPLOADED: "Evidence uploaded",
   EVIDENCE_DELETED: "Evidence deleted",
+  REOPEN_REQUESTED: "Reopen requested",
+  REOPEN_APPROVED: "Reopen request approved",
+  REOPEN_REJECTED: "Reopen request rejected",
   GOAL_CREATED: "Goal created",
   GOAL_UPDATED: "Goal updated",
   GOAL_DELETED: "Goal deleted",
@@ -111,4 +114,20 @@ export const DEPARTMENT_MESSAGES = Object.freeze({
   NAME_TAKEN: "A department with this name already exists",
   HAS_EMPLOYEES: "A department with employees can't be deleted",
   USED_IN_CYCLE: "A department used in a cycle can't be deleted",
+});
+
+export const REOPEN_MESSAGES = Object.freeze({
+  CREATED: "Reopen request sent",
+  LIST_FETCHED: "Reopen requests fetched successfully",
+  DECIDED: "Reopen request decision saved",
+  NOT_FOUND: "Reopen request not found",
+  NOT_PENDING: "This reopen request has already been decided",
+  NEW_DEADLINE_REQUIRED: "A new deadline is required to approve the request",
+  NEW_DEADLINE_NOT_IN_FUTURE: "The new deadline must be after today",
+  NEW_DEADLINE_AFTER_MANAGER_DEADLINE: "The new deadline can't be after the manager review deadline",
+  INVALID_DATE: "Date must be in YYYY-MM-DD format",
+  REASON_LENGTH: "Reason must be between 10 and 1000 characters",
+  CYCLE_NOT_ACTIVE: "Reopen requests are only possible while the cycle is active",
+  NOT_LOCKED: "You can only ask to reopen a self-assessment that is submitted or past its deadline",
+  ALREADY_PENDING: "There is already a pending reopen request for this review",
 });

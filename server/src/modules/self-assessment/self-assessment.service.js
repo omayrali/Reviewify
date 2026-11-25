@@ -42,7 +42,7 @@ export const getReviewContext = async (reviewId) => {
   return context;
 };
 
-const findSelfAssessment = (reviewId) => {
+export const findSelfAssessment = (reviewId) => {
   return prisma.selfAssessment.findUnique({
     where: { reviewId },
     include: {
@@ -54,7 +54,7 @@ const findSelfAssessment = (reviewId) => {
   });
 };
 
-const getEffectiveDeadline = async (reviewId, cycle) => {
+export const getEffectiveDeadline = async (reviewId, cycle) => {
   const latestApprovedReopen = await prisma.reopenRequest.findFirst({
     where: { reviewId, status: REOPEN_STATUS.APPROVED },
     orderBy: { decidedAt: "desc" },
@@ -67,7 +67,7 @@ const getEffectiveDeadline = async (reviewId, cycle) => {
   return new Date(cycle.selfAssessmentDeadline);
 };
 
-const getEditState = ({ cycle, status, effectiveDeadline }) => {
+export const getEditState = ({ cycle, status, effectiveDeadline }) => {
   const cycleIsActive = cycle.status === CYCLE_STATUS.ACTIVE;
   const isDraft = status === ASSESSMENT_STATUS.DRAFT;
   const deadlineNotPassed = startOfTodayUtc() <= effectiveDeadline;
