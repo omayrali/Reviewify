@@ -7,6 +7,7 @@ import {
   ROLES,
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
+import { emitEvent, EVENTS } from "../../../common/events/index.js";
 import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
 import {
   BadRequestException,
@@ -72,6 +73,22 @@ const assertNameAvailable = async (name, cycleId) => {
   }
 };
 
+const assertDeadlineOrder = ({
+  selfAssessmentDeadline,
+  managerReviewDeadline,
+  endDate,
+}) => {
+  if (selfAssessmentDeadline > managerReviewDeadline) {
+    throw new BadRequestException(
+      CYCLE_MESSAGES.SELF_DEADLINE_AFTER_MANAGER_DEADLINE,
+    );
+  }
+
+  if (managerReviewDeadline > endDate) {
+    throw new BadRequestException(CYCLE_MESSAGES.MANAGER_DEADLINE_AFTER_END);
+  }
+};
+
 const assertValidDates = ({
   startDate,
   selfAssessmentDeadline,
@@ -84,19 +101,39 @@ const assertValidDates = ({
     );
   }
 
-  if (selfAssessmentDeadline > managerReviewDeadline) {
-    throw new BadRequestException(
-      CYCLE_MESSAGES.SELF_DEADLINE_AFTER_MANAGER_DEADLINE,
-    );
-  }
-
-  if (managerReviewDeadline > endDate) {
-    throw new BadRequestException(CYCLE_MESSAGES.MANAGER_DEADLINE_AFTER_END);
-  }
+  assertDeadlineOrder({ selfAssessmentDeadline, managerReviewDeadline, endDate });
 
   if (endDate <= startOfTodayUtc()) {
     throw new BadRequestException(CYCLE_MESSAGES.END_NOT_IN_FUTURE);
   }
+};
+
+const assertExtendable = (cycle) => {
+  if (cycle.status !== CYCLE_STATUS.ACTIVE) {
+    throw new ConflictException(CYCLE_MESSAGES.NOT_ACTIVE);
+  }
+
+  if (startOfTodayUtc() > cycle.endDate) {
+    throw new ConflictException(CYCLE_MESSAGES.ENDED);
+  }
+};
+
+const getExtendedDate = (newDate, currentDate, message) => {
+  if (!newDate) {
+    return currentDate;
+  }
+
+  const extendedDate = toUtcDate(newDate);
+
+  if (extendedDate <= currentDate) {
+    throw new BadRequestException(message);
+  }
+
+  if (extendedDate < startOfTodayUtc()) {
+    throw new BadRequestException(CYCLE_MESSAGES.NEW_DATE_IN_PAST);
+  }
+
+  return extendedDate;
 };
 
 const assertDepartmentsExist = async (departmentIds) => {
@@ -316,6 +353,51 @@ export const updateCycle = async ({
     targetId: cycleId,
     message: ACTIVITY_MESSAGES.CYCLE_UPDATED,
   });
+
+  return findCycle(cycleId);
+};
+
+export const extendDeadlines = async ({
+  user,
+  cycleId,
+  selfAssessmentDeadline,
+  managerReviewDeadline,
+  endDate,
+}) => {
+  const cycle = await findCycle(cycleId);
+  assertExtendable(cycle);
+
+  const dates = {
+    selfAssessmentDeadline: getExtendedDate(
+      selfAssessmentDeadline,
+      cycle.selfAssessmentDeadline,
+      CYCLE_MESSAGES.SELF_DEADLINE_NOT_EXTENDED,
+    ),
+    managerReviewDeadline: getExtendedDate(
+      managerReviewDeadline,
+      cycle.managerReviewDeadline,
+      CYCLE_MESSAGES.MANAGER_DEADLINE_NOT_EXTENDED,
+    ),
+    endDate: getExtendedDate(
+      endDate,
+      cycle.endDate,
+      CYCLE_MESSAGES.END_NOT_EXTENDED,
+    ),
+  };
+
+  assertDeadlineOrder(dates);
+
+  await prisma.cycle.update({ where: { id: cycleId }, data: dates });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.CYCLE_DEADLINES_EXTENDED,
+    targetType: ACTIVITY_TARGETS.CYCLE,
+    targetId: cycleId,
+    message: ACTIVITY_MESSAGES.CYCLE_DEADLINES_EXTENDED,
+  });
+
+  await emitEvent(EVENTS.CYCLE_DEADLINES_EXTENDED, { cycleId });
 
   return findCycle(cycleId);
 };

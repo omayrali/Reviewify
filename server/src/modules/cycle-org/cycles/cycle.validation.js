@@ -56,3 +56,11 @@ export const updateCycleSchema = z
     criterionIds: criterionIdsSchema.optional(),
   })
   .refine((body) => Object.keys(body).length > 0, { message: CYCLE_MESSAGES.NOTHING_TO_UPDATE });
+
+export const extendDeadlinesSchema = z
+  .object({
+    selfAssessmentDeadline: dateSchema.optional(),
+    managerReviewDeadline: dateSchema.optional(),
+    endDate: dateSchema.optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, { message: CYCLE_MESSAGES.NOTHING_TO_UPDATE });

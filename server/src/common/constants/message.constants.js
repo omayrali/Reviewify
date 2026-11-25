@@ -72,6 +72,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_CREATED: "Cycle created",
   CYCLE_UPDATED: "Cycle updated",
   CYCLE_DELETED: "Cycle deleted",
+  CYCLE_DEADLINES_EXTENDED: "Cycle deadlines extended",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -150,6 +151,7 @@ export const CYCLE_MESSAGES = Object.freeze({
   CREATED: "Cycle created successfully",
   UPDATED: "Cycle updated successfully",
   DELETED: "Cycle deleted successfully",
+  DEADLINES_EXTENDED: "Cycle deadlines extended successfully",
   NAME_LENGTH: "Name must be between 2 and 100 characters",
   NAME_TAKEN: "A cycle with this name already exists",
   INVALID_DATE: "Date must be in YYYY-MM-DD format",
@@ -165,6 +167,14 @@ export const CYCLE_MESSAGES = Object.freeze({
   DEPARTMENTS_NOT_FOUND: "Some departments don't exist",
   CRITERIA_NOT_FOUND: "Some criteria don't exist",
   NOT_DRAFT: "Only a draft cycle can be changed or deleted",
+  NOT_ACTIVE: "Only an active cycle's deadlines can be extended",
+  ENDED: "The cycle's end date has already passed",
+  SELF_DEADLINE_NOT_EXTENDED:
+    "The new self-assessment deadline must be after the current one",
+  MANAGER_DEADLINE_NOT_EXTENDED:
+    "The new manager review deadline must be after the current one",
+  END_NOT_EXTENDED: "The new end date must be after the current one",
+  NEW_DATE_IN_PAST: "The new date must be today or later",
   NOTHING_TO_UPDATE: "Send at least one field to update",
 });
 

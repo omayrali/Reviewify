@@ -62,6 +62,18 @@ export const updateCycle = async (req, res) => {
   successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.UPDATED, data: { cycle } });
 };
 
+export const extendDeadlines = async (req, res) => {
+  const cycle = await cycleService.extendDeadlines({
+    user: req.user,
+    cycleId: req.params.cycleId,
+    selfAssessmentDeadline: req.body.selfAssessmentDeadline,
+    managerReviewDeadline: req.body.managerReviewDeadline,
+    endDate: req.body.endDate,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.DEADLINES_EXTENDED, data: { cycle } });
+};
+
 export const deleteCycle = async (req, res) => {
   await cycleService.deleteCycle({
     user: req.user,

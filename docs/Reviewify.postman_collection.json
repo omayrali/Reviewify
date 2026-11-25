@@ -1711,6 +1711,52 @@
               }
             },
             {
+              "name": "Extend Cycle Deadlines",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"selfAssessmentDeadline\": \"2027-06-10\",\n  \"managerReviewDeadline\": \"2027-07-01\",\n  \"endDate\": \"2027-07-31\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId/deadlines",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId",
+                    "deadlines"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for an active cycle whose end date hasn't passed. Send any of the three dates; each must be after its current value."
+              }
+            },
+            {
               "name": "Delete Cycle",
               "request": {
                 "method": "DELETE",
