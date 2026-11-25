@@ -1383,6 +1383,159 @@
               }
             }
           ]
+        },
+        {
+          "name": "Criteria",
+          "description": "Fill criterionId in each request's Params tab, using an id from the List Criteria response.",
+          "item": [
+            {
+              "name": "List Criteria",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/criteria?search=&page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "criteria"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Criterion",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Problem Solving\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/criteria",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "criteria"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Criterion",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Creative Problem Solving\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/criteria/:criterionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "criteria",
+                    ":criterionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "criterionId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a criterion that isn't used in any active or closed cycle."
+              }
+            },
+            {
+              "name": "Delete Criterion",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/criteria/:criterionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "criteria",
+                    ":criterionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "criterionId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a criterion that isn't used in any cycle."
+              }
+            }
+          ]
         }
       ]
     }
