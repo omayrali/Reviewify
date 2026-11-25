@@ -4,6 +4,7 @@ import {
   GOAL_DESCRIPTION_MAX_LENGTH,
   GOAL_MESSAGES,
   GOAL_STATUS,
+  OUTCOME,
   GOAL_TITLE_MAX_LENGTH,
   GOAL_TITLE_MIN_LENGTH,
 } from "../../../common/constants/index.js";
@@ -43,3 +44,21 @@ export const updateGoalSchema = z
     status: z.enum(Object.values(GOAL_STATUS)).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, { message: GOAL_MESSAGES.NOTHING_TO_UPDATE });
+
+export const subGoalParamsSchema = z.object({
+  goalId: z.uuid(),
+  subGoalId: z.uuid(),
+});
+
+export const subGoalBodySchema = z.object({
+  title: titleSchema,
+});
+
+export const employeeOutcomeSchema = z.object({
+  employeeOutcome: z.enum(Object.values(OUTCOME)),
+});
+
+export const managerOutcomeSchema = z.object({
+  managerOutcome: z.enum(Object.values(OUTCOME)),
+  managerComment: z.string().trim().max(GOAL_DESCRIPTION_MAX_LENGTH, GOAL_MESSAGES.COMMENT_TOO_LONG).optional(),
+});

@@ -18,7 +18,7 @@ import {
 } from "../../common/aws/s3.util.js";
 import { prisma } from "../../common/database/prisma.js";
 import { callModule } from "../../common/modules/call-module.js";
-// import { assertReviewAccess } from "../../common/utils/access.util.js";
+import { assertReviewAccess } from "../../common/utils/access.util.js";
 import { startOfTodayUtc } from "../../common/utils/date.util.js";
 import {
   activityLogger,
@@ -42,7 +42,7 @@ export const getReviewContext = async (reviewId) => {
   return context;
 };
 
-const findSelfAssessment = (reviewId) => {
+export const findSelfAssessment = (reviewId) => {
   return prisma.selfAssessment.findUnique({
     where: { reviewId },
     include: {
@@ -54,7 +54,7 @@ const findSelfAssessment = (reviewId) => {
   });
 };
 
-const getEffectiveDeadline = async (reviewId, cycle) => {
+export const getEffectiveDeadline = async (reviewId, cycle) => {
   const latestApprovedReopen = await prisma.reopenRequest.findFirst({
     where: { reviewId, status: REOPEN_STATUS.APPROVED },
     orderBy: { decidedAt: "desc" },
@@ -67,7 +67,7 @@ const getEffectiveDeadline = async (reviewId, cycle) => {
   return new Date(cycle.selfAssessmentDeadline);
 };
 
-const getEditState = ({ cycle, status, effectiveDeadline }) => {
+export const getEditState = ({ cycle, status, effectiveDeadline }) => {
   const cycleIsActive = cycle.status === CYCLE_STATUS.ACTIVE;
   const isDraft = status === ASSESSMENT_STATUS.DRAFT;
   const deadlineNotPassed = startOfTodayUtc() <= effectiveDeadline;
@@ -143,9 +143,9 @@ const assertRatingsBelongToCycle = (ratings, criteria) => {
 
 export const getSelfAssessment = async ({ user, reviewId }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, {
-  //   allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
-  // });
+  assertReviewAccess(user, context.review, {
+    allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
+  });
 
   const selfAssessment = await findSelfAssessment(reviewId);
   const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
@@ -161,7 +161,7 @@ export const saveDraft = async ({
   ratings,
 }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
 
   const existing = await findSelfAssessment(reviewId);
   const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
@@ -212,7 +212,7 @@ export const saveDraft = async ({
 
 export const submitSelfAssessment = async ({ user, reviewId }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
 
   const selfAssessment = await findSelfAssessment(reviewId);
   const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
@@ -292,7 +292,7 @@ export const uploadEvidence = async ({ user, reviewId, files }) => {
   }
 
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
 
   const selfAssessment = await findSelfAssessment(reviewId);
   const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
@@ -360,9 +360,9 @@ export const uploadEvidence = async ({ user, reviewId, files }) => {
 
 export const getEvidenceLink = async ({ user, reviewId, fileId }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, {
-  //   allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
-  // });
+  assertReviewAccess(user, context.review, {
+    allow: [ROLES.EMPLOYEE, ROLES.MANAGER, ROLES.HR],
+  });
 
   const evidenceFile = await findEvidenceFile({ reviewId, fileId });
   const url = await getAsset({ Key: evidenceFile.s3Key });
@@ -372,7 +372,7 @@ export const getEvidenceLink = async ({ user, reviewId, fileId }) => {
 
 export const deleteEvidence = async ({ user, reviewId, fileId }) => {
   const context = await getReviewContext(reviewId);
-  // assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
+  assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
 
   const selfAssessment = await findSelfAssessment(reviewId);
   const effectiveDeadline = await getEffectiveDeadline(reviewId, context.cycle);
