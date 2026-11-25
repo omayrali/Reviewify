@@ -1,6 +1,7 @@
 import pino from "pino";
 
-import { ACTIVITY_MESSAGES } from "../constants/index.js";
+import { sendLogEvent } from "../aws/cloudwatch.util.js";
+import { ACTIVITY_MESSAGES, CLOUDWATCH_MESSAGES } from "../constants/index.js";
 import { prisma } from "../database/prisma.js";
 
 const createLogger = (name) =>
@@ -16,6 +17,12 @@ const activityPrinter = createLogger("activity");
 
 export const activityLogger = async ({ actor, action, targetType, targetId, message }) => {
   activityPrinter.info({ actor, action, targetType, targetId }, message);
+
+  try {
+    await sendLogEvent({ actor, action, targetType, targetId, message });
+  } catch (error) {
+    serverLogger.error({ err: error, action }, CLOUDWATCH_MESSAGES.SEND_FAILED);
+  }
 
   try {
     await prisma.activityLog.create({ data: { actor, action, targetType, targetId, message } });
