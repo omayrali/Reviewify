@@ -42,6 +42,9 @@ export const DEPARTMENT_NAME_MAX_LENGTH = 100;
 export const CRITERION_NAME_MIN_LENGTH = 2;
 export const CRITERION_NAME_MAX_LENGTH = 100;
 
+export const CYCLE_NAME_MIN_LENGTH = 2;
+export const CYCLE_NAME_MAX_LENGTH = 100;
+
 export const EMPLOYEE_NAME_MIN_LENGTH = 2;
 export const EMPLOYEE_NAME_MAX_LENGTH = 100;
 export const REOPEN_REASON_MIN_LENGTH = 10;

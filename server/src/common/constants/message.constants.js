@@ -69,6 +69,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CRITERION_CREATED: "Criterion created",
   CRITERION_UPDATED: "Criterion updated",
   CRITERION_DELETED: "Criterion deleted",
+  CYCLE_CREATED: "Cycle created",
+  CYCLE_UPDATED: "Cycle updated",
+  CYCLE_DELETED: "Cycle deleted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -137,6 +140,32 @@ export const CRITERION_MESSAGES = Object.freeze({
   USED_IN_STARTED_CYCLE:
     "A criterion used in an active or closed cycle can't be renamed",
   USED_IN_CYCLE: "A criterion used in a cycle can't be deleted",
+});
+
+export const CYCLE_MESSAGES = Object.freeze({
+  LIST_FETCHED: "Cycles fetched successfully",
+  FETCHED: "Cycle fetched successfully",
+  NOT_FOUND: "Cycle not found",
+  NO_ACTIVE_CYCLE: "There is no active cycle",
+  CREATED: "Cycle created successfully",
+  UPDATED: "Cycle updated successfully",
+  DELETED: "Cycle deleted successfully",
+  NAME_LENGTH: "Name must be between 2 and 100 characters",
+  NAME_TAKEN: "A cycle with this name already exists",
+  INVALID_DATE: "Date must be in YYYY-MM-DD format",
+  START_NOT_BEFORE_SELF_DEADLINE:
+    "The start date must be before the self-assessment deadline",
+  SELF_DEADLINE_AFTER_MANAGER_DEADLINE:
+    "The self-assessment deadline can't be after the manager review deadline",
+  MANAGER_DEADLINE_AFTER_END:
+    "The manager review deadline can't be after the end date",
+  END_NOT_IN_FUTURE: "The end date must be after today",
+  DUPLICATE_DEPARTMENTS: "Each department can only be added once",
+  DUPLICATE_CRITERIA: "Each criterion can only be added once",
+  DEPARTMENTS_NOT_FOUND: "Some departments don't exist",
+  CRITERIA_NOT_FOUND: "Some criteria don't exist",
+  NOT_DRAFT: "Only a draft cycle can be changed or deleted",
+  NOTHING_TO_UPDATE: "Send at least one field to update",
 });
 
 export const EMPLOYEE_MESSAGES = Object.freeze({

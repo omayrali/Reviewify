@@ -972,7 +972,7 @@
     },
     {
       "name": "Cycle-Org",
-      "description": "Log in as HR, except for My Team, which needs a manager.",
+      "description": "Log in as HR, except for My Team, which needs a manager, and Get Active Cycle, which any role can use.",
       "item": [
         {
           "name": "Departments",
@@ -1533,6 +1533,213 @@
                   ]
                 },
                 "description": "Only works for a criterion that isn't used in any cycle."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cycles",
+          "description": "Fill cycleId in each request's Params tab, using an id from the List Cycles response.",
+          "item": [
+            {
+              "name": "List Cycles",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles?search=&page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Enable the status filter in the Params tab after filling its value. status is DRAFT, ACTIVE or CLOSED."
+              }
+            },
+            {
+              "name": "Get Active Cycle",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/active",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    "active"
+                  ]
+                },
+                "description": "Log in with any role."
+              }
+            },
+            {
+              "name": "Get Cycle",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create Cycle",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"2027 H1 Review\",\n  \"startDate\": \"2027-01-01\",\n  \"endDate\": \"2027-06-30\",\n  \"selfAssessmentDeadline\": \"2027-05-31\",\n  \"managerReviewDeadline\": \"2027-06-20\",\n  \"departmentIds\": [\n    \"replace-with-a-department-id\"\n  ],\n  \"criterionIds\": [\n    \"replace-with-a-criterion-id\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles"
+                  ]
+                },
+                "description": "departmentIds and criterionIds are optional. Dates must follow startDate < selfAssessmentDeadline <= managerReviewDeadline <= endDate, and endDate must be after today."
+              }
+            },
+            {
+              "name": "Update Cycle",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"2027 First Half Review\",\n  \"endDate\": \"2027-07-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a draft cycle. Send any of the Create Cycle fields. departmentIds and criterionIds replace the whole list."
+              }
+            },
+            {
+              "name": "Delete Cycle",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a draft cycle."
               }
             }
           ]
