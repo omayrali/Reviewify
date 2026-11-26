@@ -1,4 +1,5 @@
-import { REOPEN_STATUS } from "../../common/constants/index.js";
+import { EVENTS, REOPEN_STATUS } from "../../common/constants/index.js";
+import { emitEvent } from "../../common/events/index.js";
 import { prisma } from "../../common/database/prisma.js";
 import {
   findSelfAssessment,
@@ -23,7 +24,10 @@ const getSelfAssessment = async ({ reviewId }) => {
     submittedAt: selfAssessment.submittedAt,
     effectiveDeadline,
     ratings: selfAssessment.ratings,
-    evidenceFiles: selfAssessment.evidenceFiles.map(({ id, fileName }) => ({ id, fileName })),
+    evidenceFiles: selfAssessment.evidenceFiles.map(({ id, fileName }) => ({
+      id,
+      fileName,
+    })),
   };
 };
 
@@ -59,8 +63,37 @@ const rejectPendingReopenRequests = async ({ cycleId }) => {
   return { rejectedCount: count };
 };
 
+const createSystemReopenRequest = async ({
+  reviewId,
+  employeeId,
+  managerId,
+  reason,
+}) => {
+  const [, reopenRequest] = await prisma.$transaction([
+    prisma.selfAssessment.upsert({
+      where: { reviewId },
+      create: { reviewId },
+      update: {},
+    }),
+    prisma.reopenRequest.create({
+      data: { reviewId, reason, status: REOPEN_STATUS.PENDING },
+    }),
+  ]);
+
+  await emitEvent(EVENTS.REOPEN_REQUESTED, {
+    reopenRequestId: reopenRequest.id,
+    reviewId,
+    employeeId,
+    managerId,
+    reason,
+  });
+
+  return { reopenRequestId: reopenRequest.id };
+};
+
 export const actions = {
   getSelfAssessment,
   getGoalsSummary,
   rejectPendingReopenRequests,
+  createSystemReopenRequest,
 };

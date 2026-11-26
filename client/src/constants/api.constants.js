@@ -10,6 +10,9 @@ export const HTTP_STATUS = Object.freeze({
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+  INTERNAL_SERVER_ERROR: 500,
 });
 
 export const CSRF_ERROR_MESSAGE = "Invalid or missing CSRF token";
+
+export const ROUTE_NOT_FOUND_PATTERN = /^Cannot (GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) /;
