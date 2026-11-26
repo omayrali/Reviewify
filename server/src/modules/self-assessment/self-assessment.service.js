@@ -157,6 +157,25 @@ export const getSelfAssessment = async ({ user, reviewId }) => {
   return buildResponse({ selfAssessment, context, effectiveDeadline });
 };
 
+const findActiveReviewId = async (employeeId) => {
+  const review = await prisma.review.findFirst({
+    where: { employeeId, cycle: { status: CYCLE_STATUS.ACTIVE } },
+    select: { id: true },
+  });
+
+  if (!review) {
+    throw new NotFoundException(SELF_ASSESSMENT_MESSAGES.NO_ACTIVE_REVIEW);
+  }
+
+  return review.id;
+};
+
+export const getCurrentSelfAssessment = async ({ user }) => {
+  const reviewId = await findActiveReviewId(user.id);
+
+  return getSelfAssessment({ user, reviewId });
+};
+
 export const saveDraft = async ({
   user,
   reviewId,

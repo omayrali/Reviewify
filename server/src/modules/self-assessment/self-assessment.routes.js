@@ -8,6 +8,7 @@ import { goalRouter } from "./goals/goal.routes.js";
 import { reopenRouter } from "./reopen-requests/reopen.routes.js";
 import {
   deleteEvidence,
+  getCurrentSelfAssessment,
   getEvidenceLink,
   getSelfAssessment,
   saveDraft,
@@ -20,6 +21,8 @@ const router = Router();
 
 router.use("/goals", goalRouter);
 router.use("/reopen-requests", reopenRouter);
+
+router.get("/current", authenticate, getCurrentSelfAssessment);
 
 router.get("/:reviewId", authenticate, validate({ params: reviewIdParamsSchema }), getSelfAssessment);
 

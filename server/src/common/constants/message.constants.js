@@ -31,6 +31,7 @@ export const ACCESS_MESSAGES = Object.freeze({
 
 export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
   REVIEW_NOT_FOUND: "Review not found",
+  NO_ACTIVE_REVIEW: "You don't have a review in the active cycle",
   FETCHED: "Self-assessment fetched successfully",
   DRAFT_SAVED: "Self-assessment draft saved",
   SUBMITTED: "Self-assessment submitted",
