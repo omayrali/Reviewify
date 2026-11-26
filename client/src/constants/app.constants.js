@@ -1,5 +1,7 @@
 export const APP_NAME = "Reviewify";
 
+export const DATE_LOCALE = "en-GB";
+
 export const LOGO_PATHS = Object.freeze({
   ICON: "/reviewify-icon.svg",
   LOGO: "/reviewify-logo.svg",

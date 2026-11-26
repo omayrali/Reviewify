@@ -1,8 +1,7 @@
-import PagePlaceholder from "@/components/common/PagePlaceholder";
-import { PAGE_OWNERS, PAGE_TITLES } from "@/constants";
+import { PAGE_TITLES } from "@/constants";
 
 const ManagerReviewsPage = () => {
-  return <PagePlaceholder title={PAGE_TITLES.REVIEWS} owner={PAGE_OWNERS.OMAR_SAMIR} />;
+  return <h1 className="text-title">{PAGE_TITLES.REVIEWS}</h1>;
 };
 
 export default ManagerReviewsPage;

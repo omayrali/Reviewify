@@ -1,9 +1,3 @@
-export const PAGE_OWNERS = Object.freeze({
-  OMAR_HASHAD: "Omar Hashad",
-  OMAYR: "Omayr",
-  OMAR_SAMIR: "Omar Samir",
-});
-
 export const PAGE_TITLES = Object.freeze({
   LOGIN: "Log in",
   EMPLOYEE_HOME: "Home",

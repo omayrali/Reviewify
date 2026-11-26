@@ -1,8 +1,7 @@
-import PagePlaceholder from "@/components/common/PagePlaceholder";
-import { PAGE_OWNERS, PAGE_TITLES } from "@/constants";
+import { PAGE_TITLES } from "@/constants";
 
 const EmployeesPage = () => {
-  return <PagePlaceholder title={PAGE_TITLES.EMPLOYEES} owner={PAGE_OWNERS.OMAYR} />;
+  return <h1 className="text-title">{PAGE_TITLES.EMPLOYEES}</h1>;
 };
 
 export default EmployeesPage;
