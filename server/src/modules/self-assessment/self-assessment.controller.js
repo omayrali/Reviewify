@@ -13,6 +13,12 @@ export const getSelfAssessment = async (req, res) => {
   successRes({ res, status: StatusCodes.OK, message: SELF_ASSESSMENT_MESSAGES.FETCHED, data: { selfAssessment } });
 };
 
+export const getCurrentSelfAssessment = async (req, res) => {
+  const selfAssessment = await selfAssessmentService.getCurrentSelfAssessment({ user: req.user });
+
+  successRes({ res, status: StatusCodes.OK, message: SELF_ASSESSMENT_MESSAGES.FETCHED, data: { selfAssessment } });
+};
+
 export const saveDraft = async (req, res) => {
   const selfAssessment = await selfAssessmentService.saveDraft({
     user: req.user,
