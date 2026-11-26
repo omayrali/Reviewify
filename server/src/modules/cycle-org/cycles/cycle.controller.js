@@ -91,3 +91,12 @@ export const activateCycle = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.ACTIVATED, data: result });
 };
+
+export const closeCycle = async (req, res) => {
+  const result = await cycleService.closeCycle({
+    cycleId: req.params.cycleId,
+    actorId: req.user.id,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.CLOSED, data: result });
+};

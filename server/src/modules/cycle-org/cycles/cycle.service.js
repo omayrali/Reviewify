@@ -5,16 +5,21 @@ import {
   CYCLE_MESSAGES,
   CYCLE_STATUS,
   ROLES,
+  SYSTEM_ACTOR,
 } from "../../../common/constants/index.js";
 import { prisma } from "../../../common/database/prisma.js";
 import { emitEvent, EVENTS } from "../../../common/events/index.js";
+import { callModule } from "../../../common/modules/call-module.js";
 import { startOfTodayUtc, toUtcDate } from "../../../common/utils/date.util.js";
 import {
   BadRequestException,
   ConflictException,
   NotFoundException,
 } from "../../../common/utils/errorHandler.util.js";
-import { activityLogger } from "../../../common/utils/logger.util.js";
+import {
+  activityLogger,
+  serverLogger,
+} from "../../../common/utils/logger.util.js";
 import {
   buildPage,
   getPaginationArgs,
@@ -261,6 +266,53 @@ const buildReviews = (cycleId, candidates) => {
   return reviews;
 };
 
+const countReviews = async (cycleId) => {
+  const total = await prisma.review.count({ where: { cycleId } });
+
+  const completed = await prisma.review.count({
+    where: { cycleId, managerReview: { isNot: null } },
+  });
+
+  return { total, completed };
+};
+
+const assertClosable = (cycle) => {
+  if (cycle.status !== CYCLE_STATUS.ACTIVE) {
+    throw new ConflictException(CYCLE_MESSAGES.CLOSE_NOT_ACTIVE);
+  }
+};
+
+const assertCanCloseManually = (cycle, reviewCounts) => {
+  if (startOfTodayUtc() > cycle.managerReviewDeadline) {
+    return;
+  }
+
+  if (reviewCounts.completed === reviewCounts.total) {
+    return;
+  }
+
+  throw new ConflictException(CYCLE_MESSAGES.CLOSE_BEFORE_MANAGER_DEADLINE);
+};
+
+const rejectPendingReopenRequests = async (cycleId) => {
+  try {
+    const { rejectedCount } = await callModule(
+      "self-assessment",
+      "rejectPendingReopenRequests",
+      { cycleId },
+    );
+
+    return rejectedCount;
+  } catch (error) {
+    serverLogger.error(
+      { err: error, cycleId },
+      CYCLE_MESSAGES.REOPEN_REJECTION_FAILED,
+    );
+
+    return null;
+  }
+};
+
 export const listCycles = async ({ status, search, page, limit }) => {
   const where = { status };
 
@@ -284,6 +336,8 @@ export const listCycles = async ({ status, search, page, limit }) => {
     status: cycle.status,
     startDate: cycle.startDate,
     endDate: cycle.endDate,
+    selfAssessmentDeadline: cycle.selfAssessmentDeadline,
+    managerReviewDeadline: cycle.managerReviewDeadline,
     departmentCount: cycle._count.departments,
     criterionCount: cycle._count.criteria,
   }));
@@ -316,14 +370,9 @@ export const getActiveCycle = async ({ user }) => {
 
 export const getCycle = async ({ cycleId }) => {
   const cycle = await findCycle(cycleId);
+  const reviewCounts = await countReviews(cycleId);
 
-  const total = await prisma.review.count({ where: { cycleId } });
-
-  const completed = await prisma.review.count({
-    where: { cycleId, managerReview: { isNot: null } },
-  });
-
-  return { ...cycle, reviewCounts: { total, completed } };
+  return { ...cycle, reviewCounts };
 };
 
 export const createCycle = async ({
@@ -547,4 +596,44 @@ export const activateCycle = async ({ cycleId, actorId }) => {
   const activatedCycle = await findCycle(cycleId);
 
   return { cycle: activatedCycle, reviewsCreated: reviews.length };
+};
+
+export const closeCycle = async ({ cycleId, actorId }) => {
+  const cycle = await findCycle(cycleId);
+  assertClosable(cycle);
+
+  const reviewCounts = await countReviews(cycleId);
+
+  if (actorId !== SYSTEM_ACTOR) {
+    assertCanCloseManually(cycle, reviewCounts);
+  }
+
+  await prisma.cycle.update({
+    where: { id: cycleId },
+    data: { status: CYCLE_STATUS.CLOSED },
+  });
+
+  const rejectedCount = await rejectPendingReopenRequests(cycleId);
+
+  await activityLogger({
+    actor: actorId,
+    action: ACTIVITY_ACTIONS.CYCLE_CLOSED,
+    targetType: ACTIVITY_TARGETS.CYCLE,
+    targetId: cycleId,
+    message: ACTIVITY_MESSAGES.CYCLE_CLOSED,
+  });
+
+  await emitEvent(EVENTS.CYCLE_CLOSED, { cycleId });
+
+  const closedCycle = await findCycle(cycleId);
+
+  return {
+    cycle: closedCycle,
+    summary: {
+      totalReviews: reviewCounts.total,
+      completedReviews: reviewCounts.completed,
+      notCompletedReviews: reviewCounts.total - reviewCounts.completed,
+      rejectedReopenRequests: rejectedCount,
+    },
+  };
 };

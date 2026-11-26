@@ -5,6 +5,7 @@ import { authenticate, authorize } from "../../../common/middlewares/auth.middle
 import { validate } from "../../../common/middlewares/validation.middleware.js";
 import {
   activateCycle,
+  closeCycle,
   createCycle,
   deleteCycle,
   extendDeadlines,
@@ -79,4 +80,12 @@ cycleRouter.post(
   authorize(ROLES.HR),
   validate({ params: cycleIdParamsSchema }),
   activateCycle,
+);
+
+cycleRouter.post(
+  "/:cycleId/close",
+  authenticate,
+  authorize(ROLES.HR),
+  validate({ params: cycleIdParamsSchema }),
+  closeCycle,
 );
