@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authenticate } from "../../../common/middlewares/auth.middleware.js";
-import {authorize} from "../../../common/middlewares/auth.middleware.js";
+import { authorize } from "../../../common/middlewares/auth.middleware.js";
 import { validate } from "../../../common/middlewares/validation.middleware.js";
 import { ROLES } from "../../../common/constants/index.js";
 import {
@@ -15,9 +15,9 @@ export const managerReviewRouter = Router();
 managerReviewRouter.get(
   "/pending",
   authenticate,
-  authorize(ROLES.HR, ROLES.MANAGER),
+  authorize(ROLES.MANAGER),
   validate({ query: pendingQuerySchema }),
-  managerReviewController.getPendingReviews
+  managerReviewController.getPendingReviews,
 );
 
 managerReviewRouter.get(
@@ -25,13 +25,13 @@ managerReviewRouter.get(
   authenticate,
   authorize(ROLES.HR, ROLES.MANAGER),
   validate({ params: reviewIdParamsSchema }),
-  managerReviewController.getReviewDetails
+  managerReviewController.getReviewDetails,
 );
 
 managerReviewRouter.post(
   "/:reviewId",
   authenticate,
-  authorize(ROLES.HR, ROLES.MANAGER),
+  authorize(ROLES.MANAGER),
   validate({ params: reviewIdParamsSchema, body: submitReviewBodySchema }),
-  managerReviewController.submitReview
+  managerReviewController.submitReview,
 );

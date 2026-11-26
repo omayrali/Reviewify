@@ -19,7 +19,7 @@ import {
   ACTIVITY_MESSAGES,
   CYCLE_MESSAGES,
   SELF_ASSESSMENT_MESSAGES,
-  REOPEN_MESSAGES,
+  MANAGER_REVIEW_MESSAGES,
 } from "../../../common/constants/index.js";
 import { getReviewStatus } from "../review-status.js";
 
@@ -134,7 +134,7 @@ const findContextOrThrow = async (reviewId) => {
 
 const assertCycleIsActive = (cycle) => {
   if (cycle.status !== CYCLE_STATUS.ACTIVE) {
-    throw new ConflictException(CYCLE_MESSAGES.NOT_ACTIVE);
+    throw new ConflictException(MANAGER_REVIEW_MESSAGES.CYCLE_NOT_ACTIVE);
   }
 };
 
@@ -149,7 +149,7 @@ const assertSelfAssessmentIsClosed = (cycle, selfAssessment) => {
   const isDeadlinePassed = startOfTodayUtc() > deadline;
 
   if (!isSubmitted && !isDeadlinePassed) {
-    throw new ConflictException(REOPEN_MESSAGES.NOT_LOCKED);
+    throw new ConflictException(MANAGER_REVIEW_MESSAGES.SELF_ASSESSMENT_OPEN);
   }
 };
 
@@ -191,14 +191,14 @@ export const submitReview = async ({
     callModule("self-assessment", "getSelfAssessment", { reviewId }),
     prisma.managerReview.findUnique({
       where: { reviewId },
-      select: { id: true },
+      select: { reviewId: true },
     }),
   ]);
 
   assertSelfAssessmentIsClosed(context.cycle, selfAssessment);
 
   if (existingReview) {
-    throw new ConflictException(REOPEN_MESSAGES.NOT_PENDING);
+    throw new ConflictException(MANAGER_REVIEW_MESSAGES.ALREADY_SUBMITTED);
   }
 
   assertRatingsMatchCriteria(context.criteria, ratings);
@@ -221,10 +221,10 @@ export const submitReview = async ({
   });
 
   await activityLogger({
-    userId: user.id,
-    action: ACTIVITY_ACTIONS.MANAGER_REVIEW_SUBMIT,
-    target: ACTIVITY_TARGETS.MANAGER_REVIEW,
-    targetId: managerReview.id,
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.MANAGER_REVIEW_SUBMITTED,
+    targetType: ACTIVITY_TARGETS.MANAGER_REVIEW,
+    targetId: managerReview.reviewId,
     message: ACTIVITY_MESSAGES.MANAGER_REVIEW_SUBMITTED,
   });
 

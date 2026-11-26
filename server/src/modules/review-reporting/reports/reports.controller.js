@@ -1,4 +1,6 @@
+import { StatusCodes } from "http-status-codes";
 
+import { REPORT_MESSAGES } from "../../../common/constants/index.js";
 import { successRes } from "../../../common/utils/response.util.js";
 import * as reportService from "./reports.service.js";
 
@@ -8,7 +10,7 @@ export const getCompletionReport = async (req, res) => {
     cycleId: req.query.cycleId,
   });
 
-  return successRes(res, data);
+  successRes({ res, status: StatusCodes.OK, message: REPORT_MESSAGES.COMPLETION_FETCHED, data });
 };
 
 export const getLateReport = async (req, res) => {
@@ -19,7 +21,7 @@ export const getLateReport = async (req, res) => {
     stage: req.query.stage,
   });
 
-  return successRes(res, data);
+  successRes({ res, status: StatusCodes.OK, message: REPORT_MESSAGES.LATE_FETCHED, data });
 };
 
 export const getEmployeeHistory = async (req, res) => {
@@ -28,5 +30,5 @@ export const getEmployeeHistory = async (req, res) => {
     employeeId: req.params.employeeId,
   });
 
-  return successRes(res, data);
+  successRes({ res, status: StatusCodes.OK, message: REPORT_MESSAGES.HISTORY_FETCHED, data });
 };

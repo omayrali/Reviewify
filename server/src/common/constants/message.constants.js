@@ -83,6 +83,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_CLOSED: "Cycle closed",
   REVIEW_CREATED: "Review created",
   REVIEW_REASSIGNED: "Review reassigned to a new manager",
+  MANAGER_REVIEW_SUBMITTED: "Manager review submitted",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -251,4 +252,20 @@ export const REOPEN_MESSAGES = Object.freeze({
 
 export const REVIEW_MESSAGES = Object.freeze({
   JOINED_AFTER_DEADLINE: "Joined the cycle after the self-assessment deadline",
+});
+
+export const MANAGER_REVIEW_MESSAGES = Object.freeze({
+  PENDING_FETCHED: "Pending reviews fetched successfully",
+  DETAILS_FETCHED: "Review details fetched successfully",
+  SUBMITTED: "Manager review submitted successfully",
+  CYCLE_NOT_ACTIVE: "Manager reviews can only be submitted while the cycle is active",
+  SELF_ASSESSMENT_OPEN:
+    "You can only review after the self-assessment is submitted or its deadline has passed",
+  ALREADY_SUBMITTED: "This review already has a manager review",
+});
+
+export const REPORT_MESSAGES = Object.freeze({
+  COMPLETION_FETCHED: "Completion report fetched successfully",
+  LATE_FETCHED: "Late report fetched successfully",
+  HISTORY_FETCHED: "Employee history fetched successfully",
 });

@@ -1891,6 +1891,219 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Review-Reporting",
+      "description": "Fill the ids in each request's Params tab, using ids from the seed output or from earlier responses.",
+      "item": [
+        {
+          "name": "Manager Reviews",
+          "description": "Log in as a manager (e.g. mgr.eng@reviewify.test). HR can also use Get Review Details. Fill reviewId in the Params tab, using an id from the Pending Reviews response.",
+          "item": [
+            {
+              "name": "Pending Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/manager-reviews/pending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "manager-reviews",
+                    "pending"
+                  ],
+                  "query": [
+                    {
+                      "key": "cycleId",
+                      "value": "replace-with-a-cycle-id",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lists the logged-in manager's reviews that have no manager review yet, late ones first. Uses the active cycle unless cycleId is enabled in the Params tab. Only managers can call it."
+              }
+            },
+            {
+              "name": "Get Review Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/manager-reviews/:reviewId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "manager-reviews",
+                    ":reviewId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "reviewId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Returns the review with the employee, cycle, criteria, self-assessment, goals and manager review. HR can open any review, a manager only the reviews assigned to them."
+              }
+            },
+            {
+              "name": "Submit Manager Review",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ratings\": [\n    {\n      \"criterionId\": \"replace-with-a-criterion-id\",\n      \"score\": 4\n    }\n  ],\n  \"overallRating\": 4,\n  \"comments\": \"Strong quarter, keep it up.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/manager-reviews/:reviewId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "manager-reviews",
+                    ":reviewId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "reviewId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only the review's manager can submit, once, while the cycle is active and after the self-assessment is submitted or its deadline has passed. Send one rating for every criterion in the cycle. Scores and overallRating are 1 to 5, comments is optional."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reports",
+          "description": "Log in as HR or a manager. HR sees every department in the cycle, a manager only their own reviews.",
+          "item": [
+            {
+              "name": "Completion Report",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/reports/completion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "reports",
+                    "completion"
+                  ],
+                  "query": [
+                    {
+                      "key": "cycleId",
+                      "value": "replace-with-a-cycle-id",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Counts reviews by status (not started, self draft, self submitted, completed) and how many are late. HR gets one row per cycle department, a manager gets one row for their team. Uses the active cycle unless cycleId is enabled."
+              }
+            },
+            {
+              "name": "Late Report",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/reports/late",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "reports",
+                    "late"
+                  ],
+                  "query": [
+                    {
+                      "key": "cycleId",
+                      "value": "replace-with-a-cycle-id",
+                      "disabled": true
+                    },
+                    {
+                      "key": "departmentId",
+                      "value": "replace-with-a-department-id",
+                      "disabled": true
+                    },
+                    {
+                      "key": "stage",
+                      "value": "self",
+                      "description": "self or manager",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lists late reviews. Enable stage to see only reviews late at the self-assessment or manager review stage, and departmentId to filter by department. Uses the active cycle unless cycleId is enabled."
+              }
+            },
+            {
+              "name": "Employee History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/review-reporting/reports/history/:employeeId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "review-reporting",
+                    "reports",
+                    "history",
+                    ":employeeId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "employeeId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Lists the employee's reviews across cycles, newest first, with status, overall rating and manager comments. A manager can only see employees they have reviewed, and only those reviews."
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,6 @@
+import { StatusCodes } from "http-status-codes";
+
+import { MANAGER_REVIEW_MESSAGES } from "../../../common/constants/index.js";
 import { successRes } from "../../../common/utils/response.util.js";
 import * as managerReviewService from "./manager-review.service.js";
 
@@ -6,7 +9,8 @@ export const getPendingReviews = async (req, res) => {
     user: req.user,
     cycleId: req.query.cycleId,
   });
-  return successRes(res, data);
+
+  successRes({ res, status: StatusCodes.OK, message: MANAGER_REVIEW_MESSAGES.PENDING_FETCHED, data });
 };
 
 export const getReviewDetails = async (req, res) => {
@@ -14,7 +18,8 @@ export const getReviewDetails = async (req, res) => {
     user: req.user,
     reviewId: req.params.reviewId,
   });
-  return successRes(res, data);
+
+  successRes({ res, status: StatusCodes.OK, message: MANAGER_REVIEW_MESSAGES.DETAILS_FETCHED, data });
 };
 
 export const submitReview = async (req, res) => {
@@ -25,5 +30,6 @@ export const submitReview = async (req, res) => {
     overallRating: req.body.overallRating,
     comments: req.body.comments,
   });
-  return successRes(res, data, 201);
+
+  successRes({ res, status: StatusCodes.CREATED, message: MANAGER_REVIEW_MESSAGES.SUBMITTED, data });
 };
