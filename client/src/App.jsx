@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button'
+import { APP_NAME } from "@/constants";
 
-function App() {
+const App = () => {
   return (
     <main className="flex min-h-svh items-center justify-center">
-      <Button>Reviewify</Button>
+      <h1 className="text-2xl font-semibold">{APP_NAME}</h1>
     </main>
-  )
-}
+  );
+};
 
-export default App
+export default App;
