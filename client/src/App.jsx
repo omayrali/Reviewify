@@ -1,19 +1,25 @@
-import { APP_NAME } from "@/constants";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+
+import { ROLE_HOME_ROUTES, ROLES } from "@/constants";
+import AppShell from "@/layouts/AppShell";
+
+const ShellPreviewPage = () => {
+  return <h1 className="text-title">Page content</h1>;
+};
+
+const shellPreviewRoutes = Object.values(ROLES).map((role) => ({
+  path: `${ROLE_HOME_ROUTES[role]}/*`,
+  element: <AppShell role={role} />,
+  children: [{ path: "*", element: <ShellPreviewPage /> }],
+}));
+
+const router = createBrowserRouter([
+  { path: "/", element: <Navigate to={ROLE_HOME_ROUTES[ROLES.EMPLOYEE]} replace /> },
+  ...shellPreviewRoutes,
+]);
 
 const App = () => {
-  return (
-    <main className="flex min-h-svh items-center justify-center bg-page">
-      <div className="rounded-card bg-card p-8 shadow-sm">
-        <h1 className="text-title">{APP_NAME}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Theme tokens are ready.</p>
-        <div className="mt-6 flex items-center gap-2">
-          <span className="rounded-chip bg-chip-green px-2 py-1 text-xs text-chip-green-text">In progress</span>
-          <span className="rounded-band bg-band px-3 py-2 text-band font-semibold uppercase text-muted-foreground">Goals</span>
-          <span className="rounded-band bg-nav px-3 py-2 text-sm text-nav-text">Nav</span>
-        </div>
-      </div>
-    </main>
-  );
+  return <RouterProvider router={router} />;
 };
 
 export default App;
