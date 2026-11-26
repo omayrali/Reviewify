@@ -77,6 +77,8 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_DEADLINES_EXTENDED: "Cycle deadlines extended",
   CYCLE_ACTIVATED: "Cycle activated",
   CYCLE_CLOSED: "Cycle closed",
+  REVIEW_CREATED: "Review created",
+  REVIEW_REASSIGNED: "Review reassigned to a new manager",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -241,4 +243,8 @@ export const REOPEN_MESSAGES = Object.freeze({
   ALREADY_PENDING: "There is already a pending reopen request for this review",
   MANAGER_DEADLINE_PASSED:
     "Reopen requests are closed because the manager review deadline has passed",
+});
+
+export const REVIEW_MESSAGES = Object.freeze({
+  JOINED_AFTER_DEADLINE: "Joined the cycle after the self-assessment deadline",
 });

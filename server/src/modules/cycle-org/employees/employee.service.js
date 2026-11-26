@@ -19,6 +19,7 @@ import {
   buildPage,
   getPaginationArgs,
 } from "../../../common/utils/pagination.util.js";
+import { syncActiveCycleReview } from "../reviews/review-sync.service.js";
 
 const employeeFields = {
   id: true,
@@ -195,6 +196,8 @@ export const createEmployee = async ({
     fullName: employee.fullName,
   });
 
+  await syncActiveCycleReview({ employeeId: employee.id, actorId: user.id });
+
   return employee;
 };
 
@@ -255,6 +258,8 @@ export const updateEmployee = async ({
     message: ACTIVITY_MESSAGES.EMPLOYEE_UPDATED,
   });
 
+  await syncActiveCycleReview({ employeeId, actorId: user.id });
+
   return employee;
 };
 
@@ -308,6 +313,8 @@ export const reactivateEmployee = async ({ user, employeeId }) => {
     targetId: employeeId,
     message: ACTIVITY_MESSAGES.EMPLOYEE_REACTIVATED,
   });
+
+  await syncActiveCycleReview({ employeeId, actorId: user.id });
 
   return getEmployee({ employeeId });
 };
