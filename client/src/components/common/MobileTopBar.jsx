@@ -1,7 +1,9 @@
 import { Menu, PanelLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { APP_NAME, SHELL_MESSAGES } from "@/constants";
+import { SHELL_MESSAGES } from "@/constants";
+
+import AppLogo from "./AppLogo";
 
 const MobileTopBar = ({ onOpenNav, onOpenPanel }) => {
   return (
@@ -9,7 +11,7 @@ const MobileTopBar = ({ onOpenNav, onOpenPanel }) => {
       <Button variant="ghost" size="icon" onClick={onOpenNav} aria-label={SHELL_MESSAGES.OPEN_MENU}>
         <Menu strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <span className="font-semibold">{APP_NAME}</span>
+      <AppLogo className="h-7" />
       {onOpenPanel && (
         <Button
           variant="ghost"
