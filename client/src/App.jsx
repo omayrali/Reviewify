@@ -1,11 +1,14 @@
-import { Button } from '@/components/ui/button'
+import { RouterProvider } from "react-router-dom";
 
-function App() {
+import AuthProvider from "@/context/auth/AuthProvider";
+import { router } from "@/routes/AppRoutes";
+
+const App = () => {
   return (
-    <main className="flex min-h-svh items-center justify-center">
-      <Button>Reviewify</Button>
-    </main>
-  )
-}
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
+};
 
-export default App
+export default App;

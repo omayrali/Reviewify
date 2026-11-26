@@ -1,0 +1,7 @@
+export const APP_NAME = "Reviewify";
+
+export const LOGO_PATHS = Object.freeze({
+  ICON: "/reviewify-icon.svg",
+  LOGO: "/reviewify-logo.svg",
+  LOGO_WHITE: "/reviewify-logo-white.svg",
+});
