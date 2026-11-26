@@ -37,7 +37,6 @@ export const LOGIN_MESSAGES = Object.freeze({
   FOOTER: (year) => `© ${year} Reviewify`,
 });
 
-export const LOGIN_CYCLE_STAGES = Object.freeze(["Goals", "Self-assessment", "Manager review", "Complete"]);
 
 export const VALIDATION_MESSAGES = Object.freeze({
   EMAIL_REQUIRED: "Email is required",
@@ -52,4 +51,70 @@ export const CONFIG_MESSAGES = Object.freeze({
 export const ERROR_MESSAGES = Object.freeze({
   NETWORK: "Can't reach the server. Check your connection and try again.",
   UNKNOWN: "Something went wrong. Please try again.",
+});
+
+export const STATE_MESSAGES = Object.freeze({
+  ERROR_TITLE: "Something went wrong",
+  RETRY: "Try again",
+  NO_ACTIVE_REVIEW_TITLE: "No active review right now",
+  NO_ACTIVE_REVIEW_TEXT: "When HR opens a review cycle that includes you, it will show up here.",
+});
+
+export const DASHBOARD_MESSAGES = Object.freeze({
+  GREETING: (greeting, firstName) => `${greeting}, ${firstName}`,
+  CYCLE_DATES: (start, end) => `${start} – ${end}`,
+  STAGE_TITLE: "Where your review is",
+  DEADLINE_TITLE: "Self-assessment deadline",
+  DAYS_LEFT: (days) => (days === 1 ? "day left" : "days left"),
+  DUE_TODAY: "Due today",
+  DEADLINE_PASSED: "Deadline passed",
+  SUBMITTED_ON: (date) => `Submitted on ${date}`,
+  DUE_ON: (date) => `Due ${date}`,
+  CLOSED_ON: (date) => `Closed on ${date}`,
+  HINT_IN_PROGRESS: "You can keep editing until the end of that day.",
+  HINT_SUBMITTED: "Your manager reviews it next.",
+  HINT_CLOSED: "Ask your manager to reopen it if you need changes.",
+  ASSESSMENT_TITLE: "Your self-assessment",
+  PROGRESS: (done, total) => `${done} of ${total} sections complete`,
+  START: "Start self-assessment",
+  CONTINUE: "Continue self-assessment",
+  VIEW: "View your submission",
+  REQUEST_REOPEN: "Request a reopen",
+});
+
+export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
+  DESCRIPTION: "Rate yourself on each criterion, then describe what you achieved and what got in your way.",
+  RATINGS_TITLE: "Rate yourself",
+  RATINGS_HINT: "1 is needs improvement, 5 is outstanding.",
+  NOT_RATED: "Not rated yet",
+  ACHIEVEMENTS_LABEL: "Achievements",
+  ACHIEVEMENTS_HINT: "What did you deliver this cycle? Results, projects, and impact.",
+  CHALLENGES_LABEL: "Challenges",
+  CHALLENGES_HINT: "What slowed you down, and what would help next cycle?",
+  CHARACTER_COUNT: (count, max) => `${count.toLocaleString()} / ${max.toLocaleString()}`,
+  SAVE_DRAFT: "Save draft",
+  SAVING: "Saving",
+  SUBMIT: "Submit",
+  SUBMITTING: "Submitting",
+  SAVED_NEVER: "Not saved yet",
+  SAVED_JUST_NOW: "All changes saved",
+  UNSAVED: "Unsaved changes",
+  DRAFT_SAVED: "Draft saved",
+  SUBMITTED_TOAST: "Self-assessment submitted",
+  SUBMITTED_TOAST_TEXT: "Your manager can now review it.",
+  CONFIRM_TITLE: "Submit your self-assessment?",
+  CONFIRM_TEXT: "After you submit, you can't edit it unless your manager reopens it.",
+  CONFIRM_CANCEL: "Keep editing",
+  CONFIRM_SUBMIT: "Yes, submit",
+  FIX_BEFORE_SUBMIT: "Finish these before submitting",
+  LOCKED_SUBMITTED_TITLE: "Submitted and locked",
+  LOCKED_SUBMITTED_TEXT: (date) => `You submitted this on ${date}. Your manager will review it next.`,
+  LOCKED_DEADLINE_TITLE: "The deadline has passed",
+  LOCKED_DEADLINE_TEXT: (date) => `The self-assessment closed on ${date}. Ask your manager to reopen it if you need changes.`,
+  RATE_REQUIRED: (name) => `Rate "${name}"`,
+});
+
+export const ASSESSMENT_VALIDATION_MESSAGES = Object.freeze({
+  TEXT_TOO_LONG: (max) => `Keep it under ${max.toLocaleString()} characters`,
+  ACHIEVEMENTS_REQUIRED: "Describe your achievements",
 });
