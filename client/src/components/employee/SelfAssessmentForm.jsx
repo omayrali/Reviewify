@@ -1,8 +1,9 @@
 import { useFormik } from "formik";
-import { CircleAlert, LockKeyhole, Save, Send } from "lucide-react";
+import { CircleAlert, Save, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import SectionBand from "@/components/common/SectionBand";
 import Spinner from "@/components/common/Spinner";
 import TextAreaField from "@/components/common/TextAreaField";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { saveSelfAssessmentDraft, submitSelfAssessment } from "@/services/self-a
 import { getErrorMessage } from "@/utils/api.util";
 import { toRatingsList, toRatingsMap } from "@/utils/review.util";
 
+import EvidenceSection from "./EvidenceSection";
 import LockedFooter from "./LockedFooter";
 import RatingScale from "./RatingScale";
 import ReadOnlyAnswer from "./ReadOnlyAnswer";
@@ -37,22 +39,6 @@ const getValidationMessages = (validationError) => {
 
 const hasSavedContent = (selfAssessment) => {
   return Boolean(selfAssessment.ratings.length || selfAssessment.achievements || selfAssessment.challenges);
-};
-
-const SectionBand = ({ title, hint, isLocked }) => {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-band bg-band px-4 py-3">
-      <h2 className="text-band font-semibold text-muted-foreground uppercase">{title}</h2>
-      {isLocked ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-border">
-          <LockKeyhole className="size-3" strokeWidth={2.25} aria-hidden="true" />
-          {SELF_ASSESSMENT_MESSAGES.READ_ONLY}
-        </span>
-      ) : (
-        hint && <p className="text-[13px] text-muted-foreground">{hint}</p>
-      )}
-    </div>
-  );
 };
 
 const SaveStatus = ({ isDirty, hasSaved }) => {
@@ -242,10 +228,19 @@ const SelfAssessmentForm = ({ selfAssessment, state, onSaved, onSubmitted }) => 
         </section>
       </fieldset>
 
+      <div className="mt-10">
+        <EvidenceSection
+          reviewId={reviewId}
+          files={selfAssessment.evidenceFiles}
+          canEdit={canEdit}
+          onFilesChange={(evidenceFiles) => onSaved({ ...selfAssessment, evidenceFiles })}
+        />
+      </div>
+
       {canEdit && (
         <div className="sticky bottom-0 z-10 -mx-5 mt-10 -mb-5 flex flex-wrap items-center justify-between gap-3 rounded-b-card border-t border-border/80 bg-card/90 px-5 py-4 backdrop-blur sm:-mx-8 sm:-mb-8 sm:px-8 lg:-mx-10 lg:px-10">
           <SaveStatus isDirty={dirty} hasSaved={hasSavedContent(selfAssessment)} />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 sm:mr-28">
             <Button
               type="button"
               variant="outline"
