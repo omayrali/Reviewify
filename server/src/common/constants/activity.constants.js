@@ -22,6 +22,7 @@ export const ACTIVITY_ACTIONS = Object.freeze({
   CYCLE_UPDATED: "CYCLE_UPDATED",
   CYCLE_DELETED: "CYCLE_DELETED",
   CYCLE_DEADLINES_EXTENDED: "CYCLE_DEADLINES_EXTENDED",
+  CYCLE_ACTIVATED: "CYCLE_ACTIVATED",
 });
 
 export const ACTIVITY_TARGETS = Object.freeze({
@@ -35,3 +36,5 @@ export const ACTIVITY_TARGETS = Object.freeze({
   CRITERION: "Criterion",
   CYCLE: "Cycle",
 });
+
+export const SYSTEM_ACTOR = "SYSTEM";

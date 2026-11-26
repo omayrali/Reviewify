@@ -1757,6 +1757,39 @@
               }
             },
             {
+              "name": "Activate Cycle",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId/activate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId",
+                    "activate"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a draft cycle with at least one department and one criterion, when no other cycle is active, and when today is between the start date and the self-assessment deadline. Creates a review for every active employee and manager in the cycle's departments who has an active manager. Returns 409 with details [{ id, fullName }] if any employee has no active manager."
+              }
+            },
+            {
               "name": "Delete Cycle",
               "request": {
                 "method": "DELETE",
