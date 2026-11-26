@@ -1,0 +1,61 @@
+import { createBrowserRouter, Navigate } from "react-router-dom";
+
+import { ROLES, ROUTES } from "@/constants";
+import AppShell from "@/layouts/AppShell";
+import LoginPage from "@/pages/auth/LoginPage";
+import EmployeeDashboardPage from "@/pages/employee/EmployeeDashboardPage";
+import EmployeeReopenRequestsPage from "@/pages/employee/EmployeeReopenRequestsPage";
+import GoalsPage from "@/pages/employee/GoalsPage";
+import ReviewHistoryPage from "@/pages/employee/ReviewHistoryPage";
+import SelfAssessmentPage from "@/pages/employee/SelfAssessmentPage";
+import DepartmentsPage from "@/pages/hr/DepartmentsPage";
+import EmployeesPage from "@/pages/hr/EmployeesPage";
+import HrDashboardPage from "@/pages/hr/HrDashboardPage";
+import ReportsPage from "@/pages/hr/ReportsPage";
+import ReviewCyclesPage from "@/pages/hr/ReviewCyclesPage";
+import GoalVerificationPage from "@/pages/manager/GoalVerificationPage";
+import ManagerDashboardPage from "@/pages/manager/ManagerDashboardPage";
+import ManagerReopenRequestsPage from "@/pages/manager/ManagerReopenRequestsPage";
+import ManagerReviewsPage from "@/pages/manager/ManagerReviewsPage";
+
+import { GuestRoute, HomeRedirect, RequireAuth } from "./guards";
+
+const roleArea = (role, pages) => ({
+  element: <RequireAuth roles={[role]} />,
+  children: [{ element: <AppShell />, children: pages }],
+});
+
+const employeePages = [
+  { path: ROUTES.EMPLOYEE_HOME, element: <EmployeeDashboardPage /> },
+  { path: ROUTES.EMPLOYEE_SELF_ASSESSMENT, element: <SelfAssessmentPage /> },
+  { path: ROUTES.EMPLOYEE_GOALS, element: <GoalsPage /> },
+  { path: ROUTES.EMPLOYEE_REOPEN_REQUESTS, element: <EmployeeReopenRequestsPage /> },
+  { path: ROUTES.EMPLOYEE_HISTORY, element: <ReviewHistoryPage /> },
+];
+
+const managerPages = [
+  { path: ROUTES.MANAGER_HOME, element: <ManagerDashboardPage /> },
+  { path: ROUTES.MANAGER_GOAL_VERIFICATION, element: <GoalVerificationPage /> },
+  { path: ROUTES.MANAGER_REOPEN_REQUESTS, element: <ManagerReopenRequestsPage /> },
+  { path: ROUTES.MANAGER_REVIEWS, element: <ManagerReviewsPage /> },
+];
+
+const hrPages = [
+  { path: ROUTES.HR_HOME, element: <HrDashboardPage /> },
+  { path: ROUTES.HR_CYCLES, element: <ReviewCyclesPage /> },
+  { path: ROUTES.HR_DEPARTMENTS, element: <DepartmentsPage /> },
+  { path: ROUTES.HR_EMPLOYEES, element: <EmployeesPage /> },
+  { path: ROUTES.HR_REPORTS, element: <ReportsPage /> },
+];
+
+export const router = createBrowserRouter([
+  { path: "/", element: <HomeRedirect /> },
+  {
+    element: <GuestRoute />,
+    children: [{ path: ROUTES.LOGIN, element: <LoginPage /> }],
+  },
+  roleArea(ROLES.EMPLOYEE, employeePages),
+  roleArea(ROLES.MANAGER, managerPages),
+  roleArea(ROLES.HR, hrPages),
+  { path: "*", element: <Navigate to="/" replace /> },
+]);

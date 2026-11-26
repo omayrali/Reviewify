@@ -7,6 +7,7 @@ import SecondaryPanel from "@/components/common/SecondaryPanel";
 import SideNav from "@/components/common/SideNav";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { SHELL_MESSAGES } from "@/constants";
+import { useAuth } from "@/context/auth/useAuth";
 
 const useRoutePanel = () => {
   const matches = useMatches();
@@ -15,7 +16,10 @@ const useRoutePanel = () => {
   return matchWithPanel?.handle.panel ?? null;
 };
 
-const AppShell = ({ role, user, onLogout }) => {
+const AppShell = () => {
+  const { user, logout } = useAuth();
+  const { role } = user;
+
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
@@ -25,7 +29,7 @@ const AppShell = ({ role, user, onLogout }) => {
   return (
     <div className="flex h-svh overflow-hidden bg-page">
       <aside className="hidden w-60 shrink-0 lg:block">
-        <SideNav role={role} user={user} onLogout={onLogout} />
+        <SideNav role={role} user={user} onLogout={logout} />
       </aside>
 
       {panel && (
@@ -53,7 +57,7 @@ const AppShell = ({ role, user, onLogout }) => {
         <SheetContent side="left" className="w-60 border-none bg-nav p-0" showCloseButton={false}>
           <SheetTitle className="sr-only">{SHELL_MESSAGES.MAIN_NAVIGATION}</SheetTitle>
           <SheetDescription className="sr-only">{SHELL_MESSAGES.MAIN_NAVIGATION}</SheetDescription>
-          <SideNav role={role} user={user} onLogout={onLogout} onNavigate={closeNav} />
+          <SideNav role={role} user={user} onLogout={logout} onNavigate={closeNav} />
         </SheetContent>
       </Sheet>
 
