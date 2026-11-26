@@ -1,5 +1,3 @@
-import { LogOut } from "lucide-react";
-
 import { NAV_ITEMS, SHELL_MESSAGES } from "@/constants";
 
 import AppLogo from "./AppLogo";
@@ -10,29 +8,29 @@ const SideNav = ({ role, user, onLogout, onNavigate }) => {
   const items = NAV_ITEMS[role] ?? [];
 
   return (
-    <div className="flex h-full flex-col bg-nav px-3 py-5">
-      <AppLogo onDark className="ml-2" />
+    <div className="bg-dot-grid relative flex h-full flex-col overflow-hidden bg-nav px-3 py-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-16 size-64 rounded-full bg-primary/20 blur-3xl"
+      />
 
-      <nav aria-label={SHELL_MESSAGES.MAIN_NAVIGATION} className="mt-8 flex flex-1 flex-col gap-1">
+      <AppLogo onDark className="relative ml-3 h-8 self-start" />
+
+      <p className="relative mt-9 mb-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-nav-text/45 uppercase">
+        {SHELL_MESSAGES.MENU}
+      </p>
+
+      <nav aria-label={SHELL_MESSAGES.MAIN_NAVIGATION} className="relative flex flex-1 flex-col gap-0.5">
         {items.map((item, index) => (
           <NavItem key={item.path} {...item} isHome={index === 0} onNavigate={onNavigate} />
         ))}
       </nav>
 
-      <div className="mt-4 flex flex-col gap-1 border-t border-nav-active-border pt-4">
-        {user && <SidebarUser user={user} />}
-
-        {onLogout && (
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex h-10 items-center gap-3 rounded-band px-3 text-sm text-nav-text transition-colors hover:bg-white/5 hover:text-nav-active-text"
-          >
-            <LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            {SHELL_MESSAGES.LOG_OUT}
-          </button>
-        )}
-      </div>
+      {user && (
+        <div className="relative mt-4">
+          <SidebarUser user={user} onLogout={onLogout} />
+        </div>
+      )}
     </div>
   );
 };

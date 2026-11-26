@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, sans-serif;
   --font-heading: var(--font-sans);
@@ -24,6 +26,11 @@
   --color-band: var(--band);
   --color-success: var(--success);
   --color-track: var(--track);
+  --color-cycle-1: var(--cycle-1);
+  --color-cycle-2: var(--cycle-2);
+  --color-cycle-3: var(--cycle-3);
+  --color-cycle-4: var(--cycle-4);
+  --color-cycle-label: var(--cycle-3);
   --color-chip-red: var(--chip-red);
   --color-chip-red-text: var(--chip-red-text);
   --color-chip-orange: var(--chip-orange);
@@ -75,6 +82,24 @@
   --radius-card: 20px;
   --radius-band: 10px;
   --radius-chip: 8px;
+
+  --animate-draw: draw 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-spin-slow: spin 2.4s linear infinite;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility bg-dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 :root {
@@ -90,6 +115,11 @@
 
   --success: #2d8d77;
   --track: #eeeeef;
+
+  --cycle-1: #4f46e5;
+  --cycle-2: #6d66f0;
+  --cycle-3: #9a95f5;
+  --cycle-4: #5fd4b0;
 
   --chip-red: #fbe9eb;
   --chip-red-text: #e5484d;
@@ -163,5 +193,12 @@
   textarea,
   [tabindex] {
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-draw,
+  .animate-in {
+    animation: none;
   }
 }

@@ -4,6 +4,7 @@ import { Outlet, useMatches } from "react-router-dom";
 import HelpButton from "@/components/common/HelpButton";
 import MobileTopBar from "@/components/common/MobileTopBar";
 import SecondaryPanel from "@/components/common/SecondaryPanel";
+import ShellHeader from "@/components/common/ShellHeader";
 import SideNav from "@/components/common/SideNav";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { SHELL_MESSAGES } from "@/constants";
@@ -47,7 +48,8 @@ const AppShell = () => {
         />
 
         <main className="flex-1 overflow-y-auto p-3 lg:p-4">
-          <div className="min-h-full rounded-card bg-card p-5 shadow-sm sm:p-8">
+          <div className="relative min-h-full rounded-card bg-card p-5 shadow-[0_1px_2px_rgb(10_10_42/0.04),0_8px_24px_-12px_rgb(10_10_42/0.08)] ring-1 ring-border/60 sm:p-8 lg:px-10">
+            <ShellHeader role={role} />
             <Outlet />
           </div>
         </main>

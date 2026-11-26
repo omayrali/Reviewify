@@ -16,9 +16,9 @@ const HelpButton = () => {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="fixed right-5 bottom-5 z-40 flex h-10 items-center gap-2 rounded-full bg-success px-4 text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90"
+          className="fixed right-8 bottom-8 z-40 flex h-9 items-center gap-1.5 rounded-full bg-success pr-3.5 pl-2.5 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(45_141_119/0.6)] transition-transform hover:-translate-y-0.5"
         >
-          <CircleHelp className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          <CircleHelp className="size-4" strokeWidth={2} aria-hidden="true" />
           {HELP_MESSAGES.BUTTON}
         </button>
       </DialogTrigger>

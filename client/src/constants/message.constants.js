@@ -4,6 +4,8 @@ export const SHELL_MESSAGES = Object.freeze({
   MAIN_NAVIGATION: "Main navigation",
   SIDE_PANEL: "Side panel",
   LOG_OUT: "Log out",
+  MENU: "Menu",
+  BREADCRUMB: "Breadcrumb",
 });
 
 export const HELP_MESSAGES = Object.freeze({
@@ -17,15 +19,25 @@ export const LOADING_MESSAGES = Object.freeze({
 });
 
 export const LOGIN_MESSAGES = Object.freeze({
-  TITLE: "Log in to Reviewify",
-  SUBTITLE: "Use your work email to continue with your review.",
-  EMAIL_LABEL: "Email",
+  EYEBROW: "Performance reviews",
+  PANEL_TITLE: "Every review, one clear cycle.",
+  PANEL_TEXT: "Goals, self-assessments and manager reviews move through the same cycle, so everyone knows what is due and when.",
+  TITLE: "Log in",
+  SUBTITLE: "Use your work email to pick up where you left off.",
+  EMAIL_LABEL: "Work email",
+  EMAIL_PLACEHOLDER: "name@company.com",
   PASSWORD_LABEL: "Password",
+  PASSWORD_PLACEHOLDER: "Enter your password",
+  SHOW_PASSWORD: "Show password",
+  HIDE_PASSWORD: "Hide password",
   SUBMIT: "Log in",
   SUBMITTING: "Logging in",
   WELCOME: (fullName) => `Welcome back, ${fullName}`,
-  FAILED: "Login failed",
+  FAILED: "We couldn't log you in",
+  FOOTER: (year) => `© ${year} Reviewify`,
 });
+
+export const LOGIN_CYCLE_STAGES = Object.freeze(["Goals", "Self-assessment", "Manager review", "Complete"]);
 
 export const VALIDATION_MESSAGES = Object.freeze({
   EMAIL_REQUIRED: "Email is required",
