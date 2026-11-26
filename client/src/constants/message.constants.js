@@ -80,6 +80,11 @@ export const DASHBOARD_MESSAGES = Object.freeze({
   CONTINUE: "Continue self-assessment",
   VIEW: "View your submission",
   REQUEST_REOPEN: "Request a reopen",
+  LOCKED: "Locked",
+  OPEN_FOR_EDITING: "Open for editing",
+  READ_ONLY_SUBMITTED: (date) => `Read-only · submitted ${date}`,
+  READ_ONLY_CLOSED: (date) => `Read-only · closed ${date}`,
+  STAGE_LABEL: "Review stage",
 });
 
 export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
@@ -112,6 +117,12 @@ export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
   LOCKED_DEADLINE_TITLE: "The deadline has passed",
   LOCKED_DEADLINE_TEXT: (date) => `The self-assessment closed on ${date}. Ask your manager to reopen it if you need changes.`,
   RATE_REQUIRED: (name) => `Rate "${name}"`,
+  READ_ONLY: "Read-only",
+  LOCKED_DESCRIPTION: "This self-assessment is locked. Your answers are shown below exactly as they were saved.",
+  LOCKED_FOOTER_SUBMITTED: "Locked because you submitted it. Only your manager can reopen it.",
+  LOCKED_FOOTER_CLOSED: "Locked because the deadline passed. Only your manager can reopen it.",
+  NO_ANSWER: "No answer was given.",
+  SCORE_OUT_OF: (score, max) => `${score} / ${max}`,
 });
 
 export const ASSESSMENT_VALIDATION_MESSAGES = Object.freeze({

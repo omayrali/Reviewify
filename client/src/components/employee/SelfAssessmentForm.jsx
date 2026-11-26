@@ -1,5 +1,5 @@
 import { useFormik } from "formik";
-import { CircleAlert, Save, Send } from "lucide-react";
+import { CircleAlert, LockKeyhole, Save, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,7 +13,10 @@ import { saveSelfAssessmentDraft, submitSelfAssessment } from "@/services/self-a
 import { getErrorMessage } from "@/utils/api.util";
 import { toRatingsList, toRatingsMap } from "@/utils/review.util";
 
+import LockedFooter from "./LockedFooter";
 import RatingScale from "./RatingScale";
+import ReadOnlyAnswer from "./ReadOnlyAnswer";
+import ReadOnlyRating from "./ReadOnlyRating";
 import SubmitConfirmDialog from "./SubmitConfirmDialog";
 
 const toFormValues = (selfAssessment) => ({
@@ -36,11 +39,18 @@ const hasSavedContent = (selfAssessment) => {
   return Boolean(selfAssessment.ratings.length || selfAssessment.achievements || selfAssessment.challenges);
 };
 
-const SectionBand = ({ title, hint }) => {
+const SectionBand = ({ title, hint, isLocked }) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-band bg-band px-4 py-3">
       <h2 className="text-band font-semibold text-muted-foreground uppercase">{title}</h2>
-      {hint && <p className="text-[13px] text-muted-foreground">{hint}</p>}
+      {isLocked ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-border">
+          <LockKeyhole className="size-3" strokeWidth={2.25} aria-hidden="true" />
+          {SELF_ASSESSMENT_MESSAGES.READ_ONLY}
+        </span>
+      ) : (
+        hint && <p className="text-[13px] text-muted-foreground">{hint}</p>
+      )}
     </div>
   );
 };
@@ -63,7 +73,7 @@ const SaveStatus = ({ isDirty, hasSaved }) => {
   );
 };
 
-const SelfAssessmentForm = ({ selfAssessment, onSaved, onSubmitted }) => {
+const SelfAssessmentForm = ({ selfAssessment, state, onSaved, onSubmitted }) => {
   const { reviewId, criteria, canEdit } = selfAssessment;
 
   const [isSaving, setIsSaving] = useState(false);
@@ -159,7 +169,11 @@ const SelfAssessmentForm = ({ selfAssessment, onSaved, onSubmitted }) => {
 
       <fieldset disabled={!canEdit || isBusy} className="flex flex-col gap-10">
         <section className="flex flex-col gap-1">
-          <SectionBand title={SELF_ASSESSMENT_MESSAGES.RATINGS_TITLE} hint={SELF_ASSESSMENT_MESSAGES.RATINGS_HINT} />
+          <SectionBand
+            title={SELF_ASSESSMENT_MESSAGES.RATINGS_TITLE}
+            hint={SELF_ASSESSMENT_MESSAGES.RATINGS_HINT}
+            isLocked={!canEdit}
+          />
           <ol>
             {criteria.map((criterion, index) => (
               <li
@@ -173,14 +187,18 @@ const SelfAssessmentForm = ({ selfAssessment, onSaved, onSubmitted }) => {
                   <span className="text-base font-semibold text-foreground">{criterion.name}</span>
                 </div>
                 <div className="pl-10 lg:pl-0">
-                  <RatingScale
-                    name={`rating-${criterion.id}`}
-                    label={criterion.name}
-                    value={values.ratings[criterion.id]}
-                    onChange={(score) => updateRating(criterion.id, score)}
-                    disabled={!canEdit || isBusy}
-                    hasError={submitIssues.length > 0}
-                  />
+                  {canEdit ? (
+                    <RatingScale
+                      name={`rating-${criterion.id}`}
+                      label={criterion.name}
+                      value={values.ratings[criterion.id]}
+                      onChange={(score) => updateRating(criterion.id, score)}
+                      disabled={isBusy}
+                      hasError={submitIssues.length > 0}
+                    />
+                  ) : (
+                    <ReadOnlyRating value={values.ratings[criterion.id]} />
+                  )}
                 </div>
               </li>
             ))}
@@ -188,30 +206,39 @@ const SelfAssessmentForm = ({ selfAssessment, onSaved, onSubmitted }) => {
         </section>
 
         <section className="flex flex-col gap-6">
-          <TextAreaField
-            id="achievements"
-            name="achievements"
-            label={SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_LABEL}
-            hint={SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_HINT}
-            value={values.achievements}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={errors.achievements}
-            maxLength={ASSESSMENT_TEXT_MAX_LENGTH}
-            counterText={SELF_ASSESSMENT_MESSAGES.CHARACTER_COUNT(values.achievements.length, ASSESSMENT_TEXT_MAX_LENGTH)}
-          />
-          <TextAreaField
-            id="challenges"
-            name="challenges"
-            label={SELF_ASSESSMENT_MESSAGES.CHALLENGES_LABEL}
-            hint={SELF_ASSESSMENT_MESSAGES.CHALLENGES_HINT}
-            value={values.challenges}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={errors.challenges}
-            maxLength={ASSESSMENT_TEXT_MAX_LENGTH}
-            counterText={SELF_ASSESSMENT_MESSAGES.CHARACTER_COUNT(values.challenges.length, ASSESSMENT_TEXT_MAX_LENGTH)}
-          />
+          {canEdit ? (
+            <>
+              <TextAreaField
+                id="achievements"
+                name="achievements"
+                label={SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_LABEL}
+                hint={SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_HINT}
+                value={values.achievements}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={errors.achievements}
+                maxLength={ASSESSMENT_TEXT_MAX_LENGTH}
+                counterText={SELF_ASSESSMENT_MESSAGES.CHARACTER_COUNT(values.achievements.length, ASSESSMENT_TEXT_MAX_LENGTH)}
+              />
+              <TextAreaField
+                id="challenges"
+                name="challenges"
+                label={SELF_ASSESSMENT_MESSAGES.CHALLENGES_LABEL}
+                hint={SELF_ASSESSMENT_MESSAGES.CHALLENGES_HINT}
+                value={values.challenges}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={errors.challenges}
+                maxLength={ASSESSMENT_TEXT_MAX_LENGTH}
+                counterText={SELF_ASSESSMENT_MESSAGES.CHARACTER_COUNT(values.challenges.length, ASSESSMENT_TEXT_MAX_LENGTH)}
+              />
+            </>
+          ) : (
+            <>
+              <ReadOnlyAnswer label={SELF_ASSESSMENT_MESSAGES.ACHIEVEMENTS_LABEL} value={values.achievements} />
+              <ReadOnlyAnswer label={SELF_ASSESSMENT_MESSAGES.CHALLENGES_LABEL} value={values.challenges} />
+            </>
+          )}
         </section>
       </fieldset>
 
@@ -236,6 +263,8 @@ const SelfAssessmentForm = ({ selfAssessment, onSaved, onSubmitted }) => {
           </div>
         </div>
       )}
+
+      {!canEdit && <LockedFooter state={state} />}
 
       <SubmitConfirmDialog
         open={isConfirmOpen}

@@ -1,4 +1,4 @@
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, LockKeyhole } from "lucide-react";
 
 import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
@@ -39,11 +39,24 @@ const getDeadlineLine = (selfAssessment, state) => {
   return `${dueText} · ${daysText}`;
 };
 
+const getDescription = (selfAssessment, state) => {
+  if (!selfAssessment) {
+    return SELF_ASSESSMENT_MESSAGES.DESCRIPTION;
+  }
+
+  if (state !== ASSESSMENT_STATE.IN_PROGRESS) {
+    return SELF_ASSESSMENT_MESSAGES.LOCKED_DESCRIPTION;
+  }
+
+  return getDeadlineLine(selfAssessment, state);
+};
+
 const SelfAssessmentPage = () => {
   const { data, error, isLoading, reload, setData } = useApiData(getCurrentSelfAssessment);
 
   const state = data ? getAssessmentState(data) : null;
   const chip = state ? ASSESSMENT_STATE_CHIPS[state] : null;
+  const isLocked = Boolean(state) && state !== ASSESSMENT_STATE.IN_PROGRESS;
 
   const renderBody = () => {
     if (isLoading) {
@@ -80,7 +93,13 @@ const SelfAssessmentPage = () => {
             />
           </div>
         )}
-        <SelfAssessmentForm key={data.status} selfAssessment={data} onSaved={setData} onSubmitted={reload} />
+        <SelfAssessmentForm
+          key={data.status}
+          selfAssessment={data}
+          state={state}
+          onSaved={setData}
+          onSubmitted={reload}
+        />
       </>
     );
   };
@@ -89,8 +108,14 @@ const SelfAssessmentPage = () => {
     <div>
       <PageHeader
         title={PAGE_TITLES.SELF_ASSESSMENT}
-        meta={chip && <StatusChip tone={chip.tone}>{chip.label}</StatusChip>}
-        description={data ? getDeadlineLine(data, state) ?? SELF_ASSESSMENT_MESSAGES.DESCRIPTION : SELF_ASSESSMENT_MESSAGES.DESCRIPTION}
+        meta={
+          chip && (
+            <StatusChip tone={chip.tone} icon={isLocked ? LockKeyhole : undefined}>
+              {chip.label}
+            </StatusChip>
+          )
+        }
+        description={getDescription(data, state)}
       />
       {renderBody()}
     </div>

@@ -44,7 +44,7 @@ const RatingScale = ({ name, label, value, onChange, disabled, hasError }) => {
 
       <span
         aria-live="polite"
-        className={cn("text-sm", value ? "font-medium text-foreground" : "text-muted-foreground")}
+        className={cn("w-40 text-sm", value ? "font-medium text-foreground" : "text-muted-foreground")}
       >
         {value ? RATING_LABELS[value] : SELF_ASSESSMENT_MESSAGES.NOT_RATED}
       </span>
