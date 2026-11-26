@@ -44,6 +44,10 @@ export const SELF_ASSESSMENT_MESSAGES = Object.freeze({
   TEXT_TOO_LONG: "Text must be at most 5000 characters",
 });
 
+export const CLOUDWATCH_MESSAGES = Object.freeze({
+  SEND_FAILED: "Failed to send log to CloudWatch",
+});
+
 export const ACTIVITY_MESSAGES = Object.freeze({
   SAVE_FAILED: "Failed to save activity log",
   SELF_ASSESSMENT_DRAFT_SAVED: "Self-assessment draft saved",
