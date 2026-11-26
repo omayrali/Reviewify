@@ -9,4 +9,4 @@ router.use("/manager-reviews", managerReviewRouter);
 router.use("/reports", reportRouter);
 router.use("/notifications", notificationRouter);
 
-export const reviewReportingModule = { path: "/manager-reviews", router };
+export const reviewReportingModule = { path: "/review-reporting", router };
