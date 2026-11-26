@@ -25,15 +25,25 @@ export const RequireAuth = ({ roles }) => {
   return <Outlet />;
 };
 
+const getPathAfterLogin = (user, requestedPath) => {
+  const homePath = ROLE_HOME_ROUTES[user.role];
+  const isOwnArea = requestedPath?.startsWith(homePath);
+
+  return isOwnArea ? requestedPath : homePath;
+};
+
 export const GuestRoute = () => {
   const { user, isCheckingSession } = useAuth();
+  const location = useLocation();
 
   if (isCheckingSession) {
     return <FullPageLoader />;
   }
 
   if (user) {
-    return <Navigate to={ROLE_HOME_ROUTES[user.role]} replace />;
+    const requestedPath = location.state?.from?.pathname;
+
+    return <Navigate to={getPathAfterLogin(user, requestedPath)} replace />;
   }
 
   return <Outlet />;

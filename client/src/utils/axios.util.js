@@ -3,11 +3,16 @@ import axios from "axios";
 import {
   API_BASE_URL,
   API_TIMEOUT_MS,
+  CONFIG_MESSAGES,
   CSRF_ERROR_MESSAGE,
   CSRF_HEADER_NAME,
   HTTP_STATUS,
   SAFE_HTTP_METHODS,
 } from "@/constants";
+
+if (!API_BASE_URL) {
+  console.error(CONFIG_MESSAGES.MISSING_API_URL);
+}
 
 const baseConfig = {
   baseURL: API_BASE_URL,
