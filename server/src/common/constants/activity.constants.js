@@ -25,6 +25,8 @@ export const ACTIVITY_ACTIONS = Object.freeze({
   CYCLE_DEADLINES_EXTENDED: "CYCLE_DEADLINES_EXTENDED",
   CYCLE_ACTIVATED: "CYCLE_ACTIVATED",
   CYCLE_CLOSED: "CYCLE_CLOSED",
+  REVIEW_CREATED: "REVIEW_CREATED",
+  REVIEW_REASSIGNED: "REVIEW_REASSIGNED",
 });
 
 export const ACTIVITY_TARGETS = Object.freeze({
@@ -37,6 +39,7 @@ export const ACTIVITY_TARGETS = Object.freeze({
   EMPLOYEE: "Employee",
   CRITERION: "Criterion",
   CYCLE: "Cycle",
+  REVIEW: "Review",
 });
 
 export const SYSTEM_ACTOR = "SYSTEM";
