@@ -74,6 +74,12 @@ const assertCycleActive = (cycle) => {
   }
 };
 
+const assertManagerDeadlineNotPassed = (cycle) => {
+  if (startOfTodayUtc() >= new Date(cycle.managerReviewDeadline)) {
+    throw new ConflictException(REOPEN_MESSAGES.MANAGER_DEADLINE_PASSED);
+  }
+};
+
 const assertSelfAssessmentLocked = async ({ reviewId, cycle }) => {
   const selfAssessment = await findSelfAssessment(reviewId);
   const status = selfAssessment ? selfAssessment.status : ASSESSMENT_STATUS.DRAFT;
@@ -100,6 +106,7 @@ export const createReopenRequest = async ({ user, reviewId, reason }) => {
   assertReviewAccess(user, context.review, { allow: [ROLES.EMPLOYEE] });
 
   assertCycleActive(context.cycle);
+  assertManagerDeadlineNotPassed(context.cycle);
   await assertSelfAssessmentLocked({ reviewId, cycle: context.cycle });
   await assertNoPendingRequest(reviewId);
 
@@ -209,6 +216,7 @@ export const decideReopenRequest = async ({ user, reopenRequestId, decision, new
   const newDeadlineValue = isApproved ? toUtcDate(newDeadline) : null;
 
   if (isApproved) {
+    assertManagerDeadlineNotPassed(context.cycle);
     assertNewDeadlineValid(newDeadlineValue, context.cycle);
   }
 
