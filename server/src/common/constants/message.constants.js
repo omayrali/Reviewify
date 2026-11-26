@@ -67,6 +67,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   EMPLOYEE_CREATED: "Employee created",
   EMPLOYEE_UPDATED: "Employee updated",
   EMPLOYEE_DEACTIVATED: "Employee deactivated",
+  EMPLOYEE_REACTIVATED: "Employee reactivated",
   CRITERION_CREATED: "Criterion created",
   CRITERION_UPDATED: "Criterion updated",
   CRITERION_DELETED: "Criterion deleted",
@@ -76,6 +77,8 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_DEADLINES_EXTENDED: "Cycle deadlines extended",
   CYCLE_ACTIVATED: "Cycle activated",
   CYCLE_CLOSED: "Cycle closed",
+  REVIEW_CREATED: "Review created",
+  REVIEW_REASSIGNED: "Review reassigned to a new manager",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -205,6 +208,7 @@ export const EMPLOYEE_MESSAGES = Object.freeze({
   CREATED: "Employee created successfully",
   UPDATED: "Employee updated successfully",
   DEACTIVATED: "Employee deactivated successfully",
+  REACTIVATED: "Employee reactivated successfully",
   NAME_LENGTH: "Full name must be between 2 and 100 characters",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
   EMAIL_TAKEN: "An employee with this email already exists",
@@ -216,6 +220,7 @@ export const EMPLOYEE_MESSAGES = Object.freeze({
   ROLE_HAS_REPORTS: "A manager with active reports can't change role",
   HAS_REPORTS: "A manager with active reports can't be deactivated",
   ALREADY_INACTIVE: "This employee is already deactivated",
+  ALREADY_ACTIVE: "This employee is already active",
   NOTHING_TO_UPDATE: "Send at least one field to update",
 });
 
@@ -238,4 +243,8 @@ export const REOPEN_MESSAGES = Object.freeze({
   ALREADY_PENDING: "There is already a pending reopen request for this review",
   MANAGER_DEADLINE_PASSED:
     "Reopen requests are closed because the manager review deadline has passed",
+});
+
+export const REVIEW_MESSAGES = Object.freeze({
+  JOINED_AFTER_DEADLINE: "Joined the cycle after the self-assessment deadline",
 });

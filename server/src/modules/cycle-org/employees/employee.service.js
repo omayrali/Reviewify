@@ -19,6 +19,7 @@ import {
   buildPage,
   getPaginationArgs,
 } from "../../../common/utils/pagination.util.js";
+import { syncActiveCycleReview } from "../reviews/review-sync.service.js";
 
 const employeeFields = {
   id: true,
@@ -195,6 +196,8 @@ export const createEmployee = async ({
     fullName: employee.fullName,
   });
 
+  await syncActiveCycleReview({ employeeId: employee.id, actorId: user.id });
+
   return employee;
 };
 
@@ -255,6 +258,8 @@ export const updateEmployee = async ({
     message: ACTIVITY_MESSAGES.EMPLOYEE_UPDATED,
   });
 
+  await syncActiveCycleReview({ employeeId, actorId: user.id });
+
   return employee;
 };
 
@@ -287,4 +292,29 @@ export const deactivateEmployee = async ({ user, employeeId }) => {
     targetId: employeeId,
     message: ACTIVITY_MESSAGES.EMPLOYEE_DEACTIVATED,
   });
+};
+
+export const reactivateEmployee = async ({ user, employeeId }) => {
+  const employee = await findEmployee(employeeId);
+
+  if (employee.isActive) {
+    throw new ConflictException(EMPLOYEE_MESSAGES.ALREADY_ACTIVE);
+  }
+
+  await prisma.employee.update({
+    where: { id: employeeId },
+    data: { isActive: true },
+  });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.EMPLOYEE_REACTIVATED,
+    targetType: ACTIVITY_TARGETS.EMPLOYEE,
+    targetId: employeeId,
+    message: ACTIVITY_MESSAGES.EMPLOYEE_REACTIVATED,
+  });
+
+  await syncActiveCycleReview({ employeeId, actorId: user.id });
+
+  return getEmployee({ employeeId });
 };

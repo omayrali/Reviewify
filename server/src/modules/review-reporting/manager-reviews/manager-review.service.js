@@ -11,24 +11,23 @@ import { emitEvent, EVENTS } from "../../../common/events/index.js";
 import { callModule } from "../../../common/modules/call-module.js";
 import {
   ROLES,
-  MESSAGES,
   CYCLE_STATUS,
   ASSESSMENT_STATUS,
   GOAL_STATUS,
   ACTIVITY_ACTIONS,
   ACTIVITY_TARGETS,
   ACTIVITY_MESSAGES,
+  CYCLE_MESSAGES,
+  SELF_ASSESSMENT_MESSAGES,
+  REOPEN_MESSAGES,
 } from "../../../common/constants/index.js";
-import {
-  getReviewStatus,
-  getEffectiveSelfDeadline,
-} from "../review-status.js";
+import { getReviewStatus } from "../review-status.js";
 
-const findCycle = async (cycleId) => {
+export const findCycle = async (cycleId) => {
   if (cycleId) {
-    const cycle = await prisma.cycle.findUnique({ where: { id: cycleId } });
+    const cycle = await callModule("cycle-org", "getCycle", { cycleId });
     if (!cycle) {
-      throw new NotFoundException(MESSAGES.CYCLE_NOT_FOUND);
+      throw new NotFoundException(CYCLE_MESSAGES.NOT_FOUND);
     }
     return cycle;
   }
@@ -37,10 +36,11 @@ const findCycle = async (cycleId) => {
     where: { status: CYCLE_STATUS.ACTIVE },
   });
   if (!activeCycle) {
-    throw new NotFoundException(MESSAGES.NO_ACTIVE_CYCLE);
+    throw new NotFoundException(CYCLE_MESSAGES.NO_ACTIVE_CYCLE);
   }
   return activeCycle;
 };
+
 
 const countAchievedGoals = (goals) => {
   return goals.filter((goal) => goal.status === GOAL_STATUS.ACHIEVED).length;
@@ -127,14 +127,14 @@ const findContextOrThrow = async (reviewId) => {
     reviewId,
   });
   if (!context) {
-    throw new NotFoundException(MESSAGES.REVIEW_NOT_FOUND);
+    throw new NotFoundException(SELF_ASSESSMENT_MESSAGES.REVIEW_NOT_FOUND);
   }
   return context;
 };
 
 const assertCycleIsActive = (cycle) => {
   if (cycle.status !== CYCLE_STATUS.ACTIVE) {
-    throw new ConflictException(MESSAGES.CYCLE_NOT_ACTIVE);
+    throw new ConflictException(CYCLE_MESSAGES.NOT_ACTIVE);
   }
 };
 
@@ -143,12 +143,13 @@ const assertSelfAssessmentIsClosed = (cycle, selfAssessment) => {
     selfAssessment !== null &&
     selfAssessment.status === ASSESSMENT_STATUS.SUBMITTED;
 
-  const reopenRequests = selfAssessment ? selfAssessment.reopenRequests : [];
-  const deadline = getEffectiveSelfDeadline(cycle, reopenRequests);
+  const deadline = selfAssessment
+    ? selfAssessment.effectiveDeadline
+    : cycle.selfAssessmentDeadline;
   const isDeadlinePassed = startOfTodayUtc() > deadline;
 
   if (!isSubmitted && !isDeadlinePassed) {
-    throw new ConflictException(MESSAGES.SELF_ASSESSMENT_NOT_CLOSED);
+    throw new ConflictException(REOPEN_MESSAGES.NOT_LOCKED);
   }
 };
 
@@ -157,12 +158,12 @@ const assertRatingsMatchCriteria = (criteria, ratings) => {
   const ratedIds = ratings.map((rating) => rating.criterionId);
 
   if (new Set(ratedIds).size !== ratedIds.length) {
-    throw new BadRequestException(MESSAGES.DUPLICATE_CRITERIA);
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.DUPLICATE_CRITERIA);
   }
 
   const extraIds = ratedIds.filter((id) => !criteriaIds.includes(id));
   if (extraIds.length > 0) {
-    throw new BadRequestException(MESSAGES.EXTRA_CRITERIA);
+    throw new BadRequestException(SELF_ASSESSMENT_MESSAGES.INVALID_CRITERIA);
   }
 
   const missingCriteria = criteria.filter(
@@ -170,7 +171,7 @@ const assertRatingsMatchCriteria = (criteria, ratings) => {
   );
   if (missingCriteria.length > 0) {
     const names = missingCriteria.map((criterion) => criterion.name).join(", ");
-    throw new BadRequestException(`${MESSAGES.MISSING_CRITERIA}: ${names}`);
+    throw new BadRequestException(`${SELF_ASSESSMENT_MESSAGES.MISSING_RATINGS}: ${names}`);
   }
 };
 
@@ -186,20 +187,18 @@ export const submitReview = async ({
   assertReviewAccess(user, context.review, { allow: [ROLES.MANAGER] });
   assertCycleIsActive(context.cycle);
 
-  const review = await prisma.review.findUnique({
-    where: { id: reviewId },
-    select: {
-      selfAssessment: {
-        select: { status: true, reopenRequests: true },
-      },
-      managerReview: { select: { id: true } },
-    },
-  });
+  const [selfAssessment, existingReview] = await Promise.all([
+    callModule("self-assessment", "getSelfAssessment", { reviewId }),
+    prisma.managerReview.findUnique({
+      where: { reviewId },
+      select: { id: true },
+    }),
+  ]);
 
-  assertSelfAssessmentIsClosed(context.cycle, review.selfAssessment);
+  assertSelfAssessmentIsClosed(context.cycle, selfAssessment);
 
-  if (review.managerReview) {
-    throw new ConflictException(MESSAGES.MANAGER_REVIEW_EXISTS);
+  if (existingReview) {
+    throw new ConflictException(REOPEN_MESSAGES.NOT_PENDING);
   }
 
   assertRatingsMatchCriteria(context.criteria, ratings);

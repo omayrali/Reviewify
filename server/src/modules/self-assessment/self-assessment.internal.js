@@ -36,7 +36,7 @@ const getGoalsSummary = ({ reviewId }) => {
       status: true,
       subGoals: {
         select: { title: true, employeeOutcome: true, managerOutcome: true },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       },
     },
     orderBy: [{ targetDate: "asc" }, { id: "asc" }],
