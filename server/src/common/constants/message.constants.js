@@ -75,6 +75,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_DELETED: "Cycle deleted",
   CYCLE_DEADLINES_EXTENDED: "Cycle deadlines extended",
   CYCLE_ACTIVATED: "Cycle activated",
+  CYCLE_CLOSED: "Cycle closed",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -188,6 +189,12 @@ export const CYCLE_MESSAGES = Object.freeze({
   EMPLOYEES_WITHOUT_MANAGER:
     "Some employees don't have an active manager. Assign them one first",
   NO_REVIEWS_TO_CREATE: "There are no employees to review in this cycle",
+  CLOSED: "Cycle closed successfully",
+  CLOSE_NOT_ACTIVE: "Only an active cycle can be closed",
+  CLOSE_BEFORE_MANAGER_DEADLINE:
+    "The cycle can't be closed before the manager review deadline while reviews are unfinished",
+  REOPEN_REJECTION_FAILED:
+    "Failed to reject pending reopen requests for the closed cycle",
 });
 
 export const EMPLOYEE_MESSAGES = Object.freeze({

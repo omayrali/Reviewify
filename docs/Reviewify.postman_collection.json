@@ -1790,6 +1790,39 @@
               }
             },
             {
+              "name": "Close Cycle",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/cycles/:cycleId/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "cycles",
+                    ":cycleId",
+                    "close"
+                  ],
+                  "variable": [
+                    {
+                      "key": "cycleId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for an active cycle, once the manager review deadline has passed or every review has a manager review. Rejects all pending reopen requests in the cycle and returns a summary of the reviews."
+              }
+            },
+            {
               "name": "Delete Cycle",
               "request": {
                 "method": "DELETE",
