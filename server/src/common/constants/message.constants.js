@@ -67,6 +67,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   EMPLOYEE_CREATED: "Employee created",
   EMPLOYEE_UPDATED: "Employee updated",
   EMPLOYEE_DEACTIVATED: "Employee deactivated",
+  EMPLOYEE_REACTIVATED: "Employee reactivated",
   CRITERION_CREATED: "Criterion created",
   CRITERION_UPDATED: "Criterion updated",
   CRITERION_DELETED: "Criterion deleted",
@@ -205,6 +206,7 @@ export const EMPLOYEE_MESSAGES = Object.freeze({
   CREATED: "Employee created successfully",
   UPDATED: "Employee updated successfully",
   DEACTIVATED: "Employee deactivated successfully",
+  REACTIVATED: "Employee reactivated successfully",
   NAME_LENGTH: "Full name must be between 2 and 100 characters",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
   EMAIL_TAKEN: "An employee with this email already exists",
@@ -216,6 +218,7 @@ export const EMPLOYEE_MESSAGES = Object.freeze({
   ROLE_HAS_REPORTS: "A manager with active reports can't change role",
   HAS_REPORTS: "A manager with active reports can't be deactivated",
   ALREADY_INACTIVE: "This employee is already deactivated",
+  ALREADY_ACTIVE: "This employee is already active",
   NOTHING_TO_UPDATE: "Send at least one field to update",
 });
 

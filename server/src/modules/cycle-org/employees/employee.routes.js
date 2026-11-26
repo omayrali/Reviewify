@@ -9,6 +9,7 @@ import {
   getEmployee,
   listEmployees,
   listMyTeam,
+  reactivateEmployee,
   updateEmployee,
 } from "./employee.controller.js";
 import {
@@ -61,10 +62,18 @@ employeeRouter.patch(
   updateEmployee,
 );
 
-employeeRouter.delete(
-  "/:employeeId",
+employeeRouter.post(
+  "/:employeeId/deactivate",
   authenticate,
   authorize(ROLES.HR),
   validate({ params: employeeIdParamsSchema }),
   deactivateEmployee,
+);
+
+employeeRouter.post(
+  "/:employeeId/reactivate",
+  authenticate,
+  authorize(ROLES.HR),
+  validate({ params: employeeIdParamsSchema }),
+  reactivateEmployee,
 );

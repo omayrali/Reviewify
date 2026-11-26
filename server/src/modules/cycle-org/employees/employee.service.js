@@ -288,3 +288,26 @@ export const deactivateEmployee = async ({ user, employeeId }) => {
     message: ACTIVITY_MESSAGES.EMPLOYEE_DEACTIVATED,
   });
 };
+
+export const reactivateEmployee = async ({ user, employeeId }) => {
+  const employee = await findEmployee(employeeId);
+
+  if (employee.isActive) {
+    throw new ConflictException(EMPLOYEE_MESSAGES.ALREADY_ACTIVE);
+  }
+
+  await prisma.employee.update({
+    where: { id: employeeId },
+    data: { isActive: true },
+  });
+
+  await activityLogger({
+    actor: user.id,
+    action: ACTIVITY_ACTIONS.EMPLOYEE_REACTIVATED,
+    targetType: ACTIVITY_TARGETS.EMPLOYEE,
+    targetId: employeeId,
+    message: ACTIVITY_MESSAGES.EMPLOYEE_REACTIVATED,
+  });
+
+  return getEmployee({ employeeId });
+};
