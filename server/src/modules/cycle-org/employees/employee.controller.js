@@ -74,3 +74,12 @@ export const deactivateEmployee = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: EMPLOYEE_MESSAGES.DEACTIVATED });
 };
+
+export const reactivateEmployee = async (req, res) => {
+  const employee = await employeeService.reactivateEmployee({
+    user: req.user,
+    employeeId: req.params.employeeId,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: EMPLOYEE_MESSAGES.REACTIVATED, data: { employee } });
+};

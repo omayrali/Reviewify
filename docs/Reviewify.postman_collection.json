@@ -1353,7 +1353,7 @@
             {
               "name": "Deactivate Employee",
               "request": {
-                "method": "DELETE",
+                "method": "POST",
                 "header": [
                   {
                     "key": "x-csrf-token",
@@ -1361,7 +1361,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId",
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId/deactivate",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -1370,7 +1370,8 @@
                     "v1",
                     "cycle-org",
                     "employees",
-                    ":employeeId"
+                    ":employeeId",
+                    "deactivate"
                   ],
                   "variable": [
                     {
@@ -1380,6 +1381,39 @@
                   ]
                 },
                 "description": "Only works for an active employee with no active reports. Their sessions are revoked."
+              }
+            },
+            {
+              "name": "Reactivate Employee",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-csrf-token",
+                    "value": "{{csrfToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/cycle-org/employees/:employeeId/reactivate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "cycle-org",
+                    "employees",
+                    ":employeeId",
+                    "reactivate"
+                  ],
+                  "variable": [
+                    {
+                      "key": "employeeId",
+                      "value": ""
+                    }
+                  ]
+                },
+                "description": "Only works for a deactivated employee. Returns the employee with the same fields as Get Employee."
               }
             }
           ]
