@@ -32,6 +32,13 @@ export const OUTCOME = Object.freeze({
   NOT_ACHIEVED: "NOT_ACHIEVED",
 });
 
+export const REVIEW_STATUS = Object.freeze({
+  NOT_STARTED: "NOT_STARTED",
+  SELF_DRAFT: "SELF_DRAFT",
+  SELF_SUBMITTED: "SELF_SUBMITTED",
+  COMPLETED: "COMPLETED",
+});
+
 export const GOAL_TITLE_MIN_LENGTH = 3;
 export const GOAL_TITLE_MAX_LENGTH = 150;
 export const GOAL_DESCRIPTION_MAX_LENGTH = 1000;
