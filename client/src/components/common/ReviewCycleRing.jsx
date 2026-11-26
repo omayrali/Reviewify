@@ -1,4 +1,4 @@
-import { LOGIN_CYCLE_STAGES, LOGO_PATHS } from "@/constants";
+import { REVIEW_STAGES, LOGO_PATHS } from "@/constants";
 
 const CENTER_X = 260;
 const CENTER_Y = 190;
@@ -26,9 +26,9 @@ const getArcPath = (startDegrees, endDegrees) => {
 };
 
 const buildStages = () => {
-  const sweep = 360 / LOGIN_CYCLE_STAGES.length;
+  const sweep = 360 / REVIEW_STAGES.length;
 
-  return LOGIN_CYCLE_STAGES.map((label, index) => {
+  return REVIEW_STAGES.map((label, index) => {
     const startAngle = index * sweep + STAGE_GAP_DEGREES / 2;
     const endAngle = (index + 1) * sweep - STAGE_GAP_DEGREES / 2;
     const middleAngle = (startAngle + endAngle) / 2;

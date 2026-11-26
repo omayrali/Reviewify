@@ -9,6 +9,7 @@ export const SAFE_HTTP_METHODS = Object.freeze(["get", "head", "options"]);
 export const HTTP_STATUS = Object.freeze({
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
+  NOT_FOUND: 404,
 });
 
 export const CSRF_ERROR_MESSAGE = "Invalid or missing CSRF token";

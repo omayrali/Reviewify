@@ -102,6 +102,10 @@
   background-size: 24px 24px;
 }
 
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(10 10 42 / 0.022) 0 6px, transparent 6px 12px);
+}
+
 :root {
   --nav: #222437;
   --nav-text: #bec0dd;
