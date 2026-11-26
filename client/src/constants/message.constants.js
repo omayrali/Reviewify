@@ -129,3 +129,23 @@ export const ASSESSMENT_VALIDATION_MESSAGES = Object.freeze({
   TEXT_TOO_LONG: (max) => `Keep it under ${max.toLocaleString()} characters`,
   ACHIEVEMENTS_REQUIRED: "Describe your achievements",
 });
+
+export const GOALS_MESSAGES = Object.freeze({
+  DESCRIPTION: "Mark how each sub-goal went before its goal's target date. Your manager verifies them after that.",
+  SUMMARY_GOALS: "Goals",
+  SUMMARY_MARKED: "Sub-goals marked",
+  SUMMARY_VERIFIED: "Verified by your manager",
+  OUT_OF: (done, total) => `${done} / ${total}`,
+  TARGET_IN: (date, days) => (days === 0 ? `Target ${date} · today` : `Target ${date} · ${days} ${days === 1 ? "day" : "days"} left`),
+  TARGET_LOCKED: (date) => `Target ${date} · locked`,
+  SUB_GOALS: "Sub-goals",
+  YOUR_OUTCOME: "Your outcome",
+  MANAGER_VERIFIED: "Manager verified",
+  OUTCOME_SAVED: "Outcome saved",
+  SAVING: "Saving",
+  LOCKED_NOTE: "The target date has passed, so these outcomes are read-only. Your manager verifies them next.",
+  PROGRESS: (marked, total) => `${marked} of ${total} sub-goals marked`,
+  EMPTY_TITLE: "No goals yet",
+  EMPTY_TEXT: "Your manager hasn't set goals for this cycle. They'll appear here when they do.",
+  OUTCOME_GROUP: (title) => `Outcome for ${title}`,
+});
