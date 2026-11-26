@@ -25,7 +25,7 @@ const AppShell = ({ role, user, onLogout }) => {
   return (
     <div className="flex h-svh overflow-hidden bg-page">
       <aside className="hidden w-60 shrink-0 lg:block">
-        <SideNav role={role} onLogout={onLogout} />
+        <SideNav role={role} user={user} onLogout={onLogout} />
       </aside>
 
       {panel && (
@@ -53,7 +53,7 @@ const AppShell = ({ role, user, onLogout }) => {
         <SheetContent side="left" className="w-60 border-none bg-nav p-0" showCloseButton={false}>
           <SheetTitle className="sr-only">{SHELL_MESSAGES.MAIN_NAVIGATION}</SheetTitle>
           <SheetDescription className="sr-only">{SHELL_MESSAGES.MAIN_NAVIGATION}</SheetDescription>
-          <SideNav role={role} onLogout={onLogout} onNavigate={closeNav} />
+          <SideNav role={role} user={user} onLogout={onLogout} onNavigate={closeNav} />
         </SheetContent>
       </Sheet>
 
