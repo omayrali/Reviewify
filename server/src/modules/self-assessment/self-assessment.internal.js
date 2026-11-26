@@ -1,3 +1,4 @@
+import { REOPEN_STATUS } from "../../common/constants/index.js";
 import { prisma } from "../../common/database/prisma.js";
 import {
   findSelfAssessment,
@@ -42,7 +43,24 @@ const getGoalsSummary = ({ reviewId }) => {
   });
 };
 
+const rejectPendingReopenRequests = async ({ cycleId }) => {
+  const { count } = await prisma.reopenRequest.updateMany({
+    where: {
+      status: REOPEN_STATUS.PENDING,
+      selfAssessment: { review: { cycleId } },
+    },
+    data: {
+      status: REOPEN_STATUS.REJECTED,
+      decidedAt: new Date(),
+      decidedById: null,
+    },
+  });
+
+  return { rejectedCount: count };
+};
+
 export const actions = {
   getSelfAssessment,
   getGoalsSummary,
+  rejectPendingReopenRequests,
 };
