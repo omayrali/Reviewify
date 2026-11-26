@@ -50,6 +50,7 @@ export const CONFIG_MESSAGES = Object.freeze({
 
 export const ERROR_MESSAGES = Object.freeze({
   NETWORK: "Can't reach the server. Check your connection and try again.",
+  SERVER: "Something went wrong on our side. Please try again in a moment.",
   UNKNOWN: "Something went wrong. Please try again.",
 });
 
@@ -148,4 +149,34 @@ export const GOALS_MESSAGES = Object.freeze({
   EMPTY_TITLE: "No goals yet",
   EMPTY_TEXT: "Your manager hasn't set goals for this cycle. They'll appear here when they do.",
   OUTCOME_GROUP: (title) => `Outcome for ${title}`,
+});
+
+export const REOPEN_PAGE_MESSAGES = Object.freeze({
+  DESCRIPTION: "If your self-assessment is locked and you need to change it, ask your manager to reopen it.",
+  FORM_TITLE: "Ask to reopen your self-assessment",
+  LOCKED_SUBMITTED: (date) => `Locked because you submitted it on ${date}.`,
+  LOCKED_DEADLINE: (date) => `Locked because the deadline passed on ${date}.`,
+  REASON_LABEL: "Why do you need it reopened?",
+  REASON_HINT: "Tell your manager what you want to change. They'll see this when they decide.",
+  REASON_PLACEHOLDER: "For example: I forgot to add the results of the client project I finished last week.",
+  SEND: "Send request",
+  SENDING: "Sending",
+  SENT: "Reopen request sent",
+  SENT_TEXT: "Your manager will approve or reject it.",
+  SEND_FAILED: "We couldn't send your request",
+  OPEN_TITLE: "Your self-assessment is still open",
+  OPEN_TEXT: "You can keep editing it until the deadline, so there's nothing to reopen.",
+  OPEN_LINK: "Go to your self-assessment",
+  PENDING_TITLE: "Waiting for your manager",
+  PENDING_TEXT: (date) => `You asked on ${date}. Your manager's decision will show up here.`,
+  HISTORY_TITLE: "Your requests",
+  HISTORY_EMPTY: "You haven't asked to reopen this self-assessment yet.",
+  REQUESTED_ON: (date) => `Requested ${date}`,
+  APPROVED_UNTIL: (date) => `Approved · you could edit until ${date}`,
+  DECIDED_ON: (date) => `Decided ${date}`,
+});
+
+export const REOPEN_VALIDATION_MESSAGES = Object.freeze({
+  REASON_REQUIRED: "Tell your manager why you need it reopened",
+  REASON_LENGTH: (min, max) => `Write between ${min} and ${max.toLocaleString()} characters`,
 });
