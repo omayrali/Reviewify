@@ -217,4 +217,5 @@ export const REOPEN_MESSAGES = Object.freeze({
   NOT_LOCKED:
     "You can only ask to reopen a self-assessment that is submitted or past its deadline",
   ALREADY_PENDING: "There is already a pending reopen request for this review",
+  MANAGER_DEADLINE_PASSED: "Reopen requests are closed because the manager review deadline has passed",
 });
