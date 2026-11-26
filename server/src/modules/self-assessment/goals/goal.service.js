@@ -22,7 +22,7 @@ import { buildPage, getPaginationArgs } from "../../../common/utils/pagination.u
 import { getReviewContext } from "../self-assessment.service.js";
 
 const goalInclude = {
-  subGoals: { orderBy: { createdAt: "asc" } },
+  subGoals: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
 };
 
 const assertCycleActive = (cycle) => {
