@@ -73,6 +73,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   CYCLE_UPDATED: "Cycle updated",
   CYCLE_DELETED: "Cycle deleted",
   CYCLE_DEADLINES_EXTENDED: "Cycle deadlines extended",
+  CYCLE_ACTIVATED: "Cycle activated",
 });
 
 export const EVIDENCE_MESSAGES = Object.freeze({
@@ -176,6 +177,16 @@ export const CYCLE_MESSAGES = Object.freeze({
   END_NOT_EXTENDED: "The new end date must be after the current one",
   NEW_DATE_IN_PAST: "The new date must be today or later",
   NOTHING_TO_UPDATE: "Send at least one field to update",
+  ACTIVATED: "Cycle activated successfully",
+  ANOTHER_CYCLE_ACTIVE: "Another cycle is already active",
+  NO_DEPARTMENTS_OR_CRITERIA:
+    "The cycle needs at least one department and one criterion",
+  NOT_STARTED_YET: "The cycle can't start before its start date",
+  SELF_DEADLINE_PASSED:
+    "The self-assessment deadline has already passed. Edit the cycle's dates before activating it",
+  EMPLOYEES_WITHOUT_MANAGER:
+    "Some employees don't have an active manager. Assign them one first",
+  NO_REVIEWS_TO_CREATE: "There are no employees to review in this cycle",
 });
 
 export const EMPLOYEE_MESSAGES = Object.freeze({
@@ -217,5 +228,6 @@ export const REOPEN_MESSAGES = Object.freeze({
   NOT_LOCKED:
     "You can only ask to reopen a self-assessment that is submitted or past its deadline",
   ALREADY_PENDING: "There is already a pending reopen request for this review",
-  MANAGER_DEADLINE_PASSED: "Reopen requests are closed because the manager review deadline has passed",
+  MANAGER_DEADLINE_PASSED:
+    "Reopen requests are closed because the manager review deadline has passed",
 });

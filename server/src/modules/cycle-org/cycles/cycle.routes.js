@@ -4,6 +4,7 @@ import { ROLES } from "../../../common/constants/index.js";
 import { authenticate, authorize } from "../../../common/middlewares/auth.middleware.js";
 import { validate } from "../../../common/middlewares/validation.middleware.js";
 import {
+  activateCycle,
   createCycle,
   deleteCycle,
   extendDeadlines,
@@ -70,4 +71,12 @@ cycleRouter.delete(
   authorize(ROLES.HR),
   validate({ params: cycleIdParamsSchema }),
   deleteCycle,
+);
+
+cycleRouter.post(
+  "/:cycleId/activate",
+  authenticate,
+  authorize(ROLES.HR),
+  validate({ params: cycleIdParamsSchema }),
+  activateCycle,
 );

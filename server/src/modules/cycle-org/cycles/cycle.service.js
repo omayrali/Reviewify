@@ -101,7 +101,11 @@ const assertValidDates = ({
     );
   }
 
-  assertDeadlineOrder({ selfAssessmentDeadline, managerReviewDeadline, endDate });
+  assertDeadlineOrder({
+    selfAssessmentDeadline,
+    managerReviewDeadline,
+    endDate,
+  });
 
   if (endDate <= startOfTodayUtc()) {
     throw new BadRequestException(CYCLE_MESSAGES.END_NOT_IN_FUTURE);
@@ -164,6 +168,97 @@ const assertCriteriaExist = async (criterionIds) => {
       details: missingIds,
     });
   }
+};
+
+const assertNoActiveCycle = async () => {
+  const activeCycle = await prisma.cycle.findFirst({
+    where: { status: CYCLE_STATUS.ACTIVE },
+  });
+
+  if (activeCycle) {
+    throw new ConflictException(CYCLE_MESSAGES.ANOTHER_CYCLE_ACTIVE);
+  }
+};
+
+const assertHasDepartmentsAndCriteria = (cycle) => {
+  if (cycle.departments.length === 0) {
+    throw new BadRequestException(CYCLE_MESSAGES.NO_DEPARTMENTS_OR_CRITERIA);
+  }
+
+  if (cycle.criteria.length === 0) {
+    throw new BadRequestException(CYCLE_MESSAGES.NO_DEPARTMENTS_OR_CRITERIA);
+  }
+};
+
+const assertCanStartToday = (cycle) => {
+  const today = startOfTodayUtc();
+
+  if (today < cycle.startDate) {
+    throw new ConflictException(CYCLE_MESSAGES.NOT_STARTED_YET);
+  }
+
+  if (today > cycle.selfAssessmentDeadline) {
+    throw new ConflictException(CYCLE_MESSAGES.SELF_DEADLINE_PASSED);
+  }
+};
+
+const findReviewCandidates = async (cycle) => {
+  const departmentIds = cycle.departments.map((department) => department.id);
+
+  return prisma.employee.findMany({
+    where: {
+      isActive: true,
+      departmentId: { in: departmentIds },
+      role: { in: [ROLES.EMPLOYEE, ROLES.MANAGER] },
+    },
+    select: {
+      id: true,
+      fullName: true,
+      role: true,
+      manager: { select: { id: true, isActive: true, role: true } },
+    },
+  });
+};
+
+const hasValidManager = (employee) => {
+  if (!employee.manager) {
+    return false;
+  }
+
+  if (!employee.manager.isActive) {
+    return false;
+  }
+
+  return employee.manager.role === ROLES.MANAGER;
+};
+
+const buildReviews = (cycleId, candidates) => {
+  const withoutManager = [];
+  const reviews = [];
+
+  for (const candidate of candidates) {
+    if (hasValidManager(candidate)) {
+      reviews.push({
+        cycleId,
+        employeeId: candidate.id,
+        managerId: candidate.manager.id,
+      });
+    } else if (candidate.role === ROLES.EMPLOYEE) {
+      withoutManager.push({ id: candidate.id, fullName: candidate.fullName });
+    }
+  }
+
+  if (withoutManager.length > 0) {
+    throw new ConflictException(CYCLE_MESSAGES.EMPLOYEES_WITHOUT_MANAGER, {
+      details: withoutManager,
+    });
+  }
+
+  if (reviews.length === 0) {
+    throw new ConflictException(CYCLE_MESSAGES.NO_REVIEWS_TO_CREATE);
+  }
+
+  return reviews;
 };
 
 export const listCycles = async ({ status, search, page, limit }) => {
@@ -419,4 +514,37 @@ export const deleteCycle = async ({ user, cycleId }) => {
     targetId: cycleId,
     message: ACTIVITY_MESSAGES.CYCLE_DELETED,
   });
+};
+
+export const activateCycle = async ({ cycleId, actorId }) => {
+  const cycle = await findCycle(cycleId);
+  assertDraft(cycle);
+  await assertNoActiveCycle();
+  assertHasDepartmentsAndCriteria(cycle);
+  assertCanStartToday(cycle);
+
+  const candidates = await findReviewCandidates(cycle);
+  const reviews = buildReviews(cycleId, candidates);
+
+  await prisma.$transaction([
+    prisma.cycle.update({
+      where: { id: cycleId },
+      data: { status: CYCLE_STATUS.ACTIVE },
+    }),
+    prisma.review.createMany({ data: reviews }),
+  ]);
+
+  await activityLogger({
+    actor: actorId,
+    action: ACTIVITY_ACTIONS.CYCLE_ACTIVATED,
+    targetType: ACTIVITY_TARGETS.CYCLE,
+    targetId: cycleId,
+    message: ACTIVITY_MESSAGES.CYCLE_ACTIVATED,
+  });
+
+  await emitEvent(EVENTS.CYCLE_ACTIVATED, { cycleId });
+
+  const activatedCycle = await findCycle(cycleId);
+
+  return { cycle: activatedCycle, reviewsCreated: reviews.length };
 };

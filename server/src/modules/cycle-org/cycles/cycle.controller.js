@@ -82,3 +82,12 @@ export const deleteCycle = async (req, res) => {
 
   successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.DELETED });
 };
+
+export const activateCycle = async (req, res) => {
+  const result = await cycleService.activateCycle({
+    cycleId: req.params.cycleId,
+    actorId: req.user.id,
+  });
+
+  successRes({ res, status: StatusCodes.OK, message: CYCLE_MESSAGES.ACTIVATED, data: result });
+};
