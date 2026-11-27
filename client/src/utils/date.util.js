@@ -32,19 +32,6 @@ export const getDaysUntil = (date) => {
   return Math.round((new Date(date).getTime() - startOfTodayUtc()) / DAY_MS);
 };
 
-export const getElapsedShare = (startDate, endDate) => {
-  const start = new Date(startDate).getTime();
-  const end = new Date(endDate).getTime();
-  const total = end - start;
-
-  if (total <= 0) {
-    return 1;
-  }
-
-  const elapsed = startOfTodayUtc() - start;
-  return Math.min(Math.max(elapsed / total, 0), 1);
-};
-
 export const getGreeting = (date = new Date()) => {
   const hour = date.getHours();
 

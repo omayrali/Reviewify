@@ -35,20 +35,14 @@ export const submitSelfAssessment = async (reviewId) => {
   return getResponseData(response);
 };
 
-export const uploadEvidenceFiles = async (reviewId, files, onProgress) => {
+export const uploadEvidenceFiles = async (reviewId, files) => {
   const formData = new FormData();
 
   for (const file of files) {
     formData.append(EVIDENCE_FIELD_NAME, file);
   }
 
-  const response = await apiClient.post(SELF_ASSESSMENT_ENDPOINTS.EVIDENCE(reviewId), formData, {
-    onUploadProgress: (event) => {
-      if (event.total) {
-        onProgress(event.loaded / event.total);
-      }
-    },
-  });
+  const response = await apiClient.post(SELF_ASSESSMENT_ENDPOINTS.EVIDENCE(reviewId), formData);
   const { evidenceFiles } = getResponseData(response);
 
   return evidenceFiles;

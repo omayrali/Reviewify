@@ -1,98 +1,60 @@
-import { CircleAlert, Paperclip, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
-import SectionBand from "@/components/common/SectionBand";
-import { EVIDENCE_MAX_FILES, EVIDENCE_UI_MESSAGES } from "@/constants";
+import SectionCard from "@/components/common/SectionCard";
+import Spinner from "@/components/common/Spinner";
+import { Button } from "@/components/ui/button";
+import { EVIDENCE_ACCEPT, EVIDENCE_MAX_FILES, EVIDENCE_MAX_SIZE_MB, EVIDENCE_UI_MESSAGES } from "@/constants";
 import { deleteEvidenceFile, getEvidenceLink, uploadEvidenceFiles } from "@/services/self-assessment.service";
 import { getErrorMessage } from "@/utils/api.util";
-import { splitEvidenceFiles } from "@/utils/file.util";
-
-import EvidenceDropzone from "./EvidenceDropzone";
-import EvidenceFileRow from "./EvidenceFileRow";
-
-const UploadProgress = ({ count, progress }) => {
-  return (
-    <div role="status" className="rounded-band border border-primary/15 bg-secondary/50 px-4 py-3">
-      <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-foreground">
-          {EVIDENCE_UI_MESSAGES.UPLOADING_COUNT(count)}
-        </span>
-        <span className="text-xs font-semibold text-primary tabular-nums">{Math.round(progress * 100)}%</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track">
-        <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress * 100}%` }} />
-      </div>
-    </div>
-  );
-};
-
-const RejectedFiles = ({ reasons }) => {
-  return (
-    <div role="alert" className="rounded-band border border-destructive/20 bg-chip-red/50 px-4 py-3">
-      <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <CircleAlert className="size-4 text-destructive" strokeWidth={2} aria-hidden="true" />
-        {EVIDENCE_UI_MESSAGES.REJECTED_TITLE}
-      </p>
-      <ul className="mt-1.5 ml-6 list-disc space-y-0.5 text-[13px] text-muted-foreground">
-        {reasons.map((reason) => (
-          <li key={reason}>{reason}</li>
-        ))}
-      </ul>
-    </div>
-  );
-};
+import { formatFileSize, splitEvidenceFiles } from "@/utils/file.util";
 
 const EvidenceSection = ({ reviewId, files, canEdit, onFilesChange }) => {
-  const [upload, setUpload] = useState(null);
-  const [rejected, setRejected] = useState([]);
-  const [openingId, setOpeningId] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [fileToDelete, setFileToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isFull = files.length >= EVIDENCE_MAX_FILES;
+  const canAddMore = canEdit && files.length < EVIDENCE_MAX_FILES;
 
-  const handleNewFiles = async (selectedFiles) => {
-    const { accepted, rejected: rejectedReasons } = splitEvidenceFiles(selectedFiles, files.length);
-    setRejected(rejectedReasons);
+  const handleFileInput = async (event) => {
+    const selectedFiles = [...event.target.files];
+    event.target.value = "";
+
+    const { accepted, rejected } = splitEvidenceFiles(selectedFiles, files.length);
+
+    for (const reason of rejected) {
+      toast.error(reason);
+    }
 
     if (accepted.length === 0) {
       return;
     }
 
-    setUpload({ count: accepted.length, progress: 0 });
+    setIsUploading(true);
 
     try {
-      const uploaded = await uploadEvidenceFiles(reviewId, accepted, (progress) => {
-        setUpload({ count: accepted.length, progress });
-      });
+      const uploaded = await uploadEvidenceFiles(reviewId, accepted);
       onFilesChange([...files, ...uploaded]);
       toast.success(EVIDENCE_UI_MESSAGES.UPLOADED(uploaded.length));
     } catch (error) {
-      toast.error(EVIDENCE_UI_MESSAGES.UPLOAD_FAILED, { description: getErrorMessage(error) });
+      toast.error(getErrorMessage(error));
     } finally {
-      setUpload(null);
+      setIsUploading(false);
     }
   };
 
   const handleOpen = async (file) => {
-    const newTab = window.open("", "_blank");
-    setOpeningId(file.id);
-
     try {
       const url = await getEvidenceLink(reviewId, file.id);
-      newTab.opener = null;
-      newTab.location.href = url;
+      window.open(url, "_blank", "noopener");
     } catch (error) {
-      newTab.close();
-      toast.error(EVIDENCE_UI_MESSAGES.OPEN_FAILED, { description: getErrorMessage(error) });
-    } finally {
-      setOpeningId(null);
+      toast.error(getErrorMessage(error));
     }
   };
 
-  const handleConfirmDelete = async () => {
+  const handleDelete = async () => {
     setIsDeleting(true);
 
     try {
@@ -108,45 +70,70 @@ const EvidenceSection = ({ reviewId, files, canEdit, onFilesChange }) => {
   };
 
   return (
-    <section className="flex flex-col gap-4">
-      <SectionBand
-        title={EVIDENCE_UI_MESSAGES.TITLE}
-        hint={EVIDENCE_UI_MESSAGES.COUNT(files.length, EVIDENCE_MAX_FILES)}
-        isLocked={!canEdit}
-      />
-
-      {canEdit && !isFull && <EvidenceDropzone onFiles={handleNewFiles} disabled={Boolean(upload)} />}
-
-      {canEdit && isFull && (
-        <p className="flex items-center gap-2 rounded-band bg-band/60 px-4 py-3 text-sm text-muted-foreground">
-          <Paperclip className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          {EVIDENCE_UI_MESSAGES.LIMIT_REACHED}
-        </p>
+    <SectionCard title={EVIDENCE_UI_MESSAGES.TITLE(files.length, EVIDENCE_MAX_FILES)}>
+      {canAddMore && (
+        <div className="mb-5">
+          <input
+            type="file"
+            multiple
+            accept={EVIDENCE_ACCEPT}
+            onChange={handleFileInput}
+            disabled={isUploading}
+            className="block text-sm file:mr-3 file:rounded-band file:border file:border-input file:bg-card file:px-3 file:py-2 file:text-sm file:font-medium"
+          />
+          <p className="mt-2 text-xs text-muted-foreground">
+            {EVIDENCE_UI_MESSAGES.HINT(EVIDENCE_MAX_SIZE_MB, EVIDENCE_MAX_FILES)}
+          </p>
+          {isUploading && (
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              <Spinner className="size-4" />
+              {EVIDENCE_UI_MESSAGES.UPLOADING}
+            </p>
+          )}
+        </div>
       )}
 
-      {upload && <UploadProgress count={upload.count} progress={upload.progress} />}
-      {rejected.length > 0 && <RejectedFiles reasons={rejected} />}
+      {canEdit && !canAddMore && (
+        <p className="mb-5 text-sm text-muted-foreground">{EVIDENCE_UI_MESSAGES.LIMIT_REACHED}</p>
+      )}
 
-      {files.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {files.map((file) => (
-            <EvidenceFileRow
-              key={file.id}
-              file={file}
-              canDelete={canEdit}
-              isOpening={openingId === file.id}
-              onOpen={() => handleOpen(file)}
-              onDelete={() => setFileToDelete(file)}
-            />
-          ))}
-        </ul>
+      {files.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{EVIDENCE_UI_MESSAGES.EMPTY}</p>
       ) : (
-        !canEdit && <p className="px-1 text-sm text-muted-foreground italic">{EVIDENCE_UI_MESSAGES.EMPTY_LOCKED}</p>
+        <table className="w-full text-left text-sm">
+          <thead className="text-muted-foreground">
+            <tr>
+              <th className="pb-3 font-medium">{EVIDENCE_UI_MESSAGES.FILE}</th>
+              <th className="pb-3 font-medium">{EVIDENCE_UI_MESSAGES.SIZE}</th>
+              <th className="pb-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((file) => (
+              <tr key={file.id} className="border-t">
+                <td className="py-3 font-medium text-foreground">{file.fileName}</td>
+                <td className="py-3">{file.sizeBytes ? formatFileSize(file.sizeBytes) : ""}</td>
+                <td className="py-3">
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" size="sm" onClick={() => handleOpen(file)}>
+                      {EVIDENCE_UI_MESSAGES.OPEN}
+                    </Button>
+                    {canEdit && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => setFileToDelete(file)}>
+                        {EVIDENCE_UI_MESSAGES.DELETE}
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       <ConfirmDialog
         open={Boolean(fileToDelete)}
-        onOpenChange={(isOpen) => !isOpen && setFileToDelete(null)}
+        onOpenChange={() => setFileToDelete(null)}
         icon={Trash2}
         tone="red"
         title={EVIDENCE_UI_MESSAGES.CONFIRM_DELETE_TITLE}
@@ -155,9 +142,9 @@ const EvidenceSection = ({ reviewId, files, canEdit, onFilesChange }) => {
         busyLabel={EVIDENCE_UI_MESSAGES.DELETING}
         cancelLabel={EVIDENCE_UI_MESSAGES.CANCEL}
         isBusy={isDeleting}
-        onConfirm={handleConfirmDelete}
+        onConfirm={handleDelete}
       />
-    </section>
+    </SectionCard>
   );
 };
 

@@ -1,15 +1,20 @@
-import { ArrowRight, CalendarRange, Hourglass, PencilLine } from "lucide-react";
-import { Link } from "react-router-dom";
+import { CalendarRange } from "lucide-react";
 
 import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
+import SectionCard from "@/components/common/SectionCard";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
-import ReopenNotice from "@/components/employee/ReopenNotice";
+import StatusChip from "@/components/common/StatusChip";
 import ReopenRequestForm from "@/components/employee/ReopenRequestForm";
-import ReopenRequestTimeline from "@/components/employee/ReopenRequestTimeline";
-import { Button } from "@/components/ui/button";
-import { ASSESSMENT_STATE, PAGE_TITLES, REOPEN_PAGE_MESSAGES, REOPEN_STATUS, ROUTES, STATE_MESSAGES } from "@/constants";
+import {
+  ASSESSMENT_STATE,
+  PAGE_TITLES,
+  REOPEN_PAGE_MESSAGES,
+  REOPEN_STATUS,
+  REOPEN_STATUS_CHIPS,
+  STATE_MESSAGES,
+} from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
 import { listReopenRequests } from "@/services/reopen.service";
 import { getCurrentSelfAssessment } from "@/services/self-assessment.service";
@@ -24,49 +29,75 @@ const loadReopenPage = async () => {
   return { selfAssessment, requests };
 };
 
-const ReopenSkeleton = () => {
+const getDecisionText = (request) => {
+  if (request.status === REOPEN_STATUS.APPROVED && request.newDeadline) {
+    return REOPEN_PAGE_MESSAGES.APPROVED_UNTIL(formatShortDate(request.newDeadline));
+  }
+
+  return request.decidedAt ? formatShortDate(request.decidedAt) : "—";
+};
+
+const InfoCard = ({ title, text }) => {
   return (
-    <div className="mt-8 flex flex-col gap-6">
-      <Skeleton className="h-64 rounded-card" />
-      <Skeleton className="h-5 w-40" />
-      <Skeleton className="h-28 rounded-card" />
-    </div>
+    <SectionCard>
+      <p className="font-semibold text-foreground">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+    </SectionCard>
   );
 };
 
 const RequestArea = ({ selfAssessment, requests, onSent }) => {
-  const state = getAssessmentState(selfAssessment);
   const pendingRequest = requests.find((request) => request.status === REOPEN_STATUS.PENDING);
 
   if (pendingRequest) {
     return (
-      <ReopenNotice tone="orange" icon={Hourglass} title={REOPEN_PAGE_MESSAGES.PENDING_TITLE}>
-        {REOPEN_PAGE_MESSAGES.PENDING_TEXT(formatShortDate(pendingRequest.createdAt))}
-      </ReopenNotice>
+      <InfoCard
+        title={REOPEN_PAGE_MESSAGES.PENDING_TITLE}
+        text={REOPEN_PAGE_MESSAGES.PENDING_TEXT(formatShortDate(pendingRequest.createdAt))}
+      />
     );
   }
 
-  if (state === ASSESSMENT_STATE.IN_PROGRESS) {
-    return (
-      <ReopenNotice
-        tone="indigo"
-        icon={PencilLine}
-        title={REOPEN_PAGE_MESSAGES.OPEN_TITLE}
-        action={
-          <Button asChild variant="outline" className="h-10 rounded-band bg-card">
-            <Link to={ROUTES.EMPLOYEE_SELF_ASSESSMENT}>
-              {REOPEN_PAGE_MESSAGES.OPEN_LINK}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-        }
-      >
-        {REOPEN_PAGE_MESSAGES.OPEN_TEXT}
-      </ReopenNotice>
-    );
+  if (getAssessmentState(selfAssessment) === ASSESSMENT_STATE.IN_PROGRESS) {
+    return <InfoCard title={REOPEN_PAGE_MESSAGES.OPEN_TITLE} text={REOPEN_PAGE_MESSAGES.OPEN_TEXT} />;
   }
 
-  return <ReopenRequestForm selfAssessment={selfAssessment} state={state} onSent={onSent} />;
+  return <ReopenRequestForm reviewId={selfAssessment.reviewId} onSent={onSent} />;
+};
+
+const RequestsTable = ({ requests }) => {
+  if (requests.length === 0) {
+    return <p className="text-sm text-muted-foreground">{REOPEN_PAGE_MESSAGES.HISTORY_EMPTY}</p>;
+  }
+
+  return (
+    <table className="w-full text-left text-sm">
+      <thead className="text-muted-foreground">
+        <tr>
+          <th className="pb-3 font-medium">{REOPEN_PAGE_MESSAGES.REQUESTED}</th>
+          <th className="pb-3 font-medium">{REOPEN_PAGE_MESSAGES.REASON}</th>
+          <th className="pb-3 font-medium">{REOPEN_PAGE_MESSAGES.STATUS}</th>
+          <th className="pb-3 font-medium">{REOPEN_PAGE_MESSAGES.DECISION}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {requests.map((request) => {
+          const chip = REOPEN_STATUS_CHIPS[request.status];
+
+          return (
+            <tr key={request.id} className="border-t align-top">
+              <td className="py-3 whitespace-nowrap">{formatShortDate(request.createdAt)}</td>
+              <td className="py-3 pr-4 text-foreground">{request.reason}</td>
+              <td className="py-3">
+                <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+              </td>
+              <td className="py-3 whitespace-nowrap">{getDecisionText(request)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
 };
 
 const EmployeeReopenRequestsPage = () => {
@@ -74,13 +105,17 @@ const EmployeeReopenRequestsPage = () => {
 
   const renderBody = () => {
     if (isLoading) {
-      return <ReopenSkeleton />;
+      return (
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-40" />
+          <Skeleton className="h-40" />
+        </div>
+      );
     }
 
     if (isNotFoundError(error)) {
       return (
         <StateMessage
-          className="mt-8"
           icon={CalendarRange}
           title={STATE_MESSAGES.NO_ACTIVE_REVIEW_TITLE}
           description={STATE_MESSAGES.NO_ACTIVE_REVIEW_TEXT}
@@ -89,24 +124,15 @@ const EmployeeReopenRequestsPage = () => {
     }
 
     if (error) {
-      return (
-        <div className="mt-8">
-          <ErrorState error={error} onRetry={reload} />
-        </div>
-      );
+      return <ErrorState error={error} onRetry={reload} />;
     }
 
     return (
-      <div className="mt-8 flex flex-col gap-10">
-        <div className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both animation-duration-500">
-          <RequestArea selfAssessment={data.selfAssessment} requests={data.requests} onSent={reload} />
-        </div>
-        <section className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both delay-100 animation-duration-500">
-          <h2 className="mb-5 text-band font-semibold text-muted-foreground uppercase">
-            {REOPEN_PAGE_MESSAGES.HISTORY_TITLE}
-          </h2>
-          <ReopenRequestTimeline requests={data.requests} />
-        </section>
+      <div className="flex flex-col gap-6">
+        <RequestArea selfAssessment={data.selfAssessment} requests={data.requests} onSent={reload} />
+        <SectionCard title={REOPEN_PAGE_MESSAGES.HISTORY_TITLE}>
+          <RequestsTable requests={data.requests} />
+        </SectionCard>
       </div>
     );
   };
@@ -114,7 +140,7 @@ const EmployeeReopenRequestsPage = () => {
   return (
     <div>
       <PageHeader title={PAGE_TITLES.REOPEN_REQUESTS} description={REOPEN_PAGE_MESSAGES.DESCRIPTION} />
-      {renderBody()}
+      <div className="mt-8">{renderBody()}</div>
     </div>
   );
 };
