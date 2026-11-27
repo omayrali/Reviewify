@@ -115,3 +115,108 @@ export const EMPLOYEE_UI = Object.freeze({
   PASSWORD_LENGTH: (min) => `Use at least ${min} characters`,
   ROLE_REQUIRED: "Choose a role",
 });
+
+export const CYCLE_NAME_MIN_LENGTH = 2;
+export const CYCLE_NAME_MAX_LENGTH = 100;
+
+export const CYCLE_STATUS = Object.freeze({
+  DRAFT: "DRAFT",
+  ACTIVE: "ACTIVE",
+  CLOSED: "CLOSED",
+});
+
+export const CYCLE_STATUS_LABELS = Object.freeze({
+  DRAFT: "Draft",
+  ACTIVE: "Active",
+  CLOSED: "Closed",
+});
+
+export const CYCLE_STATUS_TONES = Object.freeze({
+  DRAFT: "neutral",
+  ACTIVE: "green",
+  CLOSED: "indigo",
+});
+
+export const CYCLE_UI = Object.freeze({
+  DESCRIPTION:
+    "Plan review cycles, choose who takes part, and open or close them.",
+  NEW: "New cycle",
+  STATUS_FILTER: "Status",
+  ALL_STATUSES: "All statuses",
+  NAME_COLUMN: "Name",
+  STATUS_COLUMN: "Status",
+  PERIOD_COLUMN: "Period",
+  SELF_DUE_COLUMN: "Self-assessment due",
+  MANAGER_DUE_COLUMN: "Manager review due",
+  ACTIONS_COLUMN: "Actions",
+  PERIOD: (start, end) => `${start} – ${end}`,
+  VIEW: "View",
+  EDIT: "Edit",
+  ACTIVATE: "Activate",
+  DELETE: "Delete",
+  EXTEND: "Extend deadlines",
+  CLOSE: "Close",
+  EMPTY_TITLE: "No review cycles yet",
+  EMPTY_TEXT: "Create your first cycle to start a round of reviews.",
+  NO_MATCH_TITLE: "No cycles found",
+  NO_MATCH_TEXT: "No cycle has this status.",
+  PAGE_OF: (page, totalPages) => `Page ${page} of ${totalPages}`,
+  PREVIOUS: "Previous",
+  NEXT: "Next",
+  CREATE_TITLE: "New cycle",
+  EDIT_TITLE: "Edit cycle",
+  FORM_DESCRIPTION: "You can change a cycle until you activate it.",
+  NAME_LABEL: "Name",
+  NAME_PLACEHOLDER: "2026 Mid-year review",
+  START_DATE_LABEL: "Start date",
+  END_DATE_LABEL: "End date",
+  SELF_DEADLINE_LABEL: "Self-assessment deadline",
+  MANAGER_DEADLINE_LABEL: "Manager review deadline",
+  DEPARTMENTS_LABEL: "Departments",
+  CRITERIA_LABEL: "Criteria",
+  NO_DEPARTMENTS: "No departments yet.",
+  NO_CRITERIA: "No criteria yet.",
+  SAVE: "Save",
+  SAVING: "Saving",
+  CANCEL: "Cancel",
+  CLOSE_DIALOG: "Close",
+  CREATED: "Cycle created",
+  UPDATED: "Cycle updated",
+  DELETED: "Cycle deleted",
+  DETAILS_TITLE: "Cycle details",
+  PERIOD_LABEL: "Period",
+  REVIEWS_LABEL: "Reviews",
+  REVIEW_COUNTS: (completed, total) =>
+    `${completed} of ${total} reviews completed`,
+  NONE: "None",
+  ACTIVATE_TITLE: "Activate this cycle?",
+  ACTIVATE_TEXT: (name) =>
+    `"${name}" will open and a review will be created for every employee in its departments. You can't edit it after this.`,
+  ACTIVATE_CONFIRM: "Activate",
+  ACTIVATING: "Activating",
+  ACTIVATED: (count) => `Cycle activated – ${count} reviews created`,
+  CLOSE_TITLE: "Close this cycle?",
+  CLOSE_TEXT: (name) =>
+    `"${name}" will be closed and nobody can change its reviews anymore.`,
+  CLOSE_CONFIRM: "Close cycle",
+  CLOSING: "Closing",
+  CLOSED: "Cycle closed",
+  CLOSE_SUMMARY: (completed, total, rejected) =>
+    `${completed} of ${total} reviews completed, ${rejected} reopen requests rejected`,
+  DELETE_TITLE: "Delete this cycle?",
+  DELETE_TEXT: (name) => `"${name}" will be deleted. You can't undo this.`,
+  DELETE_CONFIRM: "Delete cycle",
+  DELETING: "Deleting",
+  EXTEND_TITLE: "Extend deadlines",
+  EXTEND_DESCRIPTION: "Only the dates you change are updated.",
+  EXTENDED: "Deadlines extended",
+  NAME_REQUIRED: "Enter a cycle name",
+  NAME_LENGTH: (min, max) => `Use between ${min} and ${max} characters`,
+  START_DATE_REQUIRED: "Choose a start date",
+  END_DATE_REQUIRED: "Choose an end date",
+  SELF_DEADLINE_REQUIRED: "Choose a self-assessment deadline",
+  MANAGER_DEADLINE_REQUIRED: "Choose a manager review deadline",
+  SELF_DEADLINE_AFTER_START: "Must be after the start date",
+  MANAGER_DEADLINE_AFTER_SELF: "Can't be before the self-assessment deadline",
+  END_DATE_AFTER_MANAGER: "Can't be before the manager review deadline",
+});
