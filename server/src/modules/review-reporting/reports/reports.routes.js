@@ -31,7 +31,7 @@ reportRouter.get(
 reportRouter.get(
   "/history/:employeeId",
   authenticate,
- authorize(ROLES.HR, ROLES.MANAGER),
+  authorize(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE),
   validate({ params: historyParamsSchema }),
   reportController.getEmployeeHistory
 );

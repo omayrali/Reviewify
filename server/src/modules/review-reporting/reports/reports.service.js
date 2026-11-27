@@ -233,6 +233,10 @@ export const getLateReport = async ({
 };
 
 export const getEmployeeHistory = async ({ user, employeeId }) => {
+  if (user.role === ROLES.EMPLOYEE && user.id !== employeeId) {
+    throw new ForbiddenException();
+  }
+
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
     select: {

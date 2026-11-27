@@ -1,4 +1,4 @@
-import { Check, CircleDashed, Flag, TriangleAlert, X } from "lucide-react";
+import { Check, Flag, TriangleAlert, X } from "lucide-react";
 
 export const GOAL_STATUS = Object.freeze({
   IN_PROGRESS: "IN_PROGRESS",
@@ -25,7 +25,5 @@ export const OUTCOME_OPTIONS = Object.freeze([
   { value: OUTCOME.PARTIALLY_ACHIEVED, label: "Partially", tone: "orange", icon: TriangleAlert },
   { value: OUTCOME.NOT_ACHIEVED, label: "Not achieved", tone: "red", icon: X },
 ]);
-
-export const NOT_MARKED_CHIP = Object.freeze({ label: "Not marked", tone: "neutral", icon: CircleDashed });
 
 export const GOALS_PAGE_LIMIT = 100;
