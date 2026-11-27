@@ -3,6 +3,7 @@ export * from "./app.constants.js";
 export * from "./evidence.constants.js";
 export * from "./goal.constants.js";
 export * from "./history.constants.js";
+export * from "./hr.constants.js";
 export * from "./message.constants.js";
 export * from "./navigation.constants.js";
 export * from "./page.constants.js";
