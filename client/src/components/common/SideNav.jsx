@@ -8,7 +8,7 @@ const SideNav = ({ role, user, onLogout, onNavigate }) => {
   const items = NAV_ITEMS[role] ?? [];
 
   return (
-    <div className="bg-dot-grid relative flex h-full flex-col overflow-hidden bg-nav px-3 py-6">
+    <div className="relative flex h-full flex-col overflow-hidden bg-nav px-3 py-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -left-16 size-64 rounded-full bg-primary/20 blur-3xl"

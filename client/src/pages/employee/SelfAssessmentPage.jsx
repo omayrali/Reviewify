@@ -1,54 +1,54 @@
-import { CalendarRange, LockKeyhole } from "lucide-react";
+import { CalendarRange } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
 import StatusChip from "@/components/common/StatusChip";
-import AssessmentLockedBanner from "@/components/employee/AssessmentLockedBanner";
+import EvidenceSection from "@/components/employee/EvidenceSection";
 import SelfAssessmentForm from "@/components/employee/SelfAssessmentForm";
-import { ASSESSMENT_STATE, ASSESSMENT_STATE_CHIPS, DASHBOARD_MESSAGES, PAGE_TITLES, SELF_ASSESSMENT_MESSAGES, STATE_MESSAGES } from "@/constants";
+import { Button } from "@/components/ui/button";
+import {
+  ASSESSMENT_STATE,
+  ASSESSMENT_STATE_CHIPS,
+  PAGE_TITLES,
+  ROUTES,
+  SELF_ASSESSMENT_MESSAGES,
+  STATE_MESSAGES,
+} from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
 import { getCurrentSelfAssessment } from "@/services/self-assessment.service";
 import { isNotFoundError } from "@/utils/api.util";
 import { formatShortDate, getDaysUntil } from "@/utils/date.util";
 import { getAssessmentState } from "@/utils/review.util";
 
-const FormSkeleton = () => {
-  return (
-    <div className="mt-8 flex flex-col gap-4">
-      <Skeleton className="h-11" />
-      <Skeleton className="h-16" />
-      <Skeleton className="h-16" />
-      <Skeleton className="h-16" />
-      <Skeleton className="mt-6 h-44" />
-      <Skeleton className="h-44" />
-    </div>
-  );
-};
-
-const getDeadlineLine = (selfAssessment, state) => {
-  if (state !== ASSESSMENT_STATE.IN_PROGRESS) {
-    return null;
+const getLockedText = (selfAssessment, state) => {
+  if (state === ASSESSMENT_STATE.SUBMITTED) {
+    return SELF_ASSESSMENT_MESSAGES.LOCKED_SUBMITTED(formatShortDate(selfAssessment.submittedAt));
   }
 
-  const daysLeft = getDaysUntil(selfAssessment.effectiveDeadline);
-  const dueText = DASHBOARD_MESSAGES.DUE_ON(formatShortDate(selfAssessment.effectiveDeadline));
-  const daysText = daysLeft === 0 ? DASHBOARD_MESSAGES.DUE_TODAY : `${daysLeft} ${DASHBOARD_MESSAGES.DAYS_LEFT(daysLeft)}`;
-
-  return `${dueText} · ${daysText}`;
+  return SELF_ASSESSMENT_MESSAGES.LOCKED_DEADLINE(formatShortDate(selfAssessment.effectiveDeadline));
 };
 
 const getDescription = (selfAssessment, state) => {
-  if (!selfAssessment) {
+  if (!selfAssessment || state !== ASSESSMENT_STATE.IN_PROGRESS) {
     return SELF_ASSESSMENT_MESSAGES.DESCRIPTION;
   }
 
-  if (state !== ASSESSMENT_STATE.IN_PROGRESS) {
-    return SELF_ASSESSMENT_MESSAGES.LOCKED_DESCRIPTION;
-  }
+  const deadline = selfAssessment.effectiveDeadline;
+  return SELF_ASSESSMENT_MESSAGES.DEADLINE_LINE(formatShortDate(deadline), getDaysUntil(deadline));
+};
 
-  return getDeadlineLine(selfAssessment, state);
+const LockedNotice = ({ selfAssessment, state }) => {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border bg-band p-5">
+      <p className="text-sm text-foreground">{getLockedText(selfAssessment, state)}</p>
+      <Button asChild variant="outline" className="h-10 rounded-band">
+        <Link to={ROUTES.EMPLOYEE_REOPEN_REQUESTS}>{SELF_ASSESSMENT_MESSAGES.REQUEST_REOPEN}</Link>
+      </Button>
+    </div>
+  );
 };
 
 const SelfAssessmentPage = () => {
@@ -56,17 +56,20 @@ const SelfAssessmentPage = () => {
 
   const state = data ? getAssessmentState(data) : null;
   const chip = state ? ASSESSMENT_STATE_CHIPS[state] : null;
-  const isLocked = Boolean(state) && state !== ASSESSMENT_STATE.IN_PROGRESS;
 
   const renderBody = () => {
     if (isLoading) {
-      return <FormSkeleton />;
+      return (
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-56" />
+          <Skeleton className="h-72" />
+        </div>
+      );
     }
 
     if (isNotFoundError(error)) {
       return (
         <StateMessage
-          className="mt-8"
           icon={CalendarRange}
           title={STATE_MESSAGES.NO_ACTIVE_REVIEW_TITLE}
           description={STATE_MESSAGES.NO_ACTIVE_REVIEW_TEXT}
@@ -75,32 +78,22 @@ const SelfAssessmentPage = () => {
     }
 
     if (error) {
-      return (
-        <div className="mt-8">
-          <ErrorState error={error} onRetry={reload} />
-        </div>
-      );
+      return <ErrorState error={error} onRetry={reload} />;
     }
 
     return (
-      <>
-        {state !== ASSESSMENT_STATE.IN_PROGRESS && (
-          <div className="mt-8">
-            <AssessmentLockedBanner
-              state={state}
-              submittedAt={data.submittedAt}
-              deadline={data.effectiveDeadline}
-            />
-          </div>
-        )}
-        <SelfAssessmentForm
-          key={data.status}
-          selfAssessment={data}
-          state={state}
-          onSaved={setData}
-          onSubmitted={reload}
+      <div className="flex flex-col gap-6">
+        {state !== ASSESSMENT_STATE.IN_PROGRESS && <LockedNotice selfAssessment={data} state={state} />}
+
+        <SelfAssessmentForm key={data.status} selfAssessment={data} onSaved={setData} onSubmitted={reload} />
+
+        <EvidenceSection
+          reviewId={data.reviewId}
+          files={data.evidenceFiles}
+          canEdit={data.canEdit}
+          onFilesChange={(evidenceFiles) => setData({ ...data, evidenceFiles })}
         />
-      </>
+      </div>
     );
   };
 
@@ -108,16 +101,10 @@ const SelfAssessmentPage = () => {
     <div>
       <PageHeader
         title={PAGE_TITLES.SELF_ASSESSMENT}
-        meta={
-          chip && (
-            <StatusChip tone={chip.tone} icon={isLocked ? LockKeyhole : undefined}>
-              {chip.label}
-            </StatusChip>
-          )
-        }
+        meta={chip && <StatusChip tone={chip.tone}>{chip.label}</StatusChip>}
         description={getDescription(data, state)}
       />
-      {renderBody()}
+      <div className="mt-8">{renderBody()}</div>
     </div>
   );
 };

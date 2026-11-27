@@ -32,7 +32,6 @@ export class SmtpService {
   }
 
   async sendMail({ to, subject, html }) {
-
     try {
       await axios.post(
         BREVO_SEND_EMAIL_URL,
@@ -45,9 +44,9 @@ export class SmtpService {
         { headers: getHeaders(), timeout: TEN_SECONDS },
       );
 
-      serverLogger.info({ to: recipient, subject }, EMAIL_MESSAGES.SENT);
+      serverLogger.info({ to, subject }, EMAIL_MESSAGES.SENT);
     } catch (error) {
-      serverLogger.error({ err: error, to: recipient, subject }, EMAIL_MESSAGES.SEND_FAILED);
+      serverLogger.error({ err: error, to, subject }, EMAIL_MESSAGES.SEND_FAILED);
       throw new InternalServerErrorException(EMAIL_MESSAGES.SEND_FAILED, { cause: error });
     }
   }

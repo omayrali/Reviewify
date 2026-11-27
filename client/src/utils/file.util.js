@@ -1,6 +1,5 @@
 import {
   EVIDENCE_ALLOWED_TYPES,
-  EVIDENCE_IMAGE_TYPES,
   EVIDENCE_MAX_FILES,
   EVIDENCE_MAX_SIZE_BYTES,
   EVIDENCE_MAX_SIZE_MB,
@@ -16,10 +15,6 @@ export const formatFileSize = (bytes) => {
   }
 
   return `${Math.max(1, Math.round(bytes / BYTES_PER_KB))} KB`;
-};
-
-export const isImageFile = (mimeType) => {
-  return EVIDENCE_IMAGE_TYPES.includes(mimeType);
 };
 
 export const splitEvidenceFiles = (files, existingCount) => {
