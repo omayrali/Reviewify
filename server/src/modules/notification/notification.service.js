@@ -10,6 +10,11 @@ const findEmployee = (employeeId) => {
   });
 };
 
+export const getEmployeeName = async (employeeId) => {
+  const employee = await findEmployee(employeeId);
+  return employee?.fullName ?? "";
+};
+
 export const notify = async ({ recipientId, reviewId, type, email, data = {} }) => {
   try {
     const recipient = await findEmployee(recipientId);
