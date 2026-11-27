@@ -2,6 +2,7 @@ export const NOTIFICATION_TYPE = Object.freeze({
   REOPEN_REQUESTED: "REOPEN_REQUESTED",
   REOPEN_DECISION: "REOPEN_DECISION",
   GOALS_READY_FOR_VERIFICATION: "GOALS_READY_FOR_VERIFICATION",
+  ACCOUNT_CREATED: "ACCOUNT_CREATED",
 });
 
 export const NOTIFICATION_MESSAGES = Object.freeze({
@@ -58,6 +59,63 @@ export const NOTIFICATION_EMAILS = Object.freeze({
     html: `
       <p>Hi ${name},</p>
       <p>Your manager marked <strong>${subGoalTitle}</strong> as <strong>${outcome}</strong>.</p>
+    `,
+  }),
+
+  ACCOUNT_CREATED: ({ name }) => ({
+    subject: "Your Reviewify account is ready",
+    html: `
+      <p>Hi ${name},</p>
+      <p>Your Reviewify account has been created.</p>
+      <p>Sign in with your email address to get started.</p>
+    `,
+  }),
+
+  CYCLE_ACTIVATED_EMPLOYEE: ({ name, cycleName, selfAssessmentDeadline }) => ({
+    subject: "Your review has started",
+    html: `
+      <p>Hi ${name},</p>
+      <p>The <strong>${cycleName}</strong> review cycle has started.</p>
+      <p>Please submit your self-assessment by <strong>${selfAssessmentDeadline}</strong>.</p>
+    `,
+  }),
+
+  CYCLE_ACTIVATED_MANAGER: ({
+    name,
+    cycleName,
+    reviewCount,
+    managerReviewDeadline,
+  }) => ({
+    subject: "You have reviews to complete",
+    html: `
+      <p>Hi ${name},</p>
+      <p>The <strong>${cycleName}</strong> review cycle has started.</p>
+      <p>You have <strong>${reviewCount}</strong> reviews to complete by <strong>${managerReviewDeadline}</strong>.</p>
+    `,
+  }),
+
+  CYCLE_DEADLINES_EXTENDED: ({
+    name,
+    cycleName,
+    selfAssessmentDeadline,
+    managerReviewDeadline,
+    endDate,
+  }) => ({
+    subject: "Review cycle deadlines changed",
+    html: `
+      <p>Hi ${name},</p>
+      <p>The deadlines of the <strong>${cycleName}</strong> review cycle changed.</p>
+      <p><strong>Self-assessment:</strong> ${selfAssessmentDeadline}</p>
+      <p><strong>Manager review:</strong> ${managerReviewDeadline}</p>
+      <p><strong>Cycle end:</strong> ${endDate}</p>
+    `,
+  }),
+
+  CYCLE_CLOSED: ({ name, cycleName }) => ({
+    subject: "The review cycle has closed",
+    html: `
+      <p>Hi ${name},</p>
+      <p>The <strong>${cycleName}</strong> review cycle has closed. Its results are now final.</p>
     `,
   }),
 });
