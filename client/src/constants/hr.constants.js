@@ -39,3 +39,79 @@ export const DEPARTMENT_UI = Object.freeze({
   NAME_REQUIRED: "Enter a department name",
   NAME_LENGTH: (min, max) => `Use between ${min} and ${max} characters`,
 });
+
+export const HR_DROPDOWN_LIMIT = 100;
+
+export const EMPLOYEE_NAME_MIN_LENGTH = 2;
+export const EMPLOYEE_NAME_MAX_LENGTH = 100;
+export const EMPLOYEE_PASSWORD_MIN_LENGTH = 8;
+
+export const ROLE_CHIP_TONES = Object.freeze({
+  HR: "indigo",
+  MANAGER: "orange",
+  EMPLOYEE: "neutral",
+});
+
+export const EMPLOYEE_UI = Object.freeze({
+  DESCRIPTION:
+    "Add people, set their role, department and manager, and deactivate them when they leave.",
+  NEW: "New employee",
+  SEARCH_LABEL: "Search employees",
+  SEARCH_PLACEHOLDER: "Search by name or email",
+  DEPARTMENT_FILTER: "Department",
+  ROLE_FILTER: "Role",
+  STATUS_FILTER: "Status",
+  ALL_DEPARTMENTS: "All departments",
+  ALL_ROLES: "All roles",
+  ALL_STATUSES: "All statuses",
+  ACTIVE: "Active",
+  INACTIVE: "Inactive",
+  NAME_COLUMN: "Name",
+  ROLE_COLUMN: "Role",
+  DEPARTMENT_COLUMN: "Department",
+  MANAGER_COLUMN: "Manager",
+  STATUS_COLUMN: "Status",
+  ACTIONS_COLUMN: "Actions",
+  NO_VALUE: "—",
+  EDIT: "Edit",
+  DEACTIVATE: "Deactivate",
+  REACTIVATE: "Reactivate",
+  REACTIVATING: "Reactivating",
+  EMPTY_TITLE: "No employees yet",
+  EMPTY_TEXT: "Add your first employee to start building teams.",
+  NO_MATCH_TITLE: "No employees found",
+  NO_MATCH_TEXT: "No employee matches your search and filters.",
+  PAGE_OF: (page, totalPages) => `Page ${page} of ${totalPages}`,
+  PREVIOUS: "Previous",
+  NEXT: "Next",
+  CREATE_TITLE: "New employee",
+  EDIT_TITLE: "Edit employee",
+  FORM_DESCRIPTION: "Create a new employee",
+  FULL_NAME_LABEL: "Full name",
+  FULL_NAME_PLACEHOLDER: "Sara Ahmed",
+  EMAIL_LABEL: "Email",
+  EMAIL_PLACEHOLDER: "name@company.com",
+  PASSWORD_LABEL: "Password",
+  PASSWORD_PLACEHOLDER: "At least 8 characters",
+  ROLE_LABEL: "Role",
+  DEPARTMENT_LABEL: "Department",
+  NO_DEPARTMENT: "No department",
+  MANAGER_LABEL: "Manager",
+  NO_MANAGER: "No manager",
+  SAVE: "Save",
+  SAVING: "Saving",
+  CANCEL: "Cancel",
+  CREATED: "Employee created",
+  UPDATED: "Employee updated",
+  DEACTIVATED: "Employee deactivated",
+  REACTIVATED: "Employee reactivated",
+  DEACTIVATE_TITLE: "Deactivate this employee?",
+  DEACTIVATE_TEXT: (name) =>
+    `${name} won't be able to log in. You can reactivate them later.`,
+  DEACTIVATE_CONFIRM: "Deactivate",
+  DEACTIVATING: "Deactivating",
+  FULL_NAME_REQUIRED: "Enter the full name",
+  FULL_NAME_LENGTH: (min, max) => `Use between ${min} and ${max} characters`,
+  PASSWORD_LENGTH: (min) => `Use at least ${min} characters`,
+  ROLE_REQUIRED: "Choose a role",
+});
