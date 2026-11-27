@@ -1,27 +1,32 @@
-import { serverLogger } from "../../common/utils/logger.util.js";
-import { EVENTS } from "../../common/constants/index.js";
+import { EVENTS, NOTIFICATION_EMAILS, NOTIFICATION_TYPE } from "../../common/constants/index.js";
 import { emitter } from "../../common/events/emitter.js";
+import { getEmployeeName, notify } from "./notification.service.js";
 
-const onReopenRequested = async (payload) => {
-  serverLogger.info({ event: EVENTS.REOPEN_REQUESTED, payload }, "Manager notified: reopen requested");
+const onReopenRequested = async ({ reviewId, employeeId, managerId, reason }) => {
+  const employeeName = await getEmployeeName(employeeId);
+
+  await notify({
+    recipientId: managerId,
+    reviewId,
+    type: NOTIFICATION_TYPE.REOPEN_REQUESTED,
+    email: NOTIFICATION_EMAILS.REOPEN_REQUESTED,
+    data: { employeeName, reason },
+  });
 };
 
-const onGoalsReadyForVerification = async (payload) => {
-  serverLogger.info(
-    { event: EVENTS.GOALS_READY_FOR_VERIFICATION, payload },
-    "Manager notified: goals ready for verification",
-  );
-};
+const onGoalsReadyForVerification = async ({ reviewId, employeeId, managerId, goalTitle }) => {
+  const employeeName = await getEmployeeName(employeeId);
 
-const onSelfAssessmentDeadlinePassed = async (payload) => {
-  serverLogger.info(
-    { event: EVENTS.SELF_ASSESSMENT_DEADLINE_PASSED, payload },
-    "Manager notified: self-assessment deadline passed",
-  );
+  await notify({
+    recipientId: managerId,
+    reviewId,
+    type: NOTIFICATION_TYPE.GOALS_READY_FOR_VERIFICATION,
+    email: NOTIFICATION_EMAILS.GOALS_READY_FOR_VERIFICATION,
+    data: { employeeName, goalTitle },
+  });
 };
 
 export const registerManagerListeners = () => {
   emitter.on(EVENTS.REOPEN_REQUESTED, onReopenRequested);
   emitter.on(EVENTS.GOALS_READY_FOR_VERIFICATION, onGoalsReadyForVerification);
-  emitter.on(EVENTS.SELF_ASSESSMENT_DEADLINE_PASSED, onSelfAssessmentDeadlinePassed);
 };
