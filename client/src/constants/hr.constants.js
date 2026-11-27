@@ -220,3 +220,42 @@ export const CYCLE_UI = Object.freeze({
   MANAGER_DEADLINE_AFTER_SELF: "Can't be before the self-assessment deadline",
   END_DATE_AFTER_MANAGER: "Can't be before the manager review deadline",
 });
+
+export const CRITERION_NAME_MIN_LENGTH = 2;
+export const CRITERION_NAME_MAX_LENGTH = 100;
+
+export const CRITERION_UI = Object.freeze({
+  TITLE: "Criteria",
+  NAME_LABEL: "New criterion",
+  NAME_PLACEHOLDER: "Communication",
+  ADD: "Add",
+  ADDING: "Adding",
+  NAME_COLUMN: "Name",
+  USAGE_COLUMN: "Usage",
+  ACTIONS_COLUMN: "Actions",
+  USED_IN: (count) =>
+    count === 1 ? "Used in 1 cycle" : `Used in ${count} cycles`,
+  RENAME: "Rename",
+  DELETE: "Delete",
+  EMPTY_TITLE: "No criteria yet",
+  EMPTY_TEXT: "Add the skills or behaviours employees are rated on.",
+  PAGE_OF: (page, totalPages) => `Page ${page} of ${totalPages}`,
+  PREVIOUS: "Previous",
+  NEXT: "Next",
+  RENAME_TITLE: "Rename criterion",
+  RENAME_DESCRIPTION:
+    "You can't rename a criterion once it's used in an active or closed cycle.",
+  RENAME_LABEL: "Name",
+  SAVE: "Save",
+  SAVING: "Saving",
+  CANCEL: "Cancel",
+  CREATED: "Criterion added",
+  UPDATED: "Criterion renamed",
+  DELETED: "Criterion deleted",
+  DELETE_TITLE: "Delete this criterion?",
+  DELETE_TEXT: (name) => `"${name}" will be deleted. You can't undo this.`,
+  DELETE_CONFIRM: "Delete criterion",
+  DELETING: "Deleting",
+  NAME_REQUIRED: "Enter a criterion name",
+  NAME_LENGTH: (min, max) => `Use between ${min} and ${max} characters`,
+});
