@@ -118,4 +118,22 @@ export const NOTIFICATION_EMAILS = Object.freeze({
       <p>The <strong>${cycleName}</strong> review cycle has closed. Its results are now final.</p>
     `,
   }),
+
+  ACCOUNT_DEACTIVATED: ({ name }) => ({
+    subject: "Your Reviewify account was deactivated",
+    html: `
+      <p>Hi ${name},</p>
+      <p>Your Reviewify account has been deactivated, you can no longer sign in.</p>
+      <p>Please contact HR if you think this is a mistake.</p>
+    `,
+  }),
+
+  ACCOUNT_REACTIVATED: ({ name }) => ({
+    subject: "Your Reviewify account was reactivated",
+    html: `
+      <p>Hi ${name},</p>
+      <p>Your Reviewify account is active again.</p>
+      <p>Sign in with your email address to continue.</p>
+    `,
+  }),
 });

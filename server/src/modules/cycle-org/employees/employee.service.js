@@ -292,6 +292,12 @@ export const deactivateEmployee = async ({ user, employeeId }) => {
     targetId: employeeId,
     message: ACTIVITY_MESSAGES.EMPLOYEE_DEACTIVATED,
   });
+
+  await emitEvent(EVENTS.ACCOUNT_DEACTIVATED, {
+    employeeId: employee.id,
+    email: employee.email,
+    fullName: employee.fullName,
+  });
 };
 
 export const reactivateEmployee = async ({ user, employeeId }) => {
@@ -315,6 +321,12 @@ export const reactivateEmployee = async ({ user, employeeId }) => {
   });
 
   await syncActiveCycleReview({ employeeId, actorId: user.id });
+
+  await emitEvent(EVENTS.ACCOUNT_REACTIVATED, {
+    employeeId: employee.id,
+    email: employee.email,
+    fullName: employee.fullName,
+  });
 
   return getEmployee({ employeeId });
 };

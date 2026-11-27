@@ -39,6 +39,20 @@ const onAccountCreated = async ({ employeeId }) => {
   });
 };
 
+const onAccountDeactivated = async ({ employeeId }) => {
+  await notify({
+    recipientId: employeeId,
+    email: NOTIFICATION_EMAILS.ACCOUNT_DEACTIVATED,
+  });
+};
+
+const onAccountReactivated = async ({ employeeId }) => {
+  await notify({
+    recipientId: employeeId,
+    email: NOTIFICATION_EMAILS.ACCOUNT_REACTIVATED,
+  });
+};
+
 const onCycleActivated = async ({ cycleId }) => {
   const participants = await getParticipants(cycleId);
 
@@ -103,6 +117,8 @@ const onCycleClosed = async ({ cycleId }) => {
 
 export const registerCycleListeners = () => {
   emitter.on(EVENTS.ACCOUNT_CREATED, onAccountCreated);
+  emitter.on(EVENTS.ACCOUNT_DEACTIVATED, onAccountDeactivated);
+  emitter.on(EVENTS.ACCOUNT_REACTIVATED, onAccountReactivated);
   emitter.on(EVENTS.CYCLE_ACTIVATED, onCycleActivated);
   emitter.on(EVENTS.CYCLE_DEADLINES_EXTENDED, onCycleDeadlinesExtended);
   emitter.on(EVENTS.CYCLE_CLOSED, onCycleClosed);
