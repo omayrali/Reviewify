@@ -3,6 +3,7 @@ import {
   CalendarPlus,
   CalendarRange,
   Eye,
+  ListChecks,
   Lock,
   Pencil,
   Play,
@@ -31,6 +32,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  CRITERION_NAME_MAX_LENGTH,
+  CRITERION_UI,
   CYCLE_NAME_MAX_LENGTH,
   CYCLE_STATUS,
   CYCLE_STATUS_LABELS,
@@ -41,8 +44,14 @@ import {
   PAGE_TITLES,
 } from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
+import { criterionSchema } from "@/schemas/criterion.schema";
 import { cycleSchema, extendDeadlinesSchema } from "@/schemas/cycle.schema";
-import { listCriteria } from "@/services/criterion.service";
+import {
+  createCriterion,
+  deleteCriterion,
+  listCriteria,
+  updateCriterion,
+} from "@/services/criterion.service";
 import {
   activateCycle,
   closeCycle,
@@ -82,6 +91,10 @@ const loadOptions = async () => {
   const criteria = await listCriteria({ page: 1, limit: HR_DROPDOWN_LIMIT });
 
   return { departments: departments.items, criteria: criteria.items };
+};
+
+const loadCriteriaPage = (page) => {
+  return listCriteria({ page, limit: HR_PAGE_LIMIT });
 };
 
 const toDateInput = (date) => {
@@ -370,6 +383,295 @@ const ExtendDeadlinesDialog = ({ cycle, onClose, onExtended }) => {
   );
 };
 
+const RenameCriterionDialog = ({ criterion, onClose, onRenamed }) => {
+  const handleRename = async ({ name }) => {
+    try {
+      await updateCriterion(criterion.id, { name: name.trim() });
+      toast.success(CRITERION_UI.UPDATED);
+      onRenamed();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const formik = useFormik({
+    initialValues: { name: criterion.name },
+    validationSchema: criterionSchema,
+    onSubmit: handleRename,
+  });
+
+  return (
+    <Dialog open onOpenChange={formik.isSubmitting ? undefined : onClose}>
+      <DialogContent className="rounded-card sm:max-w-md">
+        <form
+          noValidate
+          onSubmit={formik.handleSubmit}
+          className="flex flex-col gap-5"
+        >
+          <DialogHeader>
+            <DialogTitle className="text-lg">
+              {CRITERION_UI.RENAME_TITLE}
+            </DialogTitle>
+            <DialogDescription>{CRITERION_UI.RENAME_DESCRIPTION}</DialogDescription>
+          </DialogHeader>
+
+          <FormField
+            id="criterionName"
+            name="name"
+            label={CRITERION_UI.RENAME_LABEL}
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.name && formik.errors.name}
+            disabled={formik.isSubmitting}
+            maxLength={CRITERION_NAME_MAX_LENGTH}
+          />
+
+          <DialogFooter className="mt-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={formik.isSubmitting}
+              className="h-10 rounded-band"
+            >
+              {CRITERION_UI.CANCEL}
+            </Button>
+            <Button
+              type="submit"
+              disabled={formik.isSubmitting || !formik.dirty}
+              className="h-10 rounded-band"
+            >
+              {formik.isSubmitting && <Spinner className="size-4" />}
+              {formik.isSubmitting ? CRITERION_UI.SAVING : CRITERION_UI.SAVE}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const CriteriaSection = ({ onChanged }) => {
+  const [page, setPage] = useState(1);
+  const [renamingCriterion, setRenamingCriterion] = useState(null);
+  const [deletingCriterion, setDeletingCriterion] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const loadPage = useCallback(() => loadCriteriaPage(page), [page]);
+  const { data, error, isLoading, reload } = useApiData(loadPage);
+
+  const reloadAll = () => {
+    reload();
+    onChanged();
+  };
+
+  const handleAdd = async ({ name }) => {
+    try {
+      await createCriterion({ name: name.trim() });
+      toast.success(CRITERION_UI.CREATED);
+      formik.resetForm();
+      reloadAll();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const formik = useFormik({
+    initialValues: { name: "" },
+    validationSchema: criterionSchema,
+    onSubmit: handleAdd,
+  });
+
+  const handleRenamed = () => {
+    setRenamingCriterion(null);
+    reloadAll();
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+
+    try {
+      await deleteCriterion(deletingCriterion.id);
+      toast.success(CRITERION_UI.DELETED);
+      setDeletingCriterion(null);
+      if (data.items.length === 1 && page > 1) {
+        setPage(page - 1);
+        onChanged();
+      } else {
+        reloadAll();
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const renderList = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+        </div>
+      );
+    }
+
+    if (error) {
+      return <ErrorState error={error} onRetry={reload} />;
+    }
+
+    if (data.items.length === 0) {
+      return (
+        <StateMessage
+          icon={ListChecks}
+          title={CRITERION_UI.EMPTY_TITLE}
+          description={CRITERION_UI.EMPTY_TEXT}
+        />
+      );
+    }
+
+    const totalPages = Math.max(1, Math.ceil(data.total / data.limit));
+
+    return (
+      <>
+        <table className="w-full text-left text-sm">
+          <thead className="text-muted-foreground">
+            <tr>
+              <th className="pb-3 font-medium">{CRITERION_UI.NAME_COLUMN}</th>
+              <th className="pb-3 font-medium">{CRITERION_UI.USAGE_COLUMN}</th>
+              <th className="pb-3 font-medium">
+                <span className="sr-only">{CRITERION_UI.ACTIONS_COLUMN}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.items.map((criterion) => (
+              <tr key={criterion.id} className="border-t">
+                <td className="py-3 pr-4 font-medium text-foreground">
+                  {criterion.name}
+                </td>
+                <td className="py-3 pr-4 text-muted-foreground">
+                  {CRITERION_UI.USED_IN(criterion.cycleCount)}
+                </td>
+                <td className="py-3">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setRenamingCriterion(criterion)}
+                    >
+                      <Pencil aria-hidden="true" />
+                      {CRITERION_UI.RENAME}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDeletingCriterion(criterion)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                      {CRITERION_UI.DELETE}
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4">
+          <p className="text-sm text-muted-foreground">
+            {CRITERION_UI.PAGE_OF(data.page, totalPages)}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+              className="rounded-band"
+            >
+              {CRITERION_UI.PREVIOUS}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+              className="rounded-band"
+            >
+              {CRITERION_UI.NEXT}
+            </Button>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <SectionCard title={CRITERION_UI.TITLE}>
+      <form
+        noValidate
+        onSubmit={formik.handleSubmit}
+        className="mb-6 flex items-end gap-3"
+      >
+        <FormField
+          id="newCriterionName"
+          name="name"
+          label={CRITERION_UI.NAME_LABEL}
+          placeholder={CRITERION_UI.NAME_PLACEHOLDER}
+          value={formik.values.name}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          error={formik.touched.name && formik.errors.name}
+          disabled={formik.isSubmitting}
+          maxLength={CRITERION_NAME_MAX_LENGTH}
+          className="max-w-md flex-1"
+        />
+        <Button
+          type="submit"
+          disabled={formik.isSubmitting}
+          className="h-12 rounded-band"
+        >
+          {formik.isSubmitting ? (
+            <Spinner className="size-4" />
+          ) : (
+            <Plus aria-hidden="true" />
+          )}
+          {formik.isSubmitting ? CRITERION_UI.ADDING : CRITERION_UI.ADD}
+        </Button>
+      </form>
+
+      {renderList()}
+
+      {renamingCriterion && (
+        <RenameCriterionDialog
+          criterion={renamingCriterion}
+          onClose={() => setRenamingCriterion(null)}
+          onRenamed={handleRenamed}
+        />
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deletingCriterion)}
+        onOpenChange={() => setDeletingCriterion(null)}
+        icon={Trash2}
+        tone="red"
+        title={CRITERION_UI.DELETE_TITLE}
+        description={
+          deletingCriterion
+            ? CRITERION_UI.DELETE_TEXT(deletingCriterion.name)
+            : ""
+        }
+        confirmLabel={CRITERION_UI.DELETE_CONFIRM}
+        busyLabel={CRITERION_UI.DELETING}
+        cancelLabel={CRITERION_UI.CANCEL}
+        isBusy={isDeleting}
+        onConfirm={handleDelete}
+      />
+    </SectionCard>
+  );
+};
+
 const ReviewCyclesPage = () => {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -568,7 +870,7 @@ const ReviewCyclesPage = () => {
   };
 
   const renderBody = () => {
-    if (isLoading || options.isLoading) {
+    if (isLoading) {
       return (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-12" />
@@ -707,6 +1009,10 @@ const ReviewCyclesPage = () => {
       </div>
 
       <div className="mt-6">{renderBody()}</div>
+
+      <div className="mt-10">
+        <CriteriaSection onChanged={options.reload} />
+      </div>
 
       <Dialog
         open={isFormOpen}
