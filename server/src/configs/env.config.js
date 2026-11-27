@@ -11,8 +11,8 @@ const REQUIRED = [
   "LOG_GROUP",
   "LOG_STREAM",
   "CORS_ORIGIN",
-  "BREVO_API_KEY",
-  "MAIL_FROM",
+  "SMTP_USER",
+  "SMTP_PASS",
   "MAIL_FROM_NAME",
 ];
 
