@@ -36,6 +36,14 @@ export const listEmployees = async ({
   return getResponseData(response);
 };
 
+export const listMyTeam = async ({ page, limit }) => {
+  const response = await apiClient.get(`${EMPLOYEE_ENDPOINTS.BASE}/my-team`, {
+    params: { page, limit },
+  });
+
+  return getResponseData(response);
+};
+
 export const createEmployee = async (data) => {
   const response = await apiClient.post(EMPLOYEE_ENDPOINTS.BASE, data);
   const { employee } = getResponseData(response);

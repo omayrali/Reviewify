@@ -24,7 +24,7 @@ import { getAssessmentState } from "@/utils/review.util";
 
 const loadReopenPage = async () => {
   const selfAssessment = await getCurrentSelfAssessment();
-  const requests = await listReopenRequests({ reviewId: selfAssessment.reviewId });
+  const { items: requests } = await listReopenRequests({ reviewId: selfAssessment.reviewId });
 
   return { selfAssessment, requests };
 };
