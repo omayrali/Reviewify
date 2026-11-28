@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, createHashRouter, Navigate } from "react-router-dom";
 
 import { ROLES, ROUTES } from "@/constants";
 import AppShell from "@/layouts/AppShell";
@@ -59,7 +59,9 @@ const hrPages = [
   { path: ROUTES.HR_SETTINGS, element: <SettingsPage /> },
 ];
 
-export const router = createBrowserRouter([
+const createRouter = import.meta.env.VITE_ROUTER === "hash" ? createHashRouter : createBrowserRouter;
+
+export const router = createRouter([
   { path: "/", element: <HomeRedirect /> },
   {
     element: <GuestRoute />,

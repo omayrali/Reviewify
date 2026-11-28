@@ -3,13 +3,13 @@ set -euo pipefail
 
 export AWS_PROFILE="${AWS_PROFILE:-floci}"
 
-cd "$(dirname "$0")/../../server/infra/build"
-ZIP_FILE="self-assessment.zip"
-ENV_FILE="self-assessment-env.json"
+cd "$(dirname "$0")/../../../server/infra/build"
+ZIP_FILE="review-reporting.zip"
+ENV_FILE="review-reporting-env.json"
 
-FUNCTION_NAME="reviewify-self-assessment"
+FUNCTION_NAME="reviewify-review-reporting"
 HANDLER="index.handler"
-ROLE_ARN="arn:aws:iam::000000000000:role/reviewify-self-assessment-role"
+ROLE_ARN="arn:aws:iam::000000000000:role/reviewify-review-reporting-role"
 RUNTIME="nodejs24.x"
 TIMEOUT=30
 MEMORY=512

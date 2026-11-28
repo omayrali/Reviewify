@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 export AWS_PROFILE=floci MSYS_NO_PATHCONV=1
 aws sts get-caller-identity --query Account --output text
-set -a; source "$(dirname "$0")/../server/.env"; set +a
+set -a; source "$(dirname "$0")/../../server/.env"; set +a
 : "${DB_PASSWORD:?Set DB_PASSWORD in server/.env}"
 : "${EVIDENCE_BUCKET:?Set EVIDENCE_BUCKET in server/.env}"
 : "${LOG_GROUP:?Set LOG_GROUP in server/.env}"

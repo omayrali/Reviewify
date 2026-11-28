@@ -15,13 +15,13 @@ if aws iam get-role --role-name "$ROLE_NAME" >/dev/null 2>&1; then
 else
   aws iam create-role \
     --role-name "$ROLE_NAME" \
-    --assume-role-policy-document "file://iam/scheduler-trust-policy.json" >/dev/null
+    --assume-role-policy-document "file://../iam/scheduler-trust-policy.json" >/dev/null
 fi
 
 aws iam put-role-policy \
   --role-name "$ROLE_NAME" \
   --policy-name "reviewify-scheduler-permissions" \
-  --policy-document "file://iam/scheduler-policy.json"
+  --policy-document "file://../iam/scheduler-policy.json"
 echo "Updated permissions for $ROLE_NAME"
 
 if aws scheduler get-schedule --name "$SCHEDULE_NAME" >/dev/null 2>&1; then

@@ -11,7 +11,7 @@ MODULES=(auth self-assessment cycle-org review-reporting)
 API_ID=$(aws apigatewayv2 get-apis --query "Items[?Name=='$API_NAME'].ApiId | [0]" --output text)
 
 if [ "$API_ID" != "None" ]; then
-  API_URL="http://$API_ID.execute-api.localhost:4566"
+  API_URL="http://$API_ID.execute-api.us-east-1.localhost:4566"
   echo "API $API_NAME already exists"
   echo "API URL: $API_URL"
   exit 0
