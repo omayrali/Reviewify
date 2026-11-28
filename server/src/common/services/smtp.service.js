@@ -1,17 +1,21 @@
 import { createTransport } from "nodemailer";
 
-import { EMAIL_MESSAGES, TEN_SECONDS } from "../constants/index.js";
+import { EMAIL_MESSAGES, ONE_MINUTE, THIRTY_SECONDS } from "../constants/index.js";
 import { InternalServerErrorException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 
 const createMailTransport = () => {
   return createTransport({
     service: "gmail",
+    pool: true,
+    maxConnections: 1,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
-    connectionTimeout: TEN_SECONDS,
+    connectionTimeout: THIRTY_SECONDS,
+    greetingTimeout: THIRTY_SECONDS,
+    socketTimeout: ONE_MINUTE,
   });
 };
 
