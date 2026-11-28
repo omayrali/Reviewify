@@ -12,11 +12,13 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/health",
+          "raw": "{{baseUrl}}/api/v1/health",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
+            "api",
+            "v1",
             "health"
           ]
         }
