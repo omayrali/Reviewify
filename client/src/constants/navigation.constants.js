@@ -2,7 +2,6 @@ import {
   Building2,
   CalendarRange,
   ChartColumn,
-  ClipboardCheck,
   ClipboardList,
   FileClock,
   Flag,
@@ -25,7 +24,6 @@ export const NAV_ITEMS = Object.freeze({
   ],
   [ROLES.MANAGER]: [
     { label: "Home", path: ROUTES.MANAGER_HOME, icon: House },
-    { label: "Goal verification", path: ROUTES.MANAGER_GOAL_VERIFICATION, icon: ClipboardCheck },
     { label: "Reopen requests", path: ROUTES.MANAGER_REOPEN_REQUESTS, icon: RotateCcw },
     { label: "Reviews", path: ROUTES.MANAGER_REVIEWS, icon: FileClock },
   ],

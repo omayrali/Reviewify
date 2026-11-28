@@ -32,12 +32,4 @@ export const NOT_MARKED_CHIP = Object.freeze({
   icon: null,
 });
 
-export const GOAL_VERIFICATION_MESSAGES = Object.freeze({
-  EMPLOYEE_MARKED: "Employee marked",
-  YOUR_VERIFICATION: "Your verification",
-  COMMENT_LABEL: "Manager comment",
-  SAVE: "Save verification",
-  SAVING: "Saving...",
-});
-
 export const GOALS_PAGE_LIMIT = 100;
