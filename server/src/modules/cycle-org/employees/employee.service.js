@@ -194,6 +194,7 @@ export const createEmployee = async ({
     employeeId: employee.id,
     email: employee.email,
     fullName: employee.fullName,
+    password,
   });
 
   await syncActiveCycleReview({ employeeId: employee.id, actorId: user.id });
