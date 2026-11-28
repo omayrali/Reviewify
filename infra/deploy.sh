@@ -43,7 +43,7 @@ if [ "${SEED:-no}" = "yes" ]; then
 fi
 
 step "5. Secrets Manager"
-node "$INFRA_DIR/setup/secrets.mjs"
+(cd "$INFRA_DIR/setup" && node secrets.mjs)
 
 step "6. IAM roles"
 bash "$INFRA_DIR/setup/iam-roles.sh"
@@ -53,7 +53,7 @@ bash "$INFRA_DIR/setup/log-groups.sh"
 
 step "8. Lambda zips and environments"
 bash "$INFRA_DIR/lambda/package.sh"
-node "$INFRA_DIR/lambda/lambda-env.mjs"
+(cd "$INFRA_DIR/lambda" && node lambda-env.mjs)
 
 step "9. Lambdas"
 for module in "${MODULES[@]}"; do

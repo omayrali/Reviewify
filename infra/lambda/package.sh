@@ -30,6 +30,9 @@ for module in "${MODULES[@]}"; do
     cp -R "$SERVER_DIR/node_modules/$package" "$module_dir/node_modules/"
   done
 
+  mkdir -p "$module_dir/src/common/assets"
+  cp "$SERVER_DIR/src/common/assets/reviewify-logo.png" "$module_dir/src/common/assets/"
+
   if command -v zip >/dev/null 2>&1; then
     (cd "$module_dir" && zip -qr "../$module.zip" .)
   else

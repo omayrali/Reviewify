@@ -38,7 +38,7 @@ aws s3api put-bucket-policy \
   --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"PublicRead\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::$BUCKET/*\"}]}"
 echo "Allowed public read"
 
-aws s3 sync "$CLIENT_DIR/dist" "s3://$BUCKET" --delete >/dev/null
+(cd "$CLIENT_DIR" && aws s3 sync dist "s3://$BUCKET" --delete >/dev/null)
 echo "Uploaded the frontend"
 
 echo "Frontend URL: http://localhost:4566/$BUCKET/index.html"

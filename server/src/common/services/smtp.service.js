@@ -1,6 +1,7 @@
 import { createTransport } from "nodemailer";
 
 import { EMAIL_MESSAGES, ONE_MINUTE, THIRTY_SECONDS } from "../constants/index.js";
+import { emailLogoAttachment, wrapEmail } from "../utils/email.util.js";
 import { InternalServerErrorException } from "../utils/errorHandler.util.js";
 import { serverLogger } from "../utils/logger.util.js";
 
@@ -41,7 +42,8 @@ export class SmtpService {
         from: { name: process.env.MAIL_FROM_NAME, address: process.env.SMTP_USER },
         to,
         subject,
-        html,
+        html: wrapEmail(html),
+        attachments: [emailLogoAttachment],
       });
 
       serverLogger.info({ to, subject }, EMAIL_MESSAGES.SENT);
