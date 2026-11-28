@@ -7,7 +7,15 @@ import { registerEventListeners } from "./index.js";
 registerEventListeners();
 
 export const handler = async (event) => {
-  const name = event["detail-type"];
-  serverLogger.info({ event: name }, "Notification event received");
-  await runLocalEvent(name, event.detail);
+  const messages = event.Records
+    ? event.Records.map((record) => JSON.parse(record.body))
+    : [event];
+
+  for (const message of messages) {
+    serverLogger.info(
+      { event: message["detail-type"] },
+      "Notification event received",
+    );
+    await runLocalEvent(message["detail-type"], message.detail);
+  }
 };
