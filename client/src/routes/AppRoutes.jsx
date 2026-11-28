@@ -17,6 +17,7 @@ import GoalVerificationPage from "@/pages/manager/GoalVerificationPage";
 import ManagerDashboardPage from "@/pages/manager/ManagerDashboardPage";
 import ManagerReopenRequestsPage from "@/pages/manager/ManagerReopenRequestsPage";
 import ManagerReviewsPage from "@/pages/manager/ManagerReviewsPage";
+import SettingsPage from "@/pages/settings/SettingsPage";
 
 import { GuestRoute, HomeRedirect, RequireAuth } from "./guards";
 
@@ -31,6 +32,7 @@ const employeePages = [
   { path: ROUTES.EMPLOYEE_GOALS, element: <GoalsPage /> },
   { path: ROUTES.EMPLOYEE_REOPEN_REQUESTS, element: <EmployeeReopenRequestsPage /> },
   { path: ROUTES.EMPLOYEE_HISTORY, element: <ReviewHistoryPage /> },
+  { path: ROUTES.EMPLOYEE_SETTINGS, element: <SettingsPage /> },
 ];
 
 const managerPages = [
@@ -38,6 +40,7 @@ const managerPages = [
   { path: ROUTES.MANAGER_GOAL_VERIFICATION, element: <GoalVerificationPage /> },
   { path: ROUTES.MANAGER_REOPEN_REQUESTS, element: <ManagerReopenRequestsPage /> },
   { path: ROUTES.MANAGER_REVIEWS, element: <ManagerReviewsPage /> },
+  { path: ROUTES.MANAGER_SETTINGS, element: <SettingsPage /> },
 ];
 
 const hrPages = [
@@ -46,6 +49,7 @@ const hrPages = [
   { path: ROUTES.HR_DEPARTMENTS, element: <DepartmentsPage /> },
   { path: ROUTES.HR_EMPLOYEES, element: <EmployeesPage /> },
   { path: ROUTES.HR_REPORTS, element: <ReportsPage /> },
+  { path: ROUTES.HR_SETTINGS, element: <SettingsPage /> },
 ];
 
 export const router = createBrowserRouter([

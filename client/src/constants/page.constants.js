@@ -13,4 +13,5 @@ export const PAGE_TITLES = Object.freeze({
   DEPARTMENTS: "Departments",
   EMPLOYEES: "Employees",
   REPORTS: "Reports",
+  SETTINGS: "Settings",
 });

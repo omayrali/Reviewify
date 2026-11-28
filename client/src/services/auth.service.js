@@ -12,6 +12,7 @@ export const AUTH_ENDPOINTS = Object.freeze({
   LOGOUT: "/auth/logout",
   REFRESH: "/auth/refresh",
   ME: "/auth/me",
+  PASSWORD: "/auth/password",
 });
 
 export const fetchCsrfToken = async () => {
@@ -42,6 +43,14 @@ export const getCurrentUser = async () => {
   const { employee } = getResponseData(response);
 
   return employee;
+};
+
+export const changePassword = async ({ currentPassword, newPassword }) => {
+  await apiClient.patch(
+    AUTH_ENDPOINTS.PASSWORD,
+    { currentPassword, newPassword },
+    { skipSessionRefresh: true },
+  );
 };
 
 export const logout = async () => {

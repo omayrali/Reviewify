@@ -8,21 +8,30 @@ export const ROUTES = Object.freeze({
   EMPLOYEE_GOALS: "/employee/goals",
   EMPLOYEE_REOPEN_REQUESTS: "/employee/reopen-requests",
   EMPLOYEE_HISTORY: "/employee/history",
+  EMPLOYEE_SETTINGS: "/employee/settings",
 
   MANAGER_HOME: "/manager",
   MANAGER_GOAL_VERIFICATION: "/manager/goals",
   MANAGER_REOPEN_REQUESTS: "/manager/reopen-requests",
   MANAGER_REVIEWS: "/manager/reviews",
+  MANAGER_SETTINGS: "/manager/settings",
 
   HR_HOME: "/hr",
   HR_CYCLES: "/hr/cycles",
   HR_DEPARTMENTS: "/hr/departments",
   HR_EMPLOYEES: "/hr/employees",
   HR_REPORTS: "/hr/reports",
+  HR_SETTINGS: "/hr/settings",
 });
 
 export const ROLE_HOME_ROUTES = Object.freeze({
   [ROLES.HR]: ROUTES.HR_HOME,
   [ROLES.MANAGER]: ROUTES.MANAGER_HOME,
   [ROLES.EMPLOYEE]: ROUTES.EMPLOYEE_HOME,
+});
+
+export const ROLE_SETTINGS_ROUTES = Object.freeze({
+  [ROLES.HR]: ROUTES.HR_SETTINGS,
+  [ROLES.MANAGER]: ROUTES.MANAGER_SETTINGS,
+  [ROLES.EMPLOYEE]: ROUTES.EMPLOYEE_SETTINGS,
 });

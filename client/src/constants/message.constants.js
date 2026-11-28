@@ -4,6 +4,7 @@ export const SHELL_MESSAGES = Object.freeze({
   MAIN_NAVIGATION: "Main navigation",
   SIDE_PANEL: "Side panel",
   LOG_OUT: "Log out",
+  SETTINGS: "Settings",
   MENU: "Menu",
   BREADCRUMB: "Breadcrumb",
 });
@@ -30,11 +31,31 @@ export const LOGIN_MESSAGES = Object.freeze({
   WELCOME: (fullName) => `Welcome back, ${fullName}`,
 });
 
+export const SETTINGS_MESSAGES = Object.freeze({
+  DESCRIPTION: "Manage your account.",
+});
+
+export const CHANGE_PASSWORD_MESSAGES = Object.freeze({
+  TITLE: "Change password",
+  HINT: "Your other devices are logged out after the change. This one stays logged in.",
+  CURRENT_LABEL: "Current password",
+  NEW_LABEL: "New password",
+  NEW_PLACEHOLDER: "At least 8 characters",
+  CONFIRM_LABEL: "Confirm new password",
+  SUBMIT: "Change password",
+  SUBMITTING: "Changing password",
+  CHANGED: "Password changed",
+});
 
 export const VALIDATION_MESSAGES = Object.freeze({
   EMAIL_REQUIRED: "Email is required",
   EMAIL_INVALID: "Enter a valid email address",
   PASSWORD_REQUIRED: "Password is required",
+  NEW_PASSWORD_REQUIRED: "New password is required",
+  NEW_PASSWORD_TOO_SHORT: (min) => `Use at least ${min} characters`,
+  NEW_PASSWORD_SAME: "New password must be different from the current one",
+  CONFIRM_PASSWORD_REQUIRED: "Confirm your new password",
+  PASSWORDS_DONT_MATCH: "Passwords don't match",
 });
 
 export const CONFIG_MESSAGES = Object.freeze({

@@ -28,7 +28,7 @@ const SideNav = ({ role, user, onLogout, onNavigate }) => {
 
       {user && (
         <div className="relative mt-4">
-          <SidebarUser user={user} onLogout={onLogout} />
+          <SidebarUser user={user} onLogout={onLogout} onNavigate={onNavigate} />
         </div>
       )}
     </div>
