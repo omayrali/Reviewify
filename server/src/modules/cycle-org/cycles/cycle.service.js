@@ -637,3 +637,29 @@ export const closeCycle = async ({ cycleId, actorId }) => {
     },
   };
 };
+
+export const runDailyCycleJob = async () => {
+  const today = startOfTodayUtc();
+
+  const endedCycle = await prisma.cycle.findFirst({
+    where: { status: CYCLE_STATUS.ACTIVE, endDate: { lt: today } },
+  });
+
+  if (endedCycle) {
+    await closeCycle({ cycleId: endedCycle.id, actorId: SYSTEM_ACTOR });
+  }
+
+  const startingCycle = await prisma.cycle.findFirst({
+    where: { status: CYCLE_STATUS.DRAFT, startDate: { lte: today } },
+    orderBy: { startDate: "asc" },
+  });
+
+  if (startingCycle) {
+    await activateCycle({ cycleId: startingCycle.id, actorId: SYSTEM_ACTOR });
+  }
+
+  return {
+    closedCycleId: endedCycle?.id ?? null,
+    activatedCycleId: startingCycle?.id ?? null,
+  };
+};

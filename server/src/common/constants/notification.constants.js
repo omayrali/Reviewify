@@ -3,7 +3,10 @@ export const NOTIFICATION_TYPE = Object.freeze({
   REOPEN_DECISION: "REOPEN_DECISION",
   GOALS_READY_FOR_VERIFICATION: "GOALS_READY_FOR_VERIFICATION",
   ACCOUNT_CREATED: "ACCOUNT_CREATED",
+  SELF_REMINDER: "SELF_REMINDER",
 });
+
+export const REMINDER_DAYS_BEFORE_DEADLINE = 2;
 
 export const NOTIFICATION_MESSAGES = Object.freeze({
   SENT: "Notification sent",
@@ -134,6 +137,15 @@ export const NOTIFICATION_EMAILS = Object.freeze({
       <p>Hi ${name},</p>
       <p>Your Reviewify account is active again.</p>
       <p>Sign in with your email address to continue.</p>
+    `,
+  }),
+
+  SELF_REMINDER: ({ name, cycleName, deadline }) => ({
+    subject: "Your self-assessment is due soon",
+    html: `
+      <p>Hi ${name},</p>
+      <p>Your self-assessment for <strong>${cycleName}</strong> is due on <strong>${deadline}</strong>.</p>
+      <p>Please submit it in Reviewify before the deadline.</p>
     `,
   }),
 });

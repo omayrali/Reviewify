@@ -1,0 +1,390 @@
+@baseUrl = http://localhost:3000/api/v1
+# For the deployed version, replace with the URL printed by api-gateway.sh followed by /api/v1
+
+@password = Password123!
+@hrEmail = hr@reviewify.test
+@managerEmail = mgr.eng@reviewify.test
+@employeeEmail = emp3@reviewify.test
+
+# Run the requests in order from top to bottom. Cookies are kept between requests.
+# Every login starts a new session, so a new CSRF token is fetched after each login.
+# Records created here get a unique name and are deleted or deactivated at the end, so the file can be run again.
+
+### A1 Get a CSRF token as a guest (expect 200)
+# @name guestCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### A2 Protected route without cookies (expect 401)
+# @no-cookie-jar
+GET {{baseUrl}}/cycle-org/departments
+
+### A3 Login as HR (expect 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{guestCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{hrEmail}}",
+  "password": "{{password}}"
+}
+
+### A4 Get a CSRF token for the HR session (expect 200)
+# @name hrCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### Y1 Get the active cycle (expect 200 with its departments and criteria)
+# @name activeCycle
+GET {{baseUrl}}/cycle-org/cycles/active
+
+### D1 List departments (expect 200, paginated)
+GET {{baseUrl}}/cycle-org/departments?page=1&limit=10
+
+### D2 Create a department (expect 201)
+# @name newDepartment
+POST {{baseUrl}}/cycle-org/departments
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "QA {{$timestamp}}"
+}
+
+### D3 Create a department with a name that is taken (expect 409)
+POST {{baseUrl}}/cycle-org/departments
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "{{newDepartment.response.body.$.data.department.name}}"
+}
+
+### D4 Department name too short (expect 400)
+POST {{baseUrl}}/cycle-org/departments
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "A"
+}
+
+### D5 Get the new department (expect 200)
+GET {{baseUrl}}/cycle-org/departments/{{newDepartment.response.body.$.data.department.id}}
+
+### D6 Department id that is not a UUID (expect 400)
+GET {{baseUrl}}/cycle-org/departments/not-a-uuid
+
+### D7 Department that does not exist (expect 404)
+GET {{baseUrl}}/cycle-org/departments/00000000-0000-4000-8000-000000000000
+
+### D8 Rename the new department (expect 200)
+PATCH {{baseUrl}}/cycle-org/departments/{{newDepartment.response.body.$.data.department.id}}
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "QA renamed {{$timestamp}}"
+}
+
+### D9 Delete a department that has employees (expect 409)
+DELETE {{baseUrl}}/cycle-org/departments/{{activeCycle.response.body.$.data.cycle.departments[0].id}}
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### C1 List criteria (expect 200, paginated)
+GET {{baseUrl}}/cycle-org/criteria
+
+### C2 Create a criterion (expect 201)
+# @name newCriterion
+POST {{baseUrl}}/cycle-org/criteria
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Initiative {{$timestamp}}"
+}
+
+### C3 Create a criterion with a name that is taken (expect 409)
+POST {{baseUrl}}/cycle-org/criteria
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "{{newCriterion.response.body.$.data.criterion.name}}"
+}
+
+### C4 Rename the new criterion (expect 200)
+PATCH {{baseUrl}}/cycle-org/criteria/{{newCriterion.response.body.$.data.criterion.id}}
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Initiative renamed {{$timestamp}}"
+}
+
+### C5 Delete a criterion used by a cycle (expect 409)
+DELETE {{baseUrl}}/cycle-org/criteria/{{activeCycle.response.body.$.data.cycle.criteria[0].id}}
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### E1 List the managers (expect 200, only role MANAGER)
+# @name managers
+GET {{baseUrl}}/cycle-org/employees?role=MANAGER
+
+### E2 Create an employee with a department and a manager (expect 201 and an account email)
+# @name newEmployee
+POST {{baseUrl}}/cycle-org/employees
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "fullName": "Test Employee",
+  "email": "qa.{{$timestamp}}@reviewify.test",
+  "password": "{{password}}",
+  "role": "EMPLOYEE",
+  "departmentId": "{{newDepartment.response.body.$.data.department.id}}",
+  "managerId": "{{managers.response.body.$.data.items[0].id}}"
+}
+
+### E3 Create an employee with an email that is taken (expect 409)
+POST {{baseUrl}}/cycle-org/employees
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "fullName": "Duplicate Email",
+  "email": "{{newEmployee.response.body.$.data.employee.email}}",
+  "password": "{{password}}",
+  "role": "EMPLOYEE"
+}
+
+### E4 Password shorter than 8 characters (expect 400)
+POST {{baseUrl}}/cycle-org/employees
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "fullName": "Short Password",
+  "email": "short.{{$timestamp}}@reviewify.test",
+  "password": "short",
+  "role": "EMPLOYEE"
+}
+
+### E5 HR user with a manager (expect 400)
+POST {{baseUrl}}/cycle-org/employees
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "fullName": "Managed HR",
+  "email": "hr.{{$timestamp}}@reviewify.test",
+  "password": "{{password}}",
+  "role": "HR",
+  "managerId": "{{managers.response.body.$.data.items[0].id}}"
+}
+
+### E6 Get the new employee (expect 200)
+GET {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}
+
+### E7 Update the employee's name (expect 200)
+PATCH {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "fullName": "Test Employee Renamed"
+}
+
+### E8 Update with an empty body (expect 400, nothing to update)
+PATCH {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{}
+
+### E9 Deactivate the employee (expect 200)
+POST {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}/deactivate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### E10 Deactivate the same employee again (expect 409)
+POST {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}/deactivate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### E11 Reactivate the employee (expect 200)
+POST {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}/reactivate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### E12 Reactivate an employee who is already active (expect 409)
+POST {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}/reactivate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### Y2 List cycles (expect 200, paginated)
+GET {{baseUrl}}/cycle-org/cycles
+
+### Y3 Create a draft cycle (expect 201, status DRAFT)
+# @name newCycle
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Q1 2027 {{$timestamp}}",
+  "startDate": "2027-01-01",
+  "selfAssessmentDeadline": "2027-02-01",
+  "managerReviewDeadline": "2027-03-01",
+  "endDate": "2027-03-31",
+  "departmentIds": ["{{activeCycle.response.body.$.data.cycle.departments[0].id}}"],
+  "criterionIds": ["{{activeCycle.response.body.$.data.cycle.criteria[0].id}}"]
+}
+
+### Y4 Create a cycle with a name that is taken (expect 409)
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "{{newCycle.response.body.$.data.cycle.name}}",
+  "startDate": "2027-01-01",
+  "selfAssessmentDeadline": "2027-02-01",
+  "managerReviewDeadline": "2027-03-01",
+  "endDate": "2027-03-31"
+}
+
+### Y5 Self-assessment deadline after the manager deadline (expect 400)
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Bad deadlines {{$timestamp}}",
+  "startDate": "2027-01-01",
+  "selfAssessmentDeadline": "2027-03-10",
+  "managerReviewDeadline": "2027-03-01",
+  "endDate": "2027-03-31"
+}
+
+### Y6 Start date not before the self-assessment deadline (expect 400)
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Bad start {{$timestamp}}",
+  "startDate": "2027-02-01",
+  "selfAssessmentDeadline": "2027-02-01",
+  "managerReviewDeadline": "2027-03-01",
+  "endDate": "2027-03-31"
+}
+
+### Y7 End date in the past (expect 400)
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Past cycle {{$timestamp}}",
+  "startDate": "2020-01-01",
+  "selfAssessmentDeadline": "2020-02-01",
+  "managerReviewDeadline": "2020-03-01",
+  "endDate": "2020-03-31"
+}
+
+### Y8 Date in the wrong format (expect 400)
+POST {{baseUrl}}/cycle-org/cycles
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Bad format {{$timestamp}}",
+  "startDate": "01/01/2027",
+  "selfAssessmentDeadline": "2027-02-01",
+  "managerReviewDeadline": "2027-03-01",
+  "endDate": "2027-03-31"
+}
+
+### Y9 Rename the draft cycle (expect 200)
+PATCH {{baseUrl}}/cycle-org/cycles/{{newCycle.response.body.$.data.cycle.id}}
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Q1 2027 renamed {{$timestamp}}"
+}
+
+### Y10 Activate the draft while another cycle is active (expect 409)
+POST {{baseUrl}}/cycle-org/cycles/{{newCycle.response.body.$.data.cycle.id}}/activate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### Y11 Extend the deadlines of a draft cycle (expect 409, only active cycles)
+PATCH {{baseUrl}}/cycle-org/cycles/{{newCycle.response.body.$.data.cycle.id}}/deadlines
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "endDate": "2027-04-30"
+}
+
+### Y12 Delete the active cycle (expect 409, only drafts can be deleted)
+DELETE {{baseUrl}}/cycle-org/cycles/{{activeCycle.response.body.$.data.cycle.id}}
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### Y13 Close the active cycle before the manager deadline with reviews still open (expect 409)
+POST {{baseUrl}}/cycle-org/cycles/{{activeCycle.response.body.$.data.cycle.id}}/close
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### Y14 Delete the draft cycle (expect 200)
+DELETE {{baseUrl}}/cycle-org/cycles/{{newCycle.response.body.$.data.cycle.id}}
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### C6 Delete the new criterion (expect 200)
+DELETE {{baseUrl}}/cycle-org/criteria/{{newCriterion.response.body.$.data.criterion.id}}
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### E13 Deactivate the test employee to clean up (expect 200)
+POST {{baseUrl}}/cycle-org/employees/{{newEmployee.response.body.$.data.employee.id}}/deactivate
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+### M1 Login as a manager (expect 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{hrCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{managerEmail}}",
+  "password": "{{password}}"
+}
+
+### M2 Get a CSRF token for the manager session (expect 200)
+# @name managerCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### M3 Manager lists their own team (expect 200)
+GET {{baseUrl}}/cycle-org/employees/my-team
+
+### M4 Manager calls the HR-only employee list (expect 403)
+GET {{baseUrl}}/cycle-org/employees
+
+### M5 Manager tries to create a department (expect 403)
+POST {{baseUrl}}/cycle-org/departments
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "name": "Manager Department"
+}
+
+### P1 Login as an employee (expect 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{employeeEmail}}",
+  "password": "{{password}}"
+}
+
+### P2 Employee reads the active cycle (expect 200)
+GET {{baseUrl}}/cycle-org/cycles/active
+
+### P3 Employee calls the HR-only cycle list (expect 403)
+GET {{baseUrl}}/cycle-org/cycles
+
+### P4 Employee calls the manager-only team route (expect 403)
+GET {{baseUrl}}/cycle-org/employees/my-team
