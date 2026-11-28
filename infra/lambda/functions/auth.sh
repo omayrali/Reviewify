@@ -3,13 +3,13 @@ set -euo pipefail
 
 export AWS_PROFILE="${AWS_PROFILE:-floci}"
 
-cd "$(dirname "$0")/../../server/infra/build"
-ZIP_FILE="cycle-org.zip"
-ENV_FILE="cycle-org-env.json"
+cd "$(dirname "$0")/../../../server/infra/build"
+ZIP_FILE="auth.zip"
+ENV_FILE="auth-env.json"
 
-FUNCTION_NAME="reviewify-cycle-org"
+FUNCTION_NAME="reviewify-auth"
 HANDLER="index.handler"
-ROLE_ARN="arn:aws:iam::000000000000:role/reviewify-cycle-org-role"
+ROLE_ARN="arn:aws:iam::000000000000:role/reviewify-auth-role"
 RUNTIME="nodejs24.x"
 TIMEOUT=30
 MEMORY=512

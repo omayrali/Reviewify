@@ -4,7 +4,7 @@ import { parseEnv } from "node:util";
 
 import { SECRET_KEYS, SECRET_NAME } from "./secret-keys.mjs";
 
-const envFile = new URL("../server/.env", import.meta.url);
+const envFile = new URL("../../server/.env", import.meta.url);
 const variables = parseEnv(readFileSync(envFile, "utf8"));
 
 const secrets = {};

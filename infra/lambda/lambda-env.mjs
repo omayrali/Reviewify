@@ -1,12 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
-import { SECRET_KEYS, SECRET_NAME } from "./secret-keys.mjs";
+import { SECRET_KEYS, SECRET_NAME } from "../setup/secret-keys.mjs";
 
 const MODULES = ["auth", "self-assessment", "cycle-org", "review-reporting", "notification"];
+const LAMBDA_CORS_ORIGIN = "http://localhost:4566,http://localhost:5173";
 
-const envFile = new URL("../server/.env", import.meta.url);
-const buildDir = new URL("../server/infra/build/", import.meta.url);
+const envFile = new URL("../../server/.env", import.meta.url);
+const buildDir = new URL("../../server/infra/build/", import.meta.url);
 
 const { PORT, ...variables } = parseEnv(readFileSync(envFile, "utf8"));
 
@@ -17,6 +18,7 @@ for (const key of SECRET_KEYS) {
 const sharedVariables = {
   ...variables,
   NODE_ENV: "production",
+  CORS_ORIGIN: LAMBDA_CORS_ORIGIN,
   AWS_ENDPOINT_URL: "http://host.docker.internal:4566",
   MODULE_TRANSPORT: "lambda",
   EVENT_BUS: "eventbridge",

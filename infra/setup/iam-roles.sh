@@ -3,7 +3,7 @@ set -euo pipefail
 
 export AWS_PROFILE="${AWS_PROFILE:-floci}"
 
-cd "$(dirname "$0")/iam"
+cd "$(dirname "$0")/../iam"
 MODULES=(auth self-assessment cycle-org review-reporting notification)
 
 for module in "${MODULES[@]}"; do
