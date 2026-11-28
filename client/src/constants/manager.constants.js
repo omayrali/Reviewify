@@ -191,8 +191,8 @@ export const MANAGER_REOPEN_MESSAGES = Object.freeze({
 });
 
 export const TEAM_MESSAGES = Object.freeze({
-  TITLE: "My team",
-  DESCRIPTION: "Everyone who reports to you. Choose someone to see their review history.",
+  TITLE: "Team history",
+  DESCRIPTION: "Everyone who reports to you. Choose someone to see their reviews, then open any review.",
   NAME_COLUMN: "Name",
   EMAIL_COLUMN: "Email",
   ROLE_COLUMN: "Role",

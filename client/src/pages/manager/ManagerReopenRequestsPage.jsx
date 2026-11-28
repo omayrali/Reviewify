@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
 import { RotateCcw, X } from "lucide-react";
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import ConfirmDialog from "@/components/common/ConfirmDialog";
@@ -25,6 +26,7 @@ import {
   MANAGER_MESSAGES,
   MANAGER_REOPEN_MESSAGES,
   MANAGER_REOPEN_PAGE_LIMIT,
+  managerReviewPath,
   PAGE_TITLES,
   REOPEN_STATUS,
   REOPEN_STATUS_CHIPS,
@@ -122,7 +124,11 @@ const RequestRow = ({ request, onApprove, onReject }) => {
 
   return (
     <tr className="border-t align-top">
-      <td className="py-3 pr-4 font-medium text-foreground">{request.employee.fullName}</td>
+      <td className="py-3 pr-4">
+        <Link to={managerReviewPath(request.reviewId)} className="font-medium text-primary hover:underline">
+          {request.employee.fullName}
+        </Link>
+      </td>
       <td className="py-3 pr-4">{request.reason}</td>
       <td className="py-3 pr-4 whitespace-nowrap">{formatShortDate(request.createdAt)}</td>
       <td className="py-3 pr-4">

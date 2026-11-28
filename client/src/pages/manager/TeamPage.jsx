@@ -8,7 +8,14 @@ import SectionCard from "@/components/common/SectionCard";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
 import StatusChip from "@/components/common/StatusChip";
-import { HR_DROPDOWN_LIMIT, MANAGER_MESSAGES, ROLE_CHIP_TONES, ROLE_LABELS, TEAM_MESSAGES } from "@/constants";
+import {
+  HR_DROPDOWN_LIMIT,
+  MANAGER_MESSAGES,
+  managerReviewPath,
+  ROLE_CHIP_TONES,
+  ROLE_LABELS,
+  TEAM_MESSAGES,
+} from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
 import { cn } from "@/lib/utils";
 import { listMyTeam } from "@/services/employee.service";
@@ -35,7 +42,7 @@ const MemberHistory = ({ member }) => {
       return <p className="text-sm text-muted-foreground">{TEAM_MESSAGES.HISTORY_EMPTY}</p>;
     }
 
-    return <ReviewHistoryTable reviews={data.reviews} />;
+    return <ReviewHistoryTable reviews={data.reviews} getReviewLink={(review) => managerReviewPath(review.reviewId)} />;
   };
 
   return <SectionCard title={TEAM_MESSAGES.HISTORY_TITLE(member.fullName)}>{renderBody()}</SectionCard>;

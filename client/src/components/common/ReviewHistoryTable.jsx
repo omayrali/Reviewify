@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import StatusChip from "@/components/common/StatusChip";
 import { HISTORY_MESSAGES, RATING_LABELS, REVIEW_STATUS_CHIPS, SCORE_VALUES } from "@/constants";
 import { formatShortDate } from "@/utils/date.util";
@@ -12,7 +14,19 @@ const getRatingText = (rating) => {
   return HISTORY_MESSAGES.RATING_VALUE(rating, MAX_SCORE, RATING_LABELS[rating]);
 };
 
-const ReviewHistoryTable = ({ reviews }) => {
+const CycleName = ({ review, getReviewLink }) => {
+  if (!getReviewLink) {
+    return review.cycle.name;
+  }
+
+  return (
+    <Link to={getReviewLink(review)} className="text-primary hover:underline">
+      {review.cycle.name}
+    </Link>
+  );
+};
+
+const ReviewHistoryTable = ({ reviews, getReviewLink }) => {
   return (
     <table className="w-full text-left text-sm">
       <thead className="text-muted-foreground">
@@ -30,7 +44,9 @@ const ReviewHistoryTable = ({ reviews }) => {
 
           return (
             <tr key={review.reviewId} className="border-t align-top">
-              <td className="py-3 font-medium text-foreground">{review.cycle.name}</td>
+              <td className="py-3 font-medium text-foreground">
+                <CycleName review={review} getReviewLink={getReviewLink} />
+              </td>
               <td className="py-3 whitespace-nowrap">
                 {formatShortDate(review.cycle.startDate)} – {formatShortDate(review.cycle.endDate)}
               </td>

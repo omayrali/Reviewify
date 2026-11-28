@@ -23,18 +23,21 @@ import SettingsPage from "@/pages/settings/SettingsPage";
 
 import { GuestRoute, HomeRedirect, RequireAuth } from "./guards";
 
-const roleArea = (role, pages) => ({
-  element: <RequireAuth roles={[role]} />,
+const roleArea = (roles, pages) => ({
+  element: <RequireAuth roles={roles} />,
   children: [{ element: <AppShell />, children: pages }],
 });
 
 const employeePages = [
   { path: ROUTES.EMPLOYEE_HOME, element: <EmployeeDashboardPage /> },
+  { path: ROUTES.EMPLOYEE_HISTORY, element: <ReviewHistoryPage /> },
+  { path: ROUTES.EMPLOYEE_SETTINGS, element: <SettingsPage /> },
+];
+
+const ownReviewPages = [
   { path: ROUTES.EMPLOYEE_SELF_ASSESSMENT, element: <SelfAssessmentPage /> },
   { path: ROUTES.EMPLOYEE_GOALS, element: <GoalsPage /> },
   { path: ROUTES.EMPLOYEE_REOPEN_REQUESTS, element: <EmployeeReopenRequestsPage /> },
-  { path: ROUTES.EMPLOYEE_HISTORY, element: <ReviewHistoryPage /> },
-  { path: ROUTES.EMPLOYEE_SETTINGS, element: <SettingsPage /> },
 ];
 
 const managerPages = [
@@ -62,8 +65,9 @@ export const router = createBrowserRouter([
     element: <GuestRoute />,
     children: [{ path: ROUTES.LOGIN, element: <LoginPage /> }],
   },
-  roleArea(ROLES.EMPLOYEE, employeePages),
-  roleArea(ROLES.MANAGER, managerPages),
-  roleArea(ROLES.HR, hrPages),
+  roleArea([ROLES.EMPLOYEE], employeePages),
+  roleArea([ROLES.EMPLOYEE, ROLES.MANAGER], ownReviewPages),
+  roleArea([ROLES.MANAGER], managerPages),
+  roleArea([ROLES.HR], hrPages),
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
