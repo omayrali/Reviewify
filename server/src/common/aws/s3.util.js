@@ -15,12 +15,26 @@ export const client = new S3Client({
   forcePathStyle: Boolean(process.env.AWS_ENDPOINT_URL),
 });
 
+const createSigningClient = () => {
+  if (!process.env.S3_PUBLIC_ENDPOINT) {
+    return client;
+  }
+
+  return new S3Client({
+    region: process.env.AWS_REGION,
+    endpoint: process.env.S3_PUBLIC_ENDPOINT,
+    forcePathStyle: true,
+  });
+};
+
+const signingClient = createSigningClient();
+
 const defaultBucket = () => process.env.EVIDENCE_BUCKET;
 
 const safeName = (name) => name.replace(/[^A-Za-z0-9._-]/g, "_");
 
 export const getPresignedURL = async ({ command, expiresIn = 130 }) => {
-  return await getSignedUrl(client, command, { expiresIn });
+  return await getSignedUrl(signingClient, command, { expiresIn });
 };
 
 export const uploadAsset = async ({
