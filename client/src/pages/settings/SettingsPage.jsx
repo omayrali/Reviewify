@@ -7,13 +7,15 @@ import SectionCard from "@/components/common/SectionCard";
 import Spinner from "@/components/common/Spinner";
 import { Button } from "@/components/ui/button";
 import { CHANGE_PASSWORD_MESSAGES, PAGE_TITLES, SETTINGS_MESSAGES } from "@/constants";
+import { useAuth } from "@/context/auth/useAuth";
 import { changePasswordSchema } from "@/schemas/auth.schema";
-import { changePassword } from "@/services/auth.service";
 import { getErrorMessage } from "@/utils/api.util";
 
 const EMPTY_FORM = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 const ChangePasswordCard = () => {
+  const { changePassword } = useAuth();
+
   const handleChangePassword = async (values) => {
     try {
       await changePassword({
@@ -21,7 +23,6 @@ const ChangePasswordCard = () => {
         newPassword: values.newPassword,
       });
       toast.success(CHANGE_PASSWORD_MESSAGES.CHANGED);
-      formik.resetForm();
     } catch (error) {
       toast.error(getErrorMessage(error));
     }

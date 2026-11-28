@@ -10,7 +10,7 @@ const ICON_BUTTON_CLASSES =
 
 const SidebarUser = ({ user, onLogout, onNavigate }) => {
   return (
-    <div className="flex items-center gap-3 rounded-[12px] bg-white/[0.04] p-2.5 ring-1 ring-white/[0.06]">
+    <div className="flex items-center gap-3 rounded-[12px] bg-white/4 p-2.5 ring-1 ring-white/6">
       <UserAvatar fullName={user.fullName} />
 
       <div className="min-w-0 flex-1">

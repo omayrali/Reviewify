@@ -37,14 +37,14 @@ export const SETTINGS_MESSAGES = Object.freeze({
 
 export const CHANGE_PASSWORD_MESSAGES = Object.freeze({
   TITLE: "Change password",
-  HINT: "Your other devices are logged out after the change. This one stays logged in.",
+  HINT: "You will be logged out on every device, including this one, and need to log in again with your new password.",
   CURRENT_LABEL: "Current password",
   NEW_LABEL: "New password",
   NEW_PLACEHOLDER: "At least 8 characters",
   CONFIRM_LABEL: "Confirm new password",
   SUBMIT: "Change password",
   SUBMITTING: "Changing password",
-  CHANGED: "Password changed",
+  CHANGED: "Password changed. Log in with your new password.",
 });
 
 export const VALIDATION_MESSAGES = Object.freeze({

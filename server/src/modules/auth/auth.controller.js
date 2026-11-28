@@ -68,12 +68,16 @@ export const refresh = async (req, res) => {
   });
 };
 
-export const logout = async (req, res) => {
-  await authService.logout(req.cookies[REFRESH_COOKIE_NAME]);
-
+const clearAuthCookies = (res) => {
   res.clearCookie(ACCESS_COOKIE_NAME, ACCESS_COOKIE_OPTION);
   res.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTION);
   res.clearCookie(CSRF_COOKIE_NAME, CSRF_COOKIE_OPTION);
+};
+
+export const logout = async (req, res) => {
+  await authService.logout(req.cookies[REFRESH_COOKIE_NAME]);
+
+  clearAuthCookies(res);
 
   successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.LOGOUT_SUCCESS });
 };
@@ -81,10 +85,11 @@ export const logout = async (req, res) => {
 export const changePassword = async (req, res) => {
   await authService.changePassword({
     employeeId: req.user.id,
-    sessionId: req.decoded.sid,
     currentPassword: req.body.currentPassword,
     newPassword: req.body.newPassword,
   });
+
+  clearAuthCookies(res);
 
   successRes({ res, status: StatusCodes.OK, message: AUTH_MESSAGES.PASSWORD_CHANGED });
 };
