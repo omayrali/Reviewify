@@ -3,6 +3,7 @@ export const MANAGER_DASHBOARD_MESSAGES = Object.freeze({
     count === 1 ? "1 review is waiting for you." : `${count} reviews are waiting for you.`,
   NOTHING_PENDING: "No reviews are waiting for you.",
   LATE_COUNT: (count) => `${count} late`,
+  ON_TRACK: "On track",
   DUE_DATE: (date) => `Manager reviews are due ${date}.`,
 
   PENDING_TITLE: "Reviews waiting for you",
