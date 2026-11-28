@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
+import { SECRET_KEYS, SECRET_NAME } from "./secret-keys.mjs";
+
 const MODULES = ["auth", "self-assessment", "cycle-org", "review-reporting", "notification"];
 
 const envFile = new URL("../server/.env", import.meta.url);
@@ -8,13 +10,17 @@ const buildDir = new URL("../server/infra/build/", import.meta.url);
 
 const { PORT, ...variables } = parseEnv(readFileSync(envFile, "utf8"));
 
+for (const key of SECRET_KEYS) {
+  delete variables[key];
+}
+
 const sharedVariables = {
   ...variables,
   NODE_ENV: "production",
-  DATABASE_URL: variables.DATABASE_URL.replace("localhost", "host.docker.internal"),
   AWS_ENDPOINT_URL: "http://host.docker.internal:4566",
   MODULE_TRANSPORT: "lambda",
   EVENT_BUS: "eventbridge",
+  SECRET_NAME,
 };
 
 mkdirSync(buildDir, { recursive: true });

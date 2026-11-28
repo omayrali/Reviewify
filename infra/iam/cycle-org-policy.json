@@ -12,6 +12,12 @@
       "Resource": "*"
     },
     {
+      "Sid": "ReadSecrets",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-1:000000000000:secret:reviewify/app*"
+    },
+    {
       "Sid": "CallSelfAssessment",
       "Effect": "Allow",
       "Action": "lambda:InvokeFunction",
