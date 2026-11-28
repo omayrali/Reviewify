@@ -6,6 +6,7 @@ import { apiClient } from "@/utils/axios.util";
 export const GOAL_ENDPOINTS = Object.freeze({
   LIST: "/self-assessment/goals",
   EMPLOYEE_OUTCOME: (goalId, subGoalId) => `/self-assessment/goals/${goalId}/sub-goals/${subGoalId}/employee-outcome`,
+  MANAGER_OUTCOME: (goalId, subGoalId) => `/self-assessment/goals/${goalId}/sub-goals/${subGoalId}/manager-outcome`,
 });
 
 export const listGoals = async (reviewId) => {
@@ -20,6 +21,16 @@ export const listGoals = async (reviewId) => {
 export const setEmployeeOutcome = async ({ goalId, subGoalId, outcome }) => {
   const response = await apiClient.patch(GOAL_ENDPOINTS.EMPLOYEE_OUTCOME(goalId, subGoalId), {
     employeeOutcome: outcome,
+  });
+  const { goal } = getResponseData(response);
+
+  return goal;
+};
+
+export const setManagerOutcome = async ({ goalId, subGoalId, outcome, comment }) => {
+  const response = await apiClient.patch(GOAL_ENDPOINTS.MANAGER_OUTCOME(goalId, subGoalId), {
+    managerOutcome: outcome,
+    managerComment: comment || undefined,
   });
   const { goal } = getResponseData(response);
 
