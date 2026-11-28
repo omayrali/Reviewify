@@ -1,8 +1,11 @@
 import { prisma } from "../../common/database/prisma.js";
+import { runDailyCycleJob } from "./cycles/cycle.service.js";
 
 export const actions = {
   getCycle: async ({ cycleId }) =>
     prisma.cycle.findUnique({ where: { id: cycleId } }),
+
+  runDailyJob: async () => runDailyCycleJob(),
 
   getCycleParticipants: async ({ cycleId }) => {
     const cycle = await prisma.cycle.findUnique({
