@@ -176,12 +176,7 @@ export const logout = async (refreshToken) => {
   });
 };
 
-export const changePassword = async ({
-  employeeId,
-  sessionId,
-  currentPassword,
-  newPassword,
-}) => {
+export const changePassword = async ({ employeeId, currentPassword, newPassword }) => {
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
   });
@@ -210,7 +205,7 @@ export const changePassword = async ({
       data: { passwordHash },
     }),
     prisma.session.updateMany({
-      where: { employeeId, revoked: false, id: { not: sessionId } },
+      where: { employeeId, revoked: false },
       data: { revoked: true },
     }),
   ]);

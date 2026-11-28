@@ -51,6 +51,8 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
     { currentPassword, newPassword },
     { skipSessionRefresh: true },
   );
+
+  clearCsrfToken();
 };
 
 export const logout = async () => {

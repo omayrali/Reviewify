@@ -57,9 +57,15 @@ const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const changePassword = useCallback(async (passwords) => {
+    await authService.changePassword(passwords);
+
+    setUser(null);
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isCheckingSession, login, logout }),
-    [user, isCheckingSession, login, logout],
+    () => ({ user, isCheckingSession, login, logout, changePassword }),
+    [user, isCheckingSession, login, logout, changePassword],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
