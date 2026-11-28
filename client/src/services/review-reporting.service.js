@@ -5,6 +5,7 @@ export const REVIEW_REPORTING_ENDPOINTS = Object.freeze({
   PENDING_REVIEWS: "/review-reporting/manager-reviews/pending",
   REVIEW_DETAILS: (reviewId) => `/review-reporting/manager-reviews/${reviewId}`,
   COMPLETION_REPORT: "/review-reporting/reports/completion",
+  LATE_REPORT: "/review-reporting/reports/late",
 });
 
 export const getPendingReviews = async (cycleId) => {
@@ -24,6 +25,14 @@ export const getReviewDetails = async (reviewId) => {
 export const getCompletionReport = async (cycleId) => {
   const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.COMPLETION_REPORT, {
     params: { cycleId },
+  });
+
+  return getResponseData(response);
+};
+
+export const getLateReport = async ({ cycleId, departmentId, stage }) => {
+  const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.LATE_REPORT, {
+    params: { cycleId, departmentId, stage },
   });
 
   return getResponseData(response);
