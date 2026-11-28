@@ -26,7 +26,7 @@ const loadDashboard = async () => {
     cycle,
     managerReviewDeadline: pending.cycle.managerReviewDeadline,
     items: pending.items,
-    team: completion.rows.at(0),
+    team: completion.at(0),
   };
 };
 

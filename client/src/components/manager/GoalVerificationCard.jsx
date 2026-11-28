@@ -1,7 +1,7 @@
 import { CalendarClock, LockKeyhole } from "lucide-react";
 
 import GoalStatusChip from "@/components/common/GoalStatusChip";
-import { GOAL_VERIFICATION_MESSAGES, GOALS_MESSAGES } from "@/constants";
+import { GOAL_VERIFICATION_MESSAGES } from "@/constants";
 import { cn } from "@/lib/utils";
 
 import { formatShortDate, getDaysUntil } from "@/utils/date.util";
@@ -20,7 +20,7 @@ const getVerificationProgress = (goal) => {
 const TargetChip = ({ targetDate, isLocked }) => {
   const date = formatShortDate(targetDate);
   const Icon = isLocked ? LockKeyhole : CalendarClock;
-  const label = isLocked ? GOALS_MESSAGES.TARGET_LOCKED(date) : GOALS_MESSAGES.TARGET_IN(date, getDaysUntil(targetDate));
+  const label = isLocked ? GOAL_VERIFICATION_MESSAGES.TARGET_LOCKED(date) : GOAL_VERIFICATION_MESSAGES.TARGET_IN(date, getDaysUntil(targetDate));
 
   return (
     <span
@@ -74,7 +74,7 @@ const GoalVerificationCard = ({ goal, savingSubGoalId, onVerify }) => {
       </header>
 
       <div className="border-t border-border/70 px-6 py-5">
-        <h3 className="mb-4 text-band font-semibold text-muted-foreground uppercase">{GOALS_MESSAGES.SUB_GOALS}</h3>
+        <h3 className="mb-4 text-band font-semibold text-muted-foreground uppercase">{GOAL_VERIFICATION_MESSAGES.SUB_GOALS}</h3>
         <ol className="divide-y divide-border/60">
           {goal.subGoals.map((subGoal, index) => (
             <SubGoalVerification

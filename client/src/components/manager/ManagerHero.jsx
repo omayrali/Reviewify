@@ -41,7 +41,7 @@ const ManagerHero = ({ greeting, cycle, managerReviewDeadline, pendingCount, lat
       <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-band font-semibold text-cycle-label uppercase">
-            {cycle.name} · {DASHBOARD_MESSAGES.CYCLE_DATES(formatShortDate(cycle.startDate), formatShortDate(cycle.endDate))}
+            {DASHBOARD_MESSAGES.CYCLE_LINE(cycle.name, formatShortDate(cycle.startDate), formatShortDate(cycle.endDate))}
           </p>
           <h1 className="mt-3 text-[30px] leading-tight font-semibold tracking-tight text-white sm:text-[34px]">
             {greeting}

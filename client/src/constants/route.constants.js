@@ -11,7 +11,7 @@ export const ROUTES = Object.freeze({
   EMPLOYEE_SETTINGS: "/employee/settings",
 
   MANAGER_HOME: "/manager",
-  MANAGER_GOAL_VERIFICATION: "/manager/goals",
+  MANAGER_GOAL_VERIFICATION: "/manager/reviews/:reviewId/goals",
   MANAGER_REOPEN_REQUESTS: "/manager/reopen-requests",
   MANAGER_REVIEWS: "/manager/reviews",
   MANAGER_SETTINGS: "/manager/settings",
