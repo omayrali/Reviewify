@@ -30,6 +30,10 @@ for module in "${MODULES[@]}"; do
     cp -R "$SERVER_DIR/node_modules/$package" "$module_dir/node_modules/"
   done
 
-  (cd "$module_dir" && /c/Windows/System32/tar.exe -a -cf "../$module.zip" *)
+  if command -v zip >/dev/null 2>&1; then
+    (cd "$module_dir" && zip -qr "../$module.zip" .)
+  else
+    (cd "$module_dir" && /c/Windows/System32/tar.exe -a -cf "../$module.zip" *)
+  fi
   echo "Built $module.zip ($(du -h "$BUILD_DIR/$module.zip" | cut -f1))"
 done
