@@ -1,8 +1,12 @@
 import "dotenv/config";
 
-import { runLocalEvent } from "../../common/events/index.js";
-import { serverLogger } from "../../common/utils/logger.util.js";
-import { registerEventListeners } from "./index.js";
+import { loadSecrets } from "../../configs/secrets.config.js";
+
+await loadSecrets();
+
+const { runLocalEvent } = await import("../../common/events/index.js");
+const { serverLogger } = await import("../../common/utils/logger.util.js");
+const { registerEventListeners } = await import("./index.js");
 
 registerEventListeners();
 

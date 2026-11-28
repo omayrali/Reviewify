@@ -1,9 +1,13 @@
 import "dotenv/config";
 import serverless from "serverless-http";
 
-import { createApp } from "../../bootstrap.js";
-import { actions } from "./cycle-org.internal.js";
-import { cycleOrgModule } from "./cycle-org.routes.js";
+import { loadSecrets } from "../../configs/secrets.config.js";
+
+await loadSecrets();
+
+const { createApp } = await import("../../bootstrap.js");
+const { actions } = await import("./cycle-org.internal.js");
+const { cycleOrgModule } = await import("./cycle-org.routes.js");
 
 const http = serverless(createApp([cycleOrgModule]));
 

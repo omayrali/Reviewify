@@ -1,9 +1,13 @@
 import "dotenv/config";
 import serverless from "serverless-http";
 
-import { createApp } from "../../bootstrap.js";
-import { actions } from "./review-reporting.internal.js";
-import { reviewReportingModule } from "./review-reporting.routes.js";
+import { loadSecrets } from "../../configs/secrets.config.js";
+
+await loadSecrets();
+
+const { createApp } = await import("../../bootstrap.js");
+const { actions } = await import("./review-reporting.internal.js");
+const { reviewReportingModule } = await import("./review-reporting.routes.js");
 
 const http = serverless(createApp([reviewReportingModule]));
 
