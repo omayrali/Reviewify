@@ -46,7 +46,7 @@ export const createApp = (modules = []) => {
   app.use(express.json());
   app.use(globalLimiter);
 
-  app.get("/", (_req, res) => {
+  app.get(API_PREFIX, (_req, res) => {
     res.json({
       app: "Reviewify",
       version: "1",
@@ -54,7 +54,7 @@ export const createApp = (modules = []) => {
     });
   });
 
-  app.get("/health", (_req, res) => res.json({ status: "ok" }));
+  app.get(`${API_PREFIX}/health`, (_req, res) => res.json({ status: "ok" }));
 
   for (const { path, router } of modules) {
     app.use(`${API_PREFIX}${path}`, router);

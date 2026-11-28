@@ -38,7 +38,12 @@ for module in "${MODULES[@]}"; do
   if [ "$module" = "auth" ]; then
     aws apigatewayv2 create-route \
       --api-id "$API_ID" \
-      --route-key "GET /health" \
+      --route-key "GET /api/v1" \
+      --target "integrations/$INTEGRATION_ID" >/dev/null
+
+    aws apigatewayv2 create-route \
+      --api-id "$API_ID" \
+      --route-key "GET /api/v1/health" \
       --target "integrations/$INTEGRATION_ID" >/dev/null
   fi
 
