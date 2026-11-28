@@ -1,17 +1,30 @@
+import { getResponseData } from "@/utils/api.util";
 import { apiClient } from "@/utils/axios.util";
 
+export const REVIEW_REPORTING_ENDPOINTS = Object.freeze({
+  PENDING_REVIEWS: "/review-reporting/manager-reviews/pending",
+  REVIEW_DETAILS: (reviewId) => `/review-reporting/manager-reviews/${reviewId}`,
+  COMPLETION_REPORT: "/review-reporting/reports/completion",
+});
+
 export const getPendingReviews = async (cycleId) => {
-  const { data } = await apiClient.get("/review-reporting/manager-reviews/pending", {
+  const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.PENDING_REVIEWS, {
     params: { cycleId },
   });
 
-  return data.data;
+  return getResponseData(response);
+};
+
+export const getReviewDetails = async (reviewId) => {
+  const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.REVIEW_DETAILS(reviewId));
+
+  return getResponseData(response);
 };
 
 export const getCompletionReport = async (cycleId) => {
-  const { data } = await apiClient.get("/review-reporting/reports/completion", {
+  const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.COMPLETION_REPORT, {
     params: { cycleId },
   });
 
-  return data.data;
+  return getResponseData(response);
 };
