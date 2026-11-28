@@ -1,0 +1,324 @@
+@baseUrl = http://localhost:3000/api/v1
+# For the deployed version, replace with the URL printed by api-gateway.sh followed by /api/v1
+
+@password = Password123!
+@employeeEmail = emp2@reviewify.test
+@managerEmail = mgr.eng@reviewify.test
+@otherManagerEmail = mgr.sales@reviewify.test
+@newDeadline = 2026-12-10
+
+# Run the requests in order from top to bottom. Cookies are kept between requests.
+# Run npm run seed first to start from known data. Running the file changes emp2's self-assessment.
+# Every login starts a new session, so a new CSRF token is fetched after each login.
+
+### A1 Get a CSRF token as a guest (expect 200)
+# @name guestCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### A2 Login with a wrong password (expect 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{guestCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{employeeEmail}}",
+  "password": "wrong-password"
+}
+
+### A3 Login as the employee (expect 200 and auth cookies)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{guestCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{employeeEmail}}",
+  "password": "{{password}}"
+}
+
+### A4 Get a new CSRF token for the logged in session (expect 200)
+# @name employeeCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### A5 Protected route without cookies (expect 401)
+# @no-cookie-jar
+GET {{baseUrl}}/self-assessment/current
+
+### A6 Change data without the CSRF header (expect 403)
+POST {{baseUrl}}/self-assessment/reopen-requests
+Content-Type: application/json
+
+{
+  "reason": "No CSRF header on this request"
+}
+
+### S1 Get the current self-assessment (expect 200, status DRAFT, canEdit true)
+# @name current
+GET {{baseUrl}}/self-assessment/current
+
+### S2 Save a draft with one rating (expect 200, status DRAFT)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "achievements": "Delivered the onboarding module",
+  "challenges": "Tight deadline in March",
+  "ratings": [
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[0].id}}", "score": 4 }
+  ]
+}
+
+### S3 Score outside 1 to 5 (expect 400 with a clear message)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "ratings": [
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[0].id}}", "score": 9 }
+  ]
+}
+
+### S4 Criterion that is not in this cycle (expect 400)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "ratings": [
+    { "criterionId": "00000000-0000-4000-8000-000000000000", "score": 3 }
+  ]
+}
+
+### S5 The same criterion rated twice (expect 400)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "ratings": [
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[0].id}}", "score": 3 },
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[0].id}}", "score": 5 }
+  ]
+}
+
+### S6 Review id that is not a UUID (expect 400)
+GET {{baseUrl}}/self-assessment/not-a-uuid
+
+### E1 Upload a PDF as evidence (expect 201 and the file in evidenceFiles)
+# @name upload
+POST {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+Content-Type: multipart/form-data; boundary=Boundary
+
+--Boundary
+Content-Disposition: form-data; name="files"; filename="evidence.pdf"
+Content-Type: application/pdf
+
+< ./files/evidence.pdf
+--Boundary--
+
+### E2 Upload a file type that is not allowed (expect 400)
+POST {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+Content-Type: multipart/form-data; boundary=Boundary
+
+--Boundary
+Content-Disposition: form-data; name="files"; filename="notes.txt"
+Content-Type: text/plain
+
+< ./files/notes.txt
+--Boundary--
+
+### E3 Upload with no file (expect 400)
+POST {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+Content-Type: multipart/form-data; boundary=Boundary
+
+--Boundary--
+
+### E4 Get a download link for the uploaded file (expect 200 and a signed URL)
+GET {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence/{{upload.response.body.$.data.evidenceFiles[0].id}}
+
+### E5 Delete the uploaded file (expect 200)
+DELETE {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence/{{upload.response.body.$.data.evidenceFiles[0].id}}
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+### E6 Get the deleted file (expect 404)
+GET {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/evidence/{{upload.response.body.$.data.evidenceFiles[0].id}}
+
+### G1 List the employee's goals (expect 200 with sub-goals)
+# @name goals
+GET {{baseUrl}}/self-assessment/goals?reviewId={{current.response.body.$.data.selfAssessment.reviewId}}
+
+### G2 Mark a sub-goal before the target date (expect 200)
+PATCH {{baseUrl}}/self-assessment/goals/{{goals.response.body.$.data.items[0].id}}/sub-goals/{{goals.response.body.$.data.items[0].subGoals[0].id}}/employee-outcome
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "employeeOutcome": "PARTIALLY_ACHIEVED"
+}
+
+### G3 Invalid outcome value (expect 400)
+PATCH {{baseUrl}}/self-assessment/goals/{{goals.response.body.$.data.items[0].id}}/sub-goals/{{goals.response.body.$.data.items[0].subGoals[0].id}}/employee-outcome
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "employeeOutcome": "DONE"
+}
+
+### G4 Employee calls the manager-only verify route (expect 403)
+PATCH {{baseUrl}}/self-assessment/goals/{{goals.response.body.$.data.items[0].id}}/sub-goals/{{goals.response.body.$.data.items[0].subGoals[0].id}}/manager-outcome
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "managerOutcome": "ACHIEVED"
+}
+
+### S7 Submit before every criterion is rated (expect 400)
+POST {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/submit
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+### S8 Save a complete draft with every criterion rated (expect 200)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "achievements": "Delivered the onboarding module",
+  "challenges": "Tight deadline in March",
+  "ratings": [
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[0].id}}", "score": 4 },
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[1].id}}", "score": 5 },
+    { "criterionId": "{{current.response.body.$.data.selfAssessment.criteria[2].id}}", "score": 3 }
+  ]
+}
+
+### S9 Submit (expect 200, status SUBMITTED)
+POST {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}/submit
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+### S10 Edit after submit (expect 409, locked)
+PUT {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "achievements": "Trying to change it after submitting"
+}
+
+### R1 Reopen reason shorter than 10 characters (expect 400)
+POST {{baseUrl}}/self-assessment/reopen-requests
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "reviewId": "{{current.response.body.$.data.selfAssessment.reviewId}}",
+  "reason": "Too short"
+}
+
+### R2 Request a reopen (expect 201, status PENDING, and an email to the manager)
+# @name reopen
+POST {{baseUrl}}/self-assessment/reopen-requests
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "reviewId": "{{current.response.body.$.data.selfAssessment.reviewId}}",
+  "reason": "I forgot to attach the certification evidence"
+}
+
+### R3 Second reopen while one is pending (expect 409)
+POST {{baseUrl}}/self-assessment/reopen-requests
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "reviewId": "{{current.response.body.$.data.selfAssessment.reviewId}}",
+  "reason": "Another request while the first is pending"
+}
+
+### R4 Employee tries to decide their own request (expect 403)
+PATCH {{baseUrl}}/self-assessment/reopen-requests/{{reopen.response.body.$.data.reopenRequest.id}}/decision
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "decision": "APPROVED",
+  "newDeadline": "{{newDeadline}}"
+}
+
+### M1 Login as a manager from another department (expect 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{employeeCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{otherManagerEmail}}",
+  "password": "{{password}}"
+}
+
+### M2 Get a CSRF token for the other manager's session (expect 200)
+# @name otherManagerCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### M3 Other manager reads the employee's self-assessment (expect 403)
+GET {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+
+### M4 Login as the employee's own manager (expect 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+x-csrf-token: {{otherManagerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "{{managerEmail}}",
+  "password": "{{password}}"
+}
+
+### M5 Get a CSRF token for the manager session (expect 200)
+# @name managerCsrf
+GET {{baseUrl}}/auth/csrf-token
+
+### M6 Manager reads the employee's self-assessment (expect 200, status SUBMITTED)
+GET {{baseUrl}}/self-assessment/{{current.response.body.$.data.selfAssessment.reviewId}}
+
+### R5 Approve without a new deadline (expect 400)
+PATCH {{baseUrl}}/self-assessment/reopen-requests/{{reopen.response.body.$.data.reopenRequest.id}}/decision
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "decision": "APPROVED"
+}
+
+### R6 Approve with a new deadline (expect 200, status APPROVED, and an email to the employee)
+PATCH {{baseUrl}}/self-assessment/reopen-requests/{{reopen.response.body.$.data.reopenRequest.id}}/decision
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "decision": "APPROVED",
+  "newDeadline": "{{newDeadline}}"
+}
+
+### R7 Decide the same request again (expect 409, no longer pending)
+PATCH {{baseUrl}}/self-assessment/reopen-requests/{{reopen.response.body.$.data.reopenRequest.id}}/decision
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "decision": "REJECTED"
+}
+
+### M7 Manager verifies the employee's sub-goal (expect 200, goal status recalculated, and an email to the employee)
+PATCH {{baseUrl}}/self-assessment/goals/{{goals.response.body.$.data.items[0].id}}/sub-goals/{{goals.response.body.$.data.items[0].subGoals[0].id}}/manager-outcome
+Content-Type: application/json
+x-csrf-token: {{managerCsrf.response.body.$.data.csrfToken}}
+
+{
+  "managerOutcome": "ACHIEVED",
+  "managerComment": "Good progress"
+}
