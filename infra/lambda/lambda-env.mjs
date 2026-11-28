@@ -20,6 +20,7 @@ const sharedVariables = {
   NODE_ENV: "production",
   CORS_ORIGIN: LAMBDA_CORS_ORIGIN,
   AWS_ENDPOINT_URL: "http://host.docker.internal:4566",
+  S3_PUBLIC_ENDPOINT: "http://localhost:4566",
   MODULE_TRANSPORT: "lambda",
   EVENT_BUS: "eventbridge",
   SECRET_NAME,
