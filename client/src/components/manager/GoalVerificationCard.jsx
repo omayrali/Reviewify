@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import GoalStatusChip from "@/components/common/GoalStatusChip";
 import SectionCard from "@/components/common/SectionCard";
 import { Button } from "@/components/ui/button";
-import { GOAL_VERIFICATION_MESSAGES } from "@/constants";
+import { GOAL_VERIFICATION_MESSAGES, MANAGER_MESSAGES } from "@/constants";
 import { formatShortDate } from "@/utils/date.util";
 import { isTargetDatePassed } from "@/utils/goal.util";
 
@@ -31,7 +31,7 @@ const GoalVerificationCard = ({
       {goal.description && <p className="text-sm text-muted-foreground">{goal.description}</p>}
       <p className="mt-2 text-sm text-foreground">
         {GOAL_VERIFICATION_MESSAGES.TARGET_DATE_LINE(formatShortDate(goal.targetDate))} ·{" "}
-        {GOAL_VERIFICATION_MESSAGES.PROGRESS(verified, goal.subGoals.length)}
+        {MANAGER_MESSAGES.SUB_GOALS_VERIFIED(verified, goal.subGoals.length)}
       </p>
       {isLocked && <p className="mt-1 text-sm text-muted-foreground">{GOAL_VERIFICATION_MESSAGES.EMPLOYEE_LOCKED_NOTE}</p>}
 
@@ -43,7 +43,7 @@ const GoalVerificationCard = ({
               <th className="pb-3 font-medium">{GOAL_VERIFICATION_MESSAGES.EMPLOYEE_MARKED}</th>
               <th className="pb-3 font-medium">{GOAL_VERIFICATION_MESSAGES.YOUR_VERIFICATION}</th>
               <th className="pb-3 font-medium">
-                <span className="sr-only">{GOAL_VERIFICATION_MESSAGES.ACTIONS_COLUMN}</span>
+                <span className="sr-only">{MANAGER_MESSAGES.ACTIONS_COLUMN}</span>
               </th>
             </tr>
           </thead>

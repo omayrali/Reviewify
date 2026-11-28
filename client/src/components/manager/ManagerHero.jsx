@@ -1,6 +1,6 @@
 import { CircleCheck, TriangleAlert } from "lucide-react";
 
-import { DASHBOARD_MESSAGES, MANAGER_DASHBOARD_MESSAGES } from "@/constants";
+import { DASHBOARD_MESSAGES, MANAGER_DASHBOARD_MESSAGES, MANAGER_MESSAGES } from "@/constants";
 import { cn } from "@/lib/utils";
 import { formatShortDate } from "@/utils/date.util";
 
@@ -24,7 +24,7 @@ const ReviewStatePill = ({ lateCount }) => {
 const ManagerHero = ({ greeting, cycle, managerReviewDeadline, pendingCount, lateCount }) => {
   const summary =
     pendingCount === 0
-      ? MANAGER_DASHBOARD_MESSAGES.NOTHING_PENDING
+      ? MANAGER_MESSAGES.NOTHING_PENDING
       : MANAGER_DASHBOARD_MESSAGES.PENDING_COUNT(pendingCount);
 
   return (

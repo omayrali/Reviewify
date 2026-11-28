@@ -1,10 +1,10 @@
-import { MANAGER_DASHBOARD_MESSAGES } from "@/constants";
+import { MANAGER_DASHBOARD_MESSAGES, MANAGER_MESSAGES, REVIEW_STATUS } from "@/constants";
 
 const SEGMENTS = [
-  { key: "completed", color: "bg-emerald-500" },
-  { key: "selfSubmitted", color: "bg-sky-500" },
-  { key: "selfDraft", color: "bg-amber-400" },
-  { key: "notStarted", color: "bg-slate-300 dark:bg-slate-600" },
+  { key: "completed", status: REVIEW_STATUS.COMPLETED, color: "bg-emerald-500" },
+  { key: "selfSubmitted", status: REVIEW_STATUS.SELF_SUBMITTED, color: "bg-sky-500" },
+  { key: "selfDraft", status: REVIEW_STATUS.SELF_DRAFT, color: "bg-amber-400" },
+  { key: "notStarted", status: REVIEW_STATUS.NOT_STARTED, color: "bg-slate-300 dark:bg-slate-600" },
 ];
 
 const getPercent = (count, total) => {
@@ -33,11 +33,11 @@ const TeamProgressCard = ({ team }) => {
           </div>
 
           <ul className="mt-5 flex flex-col gap-3">
-            {SEGMENTS.map(({ key, color }) => (
+            {SEGMENTS.map(({ key, status, color }) => (
               <li key={key} className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex items-center gap-2">
                   <span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />
-                  {MANAGER_DASHBOARD_MESSAGES.TEAM_LABELS[key]}
+                  {MANAGER_MESSAGES.STATUS_LABELS[status]}
                 </span>
                 <span className="font-medium tabular-nums">{team[key]}</span>
               </li>

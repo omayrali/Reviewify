@@ -13,12 +13,16 @@ import Spinner from "@/components/common/Spinner";
 import StateMessage from "@/components/common/StateMessage";
 import StatusChip from "@/components/common/StatusChip";
 import TextAreaField from "@/components/common/TextAreaField";
+import BackLink from "@/components/manager/BackLink";
 import { Button } from "@/components/ui/button";
 import {
   ASSESSMENT_STATUS,
   ASSESSMENT_TEXT_MAX_LENGTH,
+  MANAGER_MESSAGES,
   MANAGER_REVIEW_MESSAGES,
+  managerReviewGoalsPath,
   RATING_LABELS,
+  ROUTES,
   SCORE_VALUES,
 } from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
@@ -153,7 +157,7 @@ const SelfAssessmentSection = ({ reviewId, criteria, selfAssessment }) => {
       <div className="flex flex-col gap-6">
         {isSubmitted && (
           <p className="text-sm text-muted-foreground">
-            {MANAGER_REVIEW_MESSAGES.SELF_SUBMITTED_ON(formatShortDate(selfAssessment.submittedAt))}
+            {MANAGER_REVIEW_MESSAGES.SUBMITTED_ON(formatShortDate(selfAssessment.submittedAt))}
           </p>
         )}
         <ScoresTable
@@ -172,7 +176,7 @@ const SelfAssessmentSection = ({ reviewId, criteria, selfAssessment }) => {
 const GoalsSection = ({ reviewId, goals }) => {
   const action = (
     <Button asChild variant="outline" className="h-10 rounded-band">
-      <Link to={`/manager/reviews/${reviewId}/goals`}>{MANAGER_REVIEW_MESSAGES.OPEN_GOALS}</Link>
+      <Link to={managerReviewGoalsPath(reviewId)}>{MANAGER_REVIEW_MESSAGES.OPEN_GOALS}</Link>
     </Button>
   );
 
@@ -188,7 +192,7 @@ const GoalsSection = ({ reviewId, goals }) => {
               <div>
                 <p className="text-sm font-medium text-foreground">{goal.title}</p>
                 <p className="text-sm text-muted-foreground">
-                  {MANAGER_REVIEW_MESSAGES.GOAL_VERIFIED(verified, goal.subGoals.length)}
+                  {MANAGER_MESSAGES.SUB_GOALS_VERIFIED(verified, goal.subGoals.length)}
                 </p>
               </div>
               <GoalStatusChip status={goal.status} />
@@ -396,8 +400,8 @@ const ManagerReviewPage = () => {
         <StateMessage
           className="mt-8"
           icon={FileSearch}
-          title={MANAGER_REVIEW_MESSAGES.REVIEW_NOT_FOUND_TITLE}
-          description={MANAGER_REVIEW_MESSAGES.REVIEW_NOT_FOUND_TEXT}
+          title={MANAGER_MESSAGES.REVIEW_NOT_FOUND_TITLE}
+          description={MANAGER_MESSAGES.REVIEW_NOT_FOUND_TEXT}
         />
       );
     }
@@ -425,6 +429,7 @@ const ManagerReviewPage = () => {
 
   return (
     <div>
+      <BackLink to={ROUTES.MANAGER_REVIEWS}>{MANAGER_MESSAGES.BACK_TO_REVIEWS}</BackLink>
       <PageHeader title={data ? data.employee.fullName : ""} description={getDescription(data)} />
       {renderBody()}
     </div>

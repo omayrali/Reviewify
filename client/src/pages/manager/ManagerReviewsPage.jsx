@@ -8,9 +8,14 @@ import SectionCard from "@/components/common/SectionCard";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
 import StatusChip from "@/components/common/StatusChip";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MANAGER_DASHBOARD_MESSAGES, MANAGER_REVIEW_MESSAGES, PAGE_TITLES, STATE_MESSAGES } from "@/constants";
+import {
+  MANAGER_MESSAGES,
+  MANAGER_REVIEW_MESSAGES,
+  managerReviewPath,
+  PAGE_TITLES,
+  STATE_MESSAGES,
+} from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
 import { getPendingReviews } from "@/services/review-reporting.service";
 import { isNotFoundError } from "@/utils/api.util";
@@ -43,25 +48,16 @@ const ReviewRow = ({ item }) => {
     <tr className="border-t">
       <td className="py-3 pr-4">
         <div className="flex items-center gap-2">
-          <Link to={`/manager/reviews/${reviewId}`} className="font-medium text-foreground hover:underline">
+          <Link to={managerReviewPath(reviewId)} className="font-medium text-primary hover:underline">
             {employee.fullName}
           </Link>
-          {isLate && <StatusChip tone="red">{MANAGER_REVIEW_MESSAGES.LATE}</StatusChip>}
+          {isLate && <StatusChip tone="red">{MANAGER_MESSAGES.LATE}</StatusChip>}
         </div>
       </td>
-      <td className="py-3 pr-4">
-        {employee.department ? employee.department.name : MANAGER_REVIEW_MESSAGES.NO_DEPARTMENT}
-      </td>
-      <td className="py-3 pr-4">{MANAGER_DASHBOARD_MESSAGES.STATUS_LABELS[status]}</td>
+      <td className="py-3 pr-4">{employee.department ? employee.department.name : MANAGER_MESSAGES.NO_VALUE}</td>
+      <td className="py-3 pr-4">{MANAGER_MESSAGES.STATUS_LABELS[status]}</td>
       <td className="py-3 pr-4">{getSelfText(selfSubmittedAt)}</td>
-      <td className="py-3 pr-4">{MANAGER_REVIEW_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}</td>
-      <td className="py-3">
-        <div className="flex justify-end">
-          <Button asChild variant="outline" size="sm">
-            <Link to={`/manager/reviews/${reviewId}/goals`}>{MANAGER_REVIEW_MESSAGES.MANAGE_GOALS}</Link>
-          </Button>
-        </div>
-      </td>
+      <td className="py-3">{MANAGER_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}</td>
     </tr>
   );
 };
@@ -99,8 +95,8 @@ const ManagerReviewsPage = () => {
       return (
         <StateMessage
           icon={CircleCheck}
-          title={MANAGER_REVIEW_MESSAGES.EMPTY_TITLE}
-          description={MANAGER_REVIEW_MESSAGES.EMPTY_TEXT}
+          title={MANAGER_MESSAGES.ALL_REVIEWED}
+          description={MANAGER_MESSAGES.NOTHING_PENDING}
         />
       );
     }
@@ -138,14 +134,11 @@ const ManagerReviewsPage = () => {
               <table className="w-full text-left text-sm">
                 <thead className="text-muted-foreground">
                   <tr>
-                    <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.EMPLOYEE_COLUMN}</th>
-                    <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.DEPARTMENT_COLUMN}</th>
-                    <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.STATUS_COLUMN}</th>
+                    <th className="pb-3 font-medium">{MANAGER_MESSAGES.EMPLOYEE_COLUMN}</th>
+                    <th className="pb-3 font-medium">{MANAGER_MESSAGES.DEPARTMENT_COLUMN}</th>
+                    <th className="pb-3 font-medium">{MANAGER_MESSAGES.STATUS_COLUMN}</th>
                     <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.SELF_COLUMN}</th>
                     <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.GOALS_COLUMN}</th>
-                    <th className="pb-3 font-medium">
-                      <span className="sr-only">{MANAGER_REVIEW_MESSAGES.ACTIONS_COLUMN}</span>
-                    </th>
                   </tr>
                 </thead>
                 <tbody>

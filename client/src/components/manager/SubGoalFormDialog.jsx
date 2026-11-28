@@ -5,7 +5,7 @@ import FormField from "@/components/common/FormField";
 import Spinner from "@/components/common/Spinner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { GOAL_TITLE_MAX_LENGTH, GOAL_VERIFICATION_MESSAGES } from "@/constants";
+import { GOAL_TITLE_MAX_LENGTH, GOAL_VERIFICATION_MESSAGES, MANAGER_MESSAGES } from "@/constants";
 import { subGoalSchema } from "@/schemas/goal.schema";
 import { addSubGoal, updateSubGoal } from "@/services/goal.service";
 import { getErrorMessage } from "@/utils/api.util";
@@ -43,7 +43,7 @@ const SubGoalFormDialog = ({ goalId, subGoal, onClose, onSaved }) => {
         <form noValidate onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
           <DialogHeader>
             <DialogTitle className="text-lg">
-              {isEditing ? GOAL_VERIFICATION_MESSAGES.RENAME_SUB_GOAL_TITLE : GOAL_VERIFICATION_MESSAGES.ADD_SUB_GOAL_TITLE}
+              {isEditing ? GOAL_VERIFICATION_MESSAGES.RENAME_SUB_GOAL_TITLE : GOAL_VERIFICATION_MESSAGES.ADD_SUB_GOAL}
             </DialogTitle>
           </DialogHeader>
 
@@ -67,11 +67,11 @@ const SubGoalFormDialog = ({ goalId, subGoal, onClose, onSaved }) => {
               disabled={formik.isSubmitting}
               className="h-10 rounded-band"
             >
-              {GOAL_VERIFICATION_MESSAGES.CANCEL}
+              {MANAGER_MESSAGES.CANCEL}
             </Button>
             <Button type="submit" disabled={formik.isSubmitting || !formik.dirty} className="h-10 rounded-band">
               {formik.isSubmitting && <Spinner className="size-4" />}
-              {formik.isSubmitting ? GOAL_VERIFICATION_MESSAGES.SAVING_GOAL : GOAL_VERIFICATION_MESSAGES.SAVE_GOAL}
+              {formik.isSubmitting ? GOAL_VERIFICATION_MESSAGES.SAVING : GOAL_VERIFICATION_MESSAGES.SAVE_GOAL}
             </Button>
           </DialogFooter>
         </form>

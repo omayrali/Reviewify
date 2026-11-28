@@ -8,17 +8,18 @@ import ErrorState from "@/components/common/ErrorState";
 import PageHeader from "@/components/common/PageHeader";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
+import BackLink from "@/components/manager/BackLink";
 import GoalFormDialog from "@/components/manager/GoalFormDialog";
 import GoalVerificationCard from "@/components/manager/GoalVerificationCard";
 import SubGoalFormDialog from "@/components/manager/SubGoalFormDialog";
 import { Button } from "@/components/ui/button";
-import { GOAL_VERIFICATION_MESSAGES } from "@/constants";
+import { GOAL_VERIFICATION_MESSAGES, MANAGER_MESSAGES, managerReviewPath } from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
 import { deleteGoal, deleteSubGoal, listGoals, setManagerOutcome } from "@/services/goal.service";
 import { getReviewDetails } from "@/services/review-reporting.service";
 import { getErrorMessage, isNotFoundError } from "@/utils/api.util";
 
-const loadGoalVerification = async (reviewId) => {
+const loadGoals = async (reviewId) => {
   const [details, goals] = await Promise.all([getReviewDetails(reviewId), listGoals(reviewId)]);
 
   return { employee: details.employee, goals };
@@ -31,7 +32,7 @@ const countSubGoals = (goals) => {
   return { verified, total: subGoals.length };
 };
 
-const GoalVerificationSkeleton = () => {
+const GoalsSkeleton = () => {
   return (
     <div className="mt-8 flex flex-col gap-6">
       <Skeleton className="h-72 rounded-card" />
@@ -40,9 +41,9 @@ const GoalVerificationSkeleton = () => {
   );
 };
 
-const GoalVerificationPage = () => {
+const ManagerGoalsPage = () => {
   const { reviewId } = useParams();
-  const load = useCallback(() => loadGoalVerification(reviewId), [reviewId]);
+  const load = useCallback(() => loadGoals(reviewId), [reviewId]);
   const { data, error, isLoading, reload, setData } = useApiData(load);
   const [savingSubGoalId, setSavingSubGoalId] = useState(null);
   const [isGoalFormOpen, setIsGoalFormOpen] = useState(false);
@@ -121,8 +122,7 @@ const GoalVerificationPage = () => {
 
     try {
       const updatedGoal = await setManagerOutcome({ goalId, subGoalId, outcome, comment });
-      const goals = data.goals.map((goal) => (goal.id === updatedGoal.id ? updatedGoal : goal));
-      setData({ ...data, goals });
+      replaceGoal(updatedGoal);
       toast.success(GOAL_VERIFICATION_MESSAGES.SAVED);
     } catch (saveError) {
       toast.error(getErrorMessage(saveError));
@@ -140,7 +140,7 @@ const GoalVerificationPage = () => {
 
   const renderBody = () => {
     if (isLoading) {
-      return <GoalVerificationSkeleton />;
+      return <GoalsSkeleton />;
     }
 
     if (isNotFoundError(error)) {
@@ -148,8 +148,8 @@ const GoalVerificationPage = () => {
         <StateMessage
           className="mt-8"
           icon={FileSearch}
-          title={GOAL_VERIFICATION_MESSAGES.REVIEW_NOT_FOUND_TITLE}
-          description={GOAL_VERIFICATION_MESSAGES.REVIEW_NOT_FOUND_TEXT}
+          title={MANAGER_MESSAGES.REVIEW_NOT_FOUND_TITLE}
+          description={MANAGER_MESSAGES.REVIEW_NOT_FOUND_TEXT}
         />
       );
     }
@@ -205,6 +205,7 @@ const GoalVerificationPage = () => {
 
   return (
     <div>
+      <BackLink to={managerReviewPath(reviewId)}>{MANAGER_MESSAGES.BACK_TO_REVIEW}</BackLink>
       <PageHeader
         title={GOAL_VERIFICATION_MESSAGES.PAGE_TITLE}
         description={getDescription()}
@@ -234,7 +235,7 @@ const GoalVerificationPage = () => {
         description={deletingGoal ? GOAL_VERIFICATION_MESSAGES.DELETE_GOAL_TEXT(deletingGoal.title) : ""}
         confirmLabel={GOAL_VERIFICATION_MESSAGES.DELETE}
         busyLabel={GOAL_VERIFICATION_MESSAGES.DELETING}
-        cancelLabel={GOAL_VERIFICATION_MESSAGES.CANCEL}
+        cancelLabel={MANAGER_MESSAGES.CANCEL}
         isBusy={isDeleting}
         onConfirm={handleDeleteGoal}
       />
@@ -248,7 +249,7 @@ const GoalVerificationPage = () => {
         description={deletingSubGoal ? GOAL_VERIFICATION_MESSAGES.DELETE_SUB_GOAL_TEXT(deletingSubGoal.subGoal.title) : ""}
         confirmLabel={GOAL_VERIFICATION_MESSAGES.DELETE}
         busyLabel={GOAL_VERIFICATION_MESSAGES.DELETING}
-        cancelLabel={GOAL_VERIFICATION_MESSAGES.CANCEL}
+        cancelLabel={MANAGER_MESSAGES.CANCEL}
         isBusy={isDeleting}
         onConfirm={handleDeleteSubGoal}
       />
@@ -256,4 +257,4 @@ const GoalVerificationPage = () => {
   );
 };
 
-export default GoalVerificationPage;
+export default ManagerGoalsPage;

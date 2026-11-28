@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  MANAGER_MESSAGES,
   MANAGER_REOPEN_MESSAGES,
   MANAGER_REOPEN_PAGE_LIMIT,
   PAGE_TITLES,
@@ -38,9 +39,9 @@ import { formatShortDate } from "@/utils/date.util";
 const SELECT_CLASS = "h-12 w-full rounded-band border border-input bg-card px-3.5 text-[15px]";
 
 const STATUS_OPTIONS = [
-  { value: REOPEN_STATUS.PENDING, label: MANAGER_REOPEN_MESSAGES.STATUS_PENDING },
-  { value: REOPEN_STATUS.APPROVED, label: MANAGER_REOPEN_MESSAGES.STATUS_APPROVED },
-  { value: REOPEN_STATUS.REJECTED, label: MANAGER_REOPEN_MESSAGES.STATUS_REJECTED },
+  { value: REOPEN_STATUS.PENDING, label: REOPEN_STATUS_CHIPS[REOPEN_STATUS.PENDING].label },
+  { value: REOPEN_STATUS.APPROVED, label: REOPEN_STATUS_CHIPS[REOPEN_STATUS.APPROVED].label },
+  { value: REOPEN_STATUS.REJECTED, label: REOPEN_STATUS_CHIPS[REOPEN_STATUS.REJECTED].label },
   { value: "", label: MANAGER_REOPEN_MESSAGES.STATUS_ALL },
 ];
 
@@ -50,7 +51,7 @@ const loadRequests = ({ status, page }) => {
 
 const formatDateOrDash = (date) => {
   if (!date) {
-    return MANAGER_REOPEN_MESSAGES.NO_VALUE;
+    return MANAGER_MESSAGES.NO_VALUE;
   }
 
   return formatShortDate(date);
@@ -86,7 +87,7 @@ const ApproveDialog = ({ request, onClose, onApproved }) => {
             id="newDeadline"
             name="newDeadline"
             type="date"
-            label={MANAGER_REOPEN_MESSAGES.NEW_DEADLINE_LABEL}
+            label={MANAGER_REOPEN_MESSAGES.NEW_DEADLINE}
             value={formik.values.newDeadline}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
@@ -102,7 +103,7 @@ const ApproveDialog = ({ request, onClose, onApproved }) => {
               disabled={formik.isSubmitting}
               className="h-10 rounded-band"
             >
-              {MANAGER_REOPEN_MESSAGES.CANCEL}
+              {MANAGER_MESSAGES.CANCEL}
             </Button>
             <Button type="submit" disabled={formik.isSubmitting} className="h-10 rounded-band">
               {formik.isSubmitting && <Spinner className="size-4" />}
@@ -218,14 +219,14 @@ const ManagerReopenRequestsPage = () => {
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground">
               <tr>
-                <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.EMPLOYEE_COLUMN}</th>
+                <th className="pb-3 font-medium">{MANAGER_MESSAGES.EMPLOYEE_COLUMN}</th>
                 <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.REASON_COLUMN}</th>
                 <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.REQUESTED_COLUMN}</th>
-                <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.STATUS_COLUMN}</th>
-                <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.NEW_DEADLINE_COLUMN}</th>
+                <th className="pb-3 font-medium">{MANAGER_MESSAGES.STATUS_COLUMN}</th>
+                <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.NEW_DEADLINE}</th>
                 <th className="pb-3 font-medium">{MANAGER_REOPEN_MESSAGES.DECIDED_COLUMN}</th>
                 <th className="pb-3 font-medium">
-                  <span className="sr-only">{MANAGER_REOPEN_MESSAGES.ACTIONS_COLUMN}</span>
+                  <span className="sr-only">{MANAGER_MESSAGES.ACTIONS_COLUMN}</span>
                 </th>
               </tr>
             </thead>
@@ -300,7 +301,7 @@ const ManagerReopenRequestsPage = () => {
         description={rejectingRequest ? MANAGER_REOPEN_MESSAGES.REJECT_TEXT(rejectingRequest.employee.fullName) : ""}
         confirmLabel={MANAGER_REOPEN_MESSAGES.REJECT}
         busyLabel={MANAGER_REOPEN_MESSAGES.REJECTING}
-        cancelLabel={MANAGER_REOPEN_MESSAGES.CANCEL}
+        cancelLabel={MANAGER_MESSAGES.CANCEL}
         isBusy={isRejecting}
         onConfirm={handleReject}
       />

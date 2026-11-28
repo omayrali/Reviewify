@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import { MANAGER_DASHBOARD_MESSAGES } from "@/constants";
+import { MANAGER_DASHBOARD_MESSAGES, MANAGER_MESSAGES, managerReviewPath, ROUTES } from "@/constants";
 import { formatShortDate } from "@/utils/date.util";
 
 const PREVIEW_LIMIT = 5;
@@ -19,23 +19,23 @@ const PendingReviewRow = ({ item }) => {
   return (
     <li>
       <Link
-        to={`/manager/reviews/${reviewId}`}
+        to={managerReviewPath(reviewId)}
         className="flex flex-col gap-1 rounded-lg px-3 py-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="flex items-center justify-between gap-3">
           <span className="font-medium">{employee.fullName}</span>
           {isLate && (
             <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
-              {MANAGER_DASHBOARD_MESSAGES.LATE_BADGE}
+              {MANAGER_MESSAGES.LATE}
             </span>
           )}
         </span>
         <span className="text-sm text-muted-foreground">
-          {employee.department.name}. {MANAGER_DASHBOARD_MESSAGES.STATUS_LABELS[status]}.
+          {employee.department.name}. {MANAGER_MESSAGES.STATUS_LABELS[status]}.
         </span>
         <span className="text-sm text-muted-foreground">
           {getSelfAssessmentText(selfSubmittedAt)}.{" "}
-          {MANAGER_DASHBOARD_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}.
+          {MANAGER_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}.
         </span>
       </Link>
     </li>
@@ -48,10 +48,15 @@ const PendingReviewsCard = ({ items }) => {
 
   return (
     <section className="h-full rounded-card border border-border bg-card p-6">
-      <h2 className="text-lg font-semibold">{MANAGER_DASHBOARD_MESSAGES.PENDING_TITLE}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{MANAGER_DASHBOARD_MESSAGES.PENDING_TITLE}</h2>
+        <Link to={ROUTES.MANAGER_REVIEWS} className="text-sm font-medium text-primary hover:underline">
+          {MANAGER_MESSAGES.VIEW_ALL}
+        </Link>
+      </div>
 
       {items.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">{MANAGER_DASHBOARD_MESSAGES.PENDING_EMPTY}</p>
+        <p className="mt-4 text-sm text-muted-foreground">{MANAGER_MESSAGES.ALL_REVIEWED}</p>
       ) : (
         <>
           <ul className="-mx-3 mt-3 flex flex-col">
