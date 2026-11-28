@@ -8,6 +8,7 @@ import SectionCard from "@/components/common/SectionCard";
 import Skeleton from "@/components/common/Skeleton";
 import StateMessage from "@/components/common/StateMessage";
 import StatusChip from "@/components/common/StatusChip";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MANAGER_DASHBOARD_MESSAGES, MANAGER_REVIEW_MESSAGES, PAGE_TITLES, STATE_MESSAGES } from "@/constants";
 import { useApiData } from "@/hooks/useApiData";
@@ -53,7 +54,14 @@ const ReviewRow = ({ item }) => {
       </td>
       <td className="py-3 pr-4">{MANAGER_DASHBOARD_MESSAGES.STATUS_LABELS[status]}</td>
       <td className="py-3 pr-4">{getSelfText(selfSubmittedAt)}</td>
-      <td className="py-3">{MANAGER_REVIEW_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}</td>
+      <td className="py-3 pr-4">{MANAGER_REVIEW_MESSAGES.GOALS_ACHIEVED(goalsSummary.achieved, goalsSummary.total)}</td>
+      <td className="py-3">
+        <div className="flex justify-end">
+          <Button asChild variant="outline" size="sm">
+            <Link to={`/manager/reviews/${reviewId}/goals`}>{MANAGER_REVIEW_MESSAGES.MANAGE_GOALS}</Link>
+          </Button>
+        </div>
+      </td>
     </tr>
   );
 };
@@ -135,6 +143,9 @@ const ManagerReviewsPage = () => {
                     <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.STATUS_COLUMN}</th>
                     <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.SELF_COLUMN}</th>
                     <th className="pb-3 font-medium">{MANAGER_REVIEW_MESSAGES.GOALS_COLUMN}</th>
+                    <th className="pb-3 font-medium">
+                      <span className="sr-only">{MANAGER_REVIEW_MESSAGES.ACTIONS_COLUMN}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

@@ -46,6 +46,8 @@ export const MANAGER_REVIEW_MESSAGES = Object.freeze({
   STATUS_COLUMN: "Status",
   SELF_COLUMN: "Self-assessment",
   GOALS_COLUMN: "Goals achieved",
+  ACTIONS_COLUMN: "Actions",
+  MANAGE_GOALS: "Manage goals",
   NOT_SUBMITTED: "Not submitted",
   NO_DEPARTMENT: "—",
   GOALS_ACHIEVED: (achieved, total) => `${achieved} of ${total}`,
