@@ -22,6 +22,16 @@ export const getReviewDetails = async (reviewId) => {
   return getResponseData(response);
 };
 
+export const submitManagerReview = async (reviewId, { ratings, overallRating, comments }) => {
+  const response = await apiClient.post(REVIEW_REPORTING_ENDPOINTS.REVIEW_DETAILS(reviewId), {
+    ratings,
+    overallRating,
+    comments,
+  });
+
+  return getResponseData(response);
+};
+
 export const getCompletionReport = async (cycleId) => {
   const response = await apiClient.get(REVIEW_REPORTING_ENDPOINTS.COMPLETION_REPORT, {
     params: { cycleId },

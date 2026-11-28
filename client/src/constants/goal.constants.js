@@ -26,10 +26,4 @@ export const OUTCOME_OPTIONS = Object.freeze([
   { value: OUTCOME.NOT_ACHIEVED, label: "Not achieved", tone: "red", icon: X },
 ]);
 
-export const NOT_MARKED_CHIP = Object.freeze({
-  label: "Not marked",
-  tone: "neutral",
-  icon: null,
-});
-
 export const GOALS_PAGE_LIMIT = 100;

@@ -6,6 +6,8 @@ export const SHELL_MESSAGES = Object.freeze({
   LOG_OUT: "Log out",
   SETTINGS: "Settings",
   MENU: "Menu",
+  MY_TEAM: "My team",
+  MY_REVIEW: "My review",
   BREADCRUMB: "Breadcrumb",
 });
 

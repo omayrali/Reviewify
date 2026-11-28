@@ -1,11 +1,13 @@
-import { NAV_ITEMS, SHELL_MESSAGES } from "@/constants";
+import { NAV_ITEMS, ROLE_HOME_ROUTES, SHELL_MESSAGES } from "@/constants";
+import { cn } from "@/lib/utils";
 
 import AppLogo from "./AppLogo";
 import NavItem from "./NavItem";
 import SidebarUser from "./SidebarUser";
 
 const SideNav = ({ role, user, onLogout, onNavigate }) => {
-  const items = NAV_ITEMS[role] ?? [];
+  const sections = NAV_ITEMS[role] ?? [];
+  const homePath = ROLE_HOME_ROUTES[role];
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-nav px-3 py-6">
@@ -16,13 +18,16 @@ const SideNav = ({ role, user, onLogout, onNavigate }) => {
 
       <AppLogo onDark className="relative ml-3 h-8 self-start" />
 
-      <p className="relative mt-9 mb-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-nav-text/45 uppercase">
-        {SHELL_MESSAGES.MENU}
-      </p>
-
-      <nav aria-label={SHELL_MESSAGES.MAIN_NAVIGATION} className="relative flex flex-1 flex-col gap-0.5">
-        {items.map((item, index) => (
-          <NavItem key={item.path} {...item} isHome={index === 0} onNavigate={onNavigate} />
+      <nav aria-label={SHELL_MESSAGES.MAIN_NAVIGATION} className="relative flex flex-1 flex-col">
+        {sections.map((section, index) => (
+          <div key={section.title} className={cn("flex flex-col gap-0.5", index === 0 ? "mt-9" : "mt-6")}>
+            <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-nav-text/45 uppercase">
+              {section.title}
+            </p>
+            {section.items.map((item) => (
+              <NavItem key={item.path} {...item} isHome={item.path === homePath} onNavigate={onNavigate} />
+            ))}
+          </div>
         ))}
       </nav>
 

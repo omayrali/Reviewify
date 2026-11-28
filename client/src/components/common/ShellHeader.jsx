@@ -12,7 +12,9 @@ const findCurrentItem = (items, pathname) => {
 
 const ShellHeader = ({ role }) => {
   const { pathname } = useLocation();
-  const currentItem = findCurrentItem(NAV_ITEMS[role] ?? [], pathname);
+  const sections = NAV_ITEMS[role] ?? [];
+  const items = sections.flatMap((section) => section.items);
+  const currentItem = findCurrentItem(items, pathname);
   const isSettingsPage = pathname === ROLE_SETTINGS_ROUTES[role];
   const currentLabel = isSettingsPage ? PAGE_TITLES.SETTINGS : currentItem?.label;
 

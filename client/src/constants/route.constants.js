@@ -11,7 +11,9 @@ export const ROUTES = Object.freeze({
   EMPLOYEE_SETTINGS: "/employee/settings",
 
   MANAGER_HOME: "/manager",
-  MANAGER_GOAL_VERIFICATION: "/manager/reviews/:reviewId/goals",
+  MANAGER_TEAM: "/manager/team",
+  MANAGER_REVIEW: "/manager/reviews/:reviewId",
+  MANAGER_REVIEW_GOALS: "/manager/reviews/:reviewId/goals",
   MANAGER_REOPEN_REQUESTS: "/manager/reopen-requests",
   MANAGER_REVIEWS: "/manager/reviews",
   MANAGER_SETTINGS: "/manager/settings",
@@ -23,6 +25,14 @@ export const ROUTES = Object.freeze({
   HR_REPORTS: "/hr/reports",
   HR_SETTINGS: "/hr/settings",
 });
+
+export const managerReviewPath = (reviewId) => {
+  return ROUTES.MANAGER_REVIEW.replace(":reviewId", reviewId);
+};
+
+export const managerReviewGoalsPath = (reviewId) => {
+  return ROUTES.MANAGER_REVIEW_GOALS.replace(":reviewId", reviewId);
+};
 
 export const ROLE_HOME_ROUTES = Object.freeze({
   [ROLES.HR]: ROUTES.HR_HOME,
