@@ -4,6 +4,37 @@ export const actions = {
   getCycle: async ({ cycleId }) =>
     prisma.cycle.findUnique({ where: { id: cycleId } }),
 
+  getCycleParticipants: async ({ cycleId }) => {
+    const cycle = await prisma.cycle.findUnique({
+      where: { id: cycleId },
+      select: {
+        name: true,
+        selfAssessmentDeadline: true,
+        managerReviewDeadline: true,
+        endDate: true,
+        reviews: { select: { id: true, employeeId: true, managerId: true } },
+      },
+    });
+
+    if (!cycle) {
+      return null;
+    }
+
+    return {
+      cycle: {
+        name: cycle.name,
+        selfAssessmentDeadline: cycle.selfAssessmentDeadline,
+        managerReviewDeadline: cycle.managerReviewDeadline,
+        endDate: cycle.endDate,
+      },
+      reviews: cycle.reviews.map((review) => ({
+        reviewId: review.id,
+        employeeId: review.employeeId,
+        managerId: review.managerId,
+      })),
+    };
+  },
+
   getReviewContext: async ({ reviewId }) => {
     const review = await prisma.review.findUnique({
       where: { id: reviewId },
