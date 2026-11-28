@@ -19,7 +19,7 @@ const PendingReviewRow = ({ item }) => {
   return (
     <li>
       <Link
-        to={`/manager/reviews/${reviewId}/goals`}
+        to={`/manager/reviews/${reviewId}`}
         className="flex flex-col gap-1 rounded-lg px-3 py-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="flex items-center justify-between gap-3">

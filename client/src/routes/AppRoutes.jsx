@@ -16,6 +16,7 @@ import ReviewCyclesPage from "@/pages/hr/ReviewCyclesPage";
 import GoalVerificationPage from "@/pages/manager/GoalVerificationPage";
 import ManagerDashboardPage from "@/pages/manager/ManagerDashboardPage";
 import ManagerReopenRequestsPage from "@/pages/manager/ManagerReopenRequestsPage";
+import ManagerReviewPage from "@/pages/manager/ManagerReviewPage";
 import ManagerReviewsPage from "@/pages/manager/ManagerReviewsPage";
 import SettingsPage from "@/pages/settings/SettingsPage";
 
@@ -37,6 +38,7 @@ const employeePages = [
 
 const managerPages = [
   { path: ROUTES.MANAGER_HOME, element: <ManagerDashboardPage /> },
+  { path: ROUTES.MANAGER_REVIEW, element: <ManagerReviewPage /> },
   { path: ROUTES.MANAGER_GOAL_VERIFICATION, element: <GoalVerificationPage /> },
   { path: ROUTES.MANAGER_REOPEN_REQUESTS, element: <ManagerReopenRequestsPage /> },
   { path: ROUTES.MANAGER_REVIEWS, element: <ManagerReviewsPage /> },
