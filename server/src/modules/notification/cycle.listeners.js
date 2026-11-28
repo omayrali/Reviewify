@@ -31,11 +31,12 @@ const notifyEveryone = async (participants, email, data) => {
   }
 };
 
-const onAccountCreated = async ({ employeeId }) => {
+const onAccountCreated = async ({ employeeId, password }) => {
   await notify({
     recipientId: employeeId,
     type: NOTIFICATION_TYPE.ACCOUNT_CREATED,
     email: NOTIFICATION_EMAILS.ACCOUNT_CREATED,
+    data: { password },
   });
 };
 

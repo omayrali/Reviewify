@@ -65,12 +65,13 @@ export const NOTIFICATION_EMAILS = Object.freeze({
     `,
   }),
 
-  ACCOUNT_CREATED: ({ name }) => ({
+  ACCOUNT_CREATED: ({ name, password }) => ({
     subject: "Your Reviewify account is ready",
     html: `
       <p>Hi ${name},</p>
       <p>Your Reviewify account has been created.</p>
       <p>Sign in with your email address to get started.</p>
+      <p>Your temporary password is: <strong>${password}</strong></p>
     `,
   }),
 
