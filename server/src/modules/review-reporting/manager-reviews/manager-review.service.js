@@ -41,7 +41,6 @@ export const findCycle = async (cycleId) => {
   return activeCycle;
 };
 
-
 const countAchievedGoals = (goals) => {
   return goals.filter((goal) => goal.status === GOAL_STATUS.ACHIEVED).length;
 };
@@ -167,11 +166,13 @@ const assertRatingsMatchCriteria = (criteria, ratings) => {
   }
 
   const missingCriteria = criteria.filter(
-    (criterion) => !ratedIds.includes(criterion.id)
+    (criterion) => !ratedIds.includes(criterion.id),
   );
   if (missingCriteria.length > 0) {
     const names = missingCriteria.map((criterion) => criterion.name).join(", ");
-    throw new BadRequestException(`${SELF_ASSESSMENT_MESSAGES.MISSING_RATINGS}: ${names}`);
+    throw new BadRequestException(
+      `${SELF_ASSESSMENT_MESSAGES.MISSING_RATINGS}: ${names}`,
+    );
   }
 };
 
@@ -228,7 +229,7 @@ export const submitReview = async ({
     message: ACTIVITY_MESSAGES.MANAGER_REVIEW_SUBMITTED,
   });
 
-  emitEvent(EVENTS.MANAGER_REVIEW_SUBMITTED, {
+  await emitEvent(EVENTS.MANAGER_REVIEW_SUBMITTED, {
     reviewId,
     employeeId: context.review.employeeId,
   });

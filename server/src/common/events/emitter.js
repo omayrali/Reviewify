@@ -1,6 +1,9 @@
 import { EventEmitter } from "node:events";
 
-import { EventBridgeClient, PutEventsCommand } from "@aws-sdk/client-eventbridge";
+import {
+  EventBridgeClient,
+  PutEventsCommand,
+} from "@aws-sdk/client-eventbridge";
 
 import { EVENT_SOURCE } from "../constants/index.js";
 import { serverLogger } from "../utils/logger.util.js";
@@ -46,10 +49,16 @@ const publishToEventBridge = async (name, payload) => {
     );
 
     if (result.FailedEntryCount > 0) {
-      serverLogger.error({ event: name, entries: result.Entries }, "EventBridge rejected the event");
+      serverLogger.error(
+        { event: name, entries: result.Entries },
+        "EventBridge rejected the event",
+      );
     }
   } catch (err) {
-    serverLogger.error({ err, event: name }, "Failed to publish event to EventBridge");
+    serverLogger.error(
+      { err, event: name },
+      "Failed to publish event to EventBridge",
+    );
   }
 };
 
@@ -57,7 +66,8 @@ export const emitEvent = async (name, payload) => {
   if (process.env.EVENT_BUS === "eventbridge") {
     return publishToEventBridge(name, payload);
   }
-  return runLocalListeners(name, payload);
+
+  runLocalListeners(name, payload);
 };
 
 export const runLocalEvent = runLocalListeners;

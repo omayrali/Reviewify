@@ -541,7 +541,7 @@ export const extendDeadlines = async ({
     message: ACTIVITY_MESSAGES.CYCLE_DEADLINES_EXTENDED,
   });
 
-  emitEvent(EVENTS.CYCLE_DEADLINES_EXTENDED, { cycleId });
+  await emitEvent(EVENTS.CYCLE_DEADLINES_EXTENDED, { cycleId });
 
   return findCycle(cycleId);
 };
@@ -591,7 +591,7 @@ export const activateCycle = async ({ cycleId, actorId }) => {
     message: ACTIVITY_MESSAGES.CYCLE_ACTIVATED,
   });
 
-  emitEvent(EVENTS.CYCLE_ACTIVATED, { cycleId });
+  await emitEvent(EVENTS.CYCLE_ACTIVATED, { cycleId });
 
   const activatedCycle = await findCycle(cycleId);
 
@@ -623,7 +623,7 @@ export const closeCycle = async ({ cycleId, actorId }) => {
     message: ACTIVITY_MESSAGES.CYCLE_CLOSED,
   });
 
-  emitEvent(EVENTS.CYCLE_CLOSED, { cycleId });
+  await emitEvent(EVENTS.CYCLE_CLOSED, { cycleId });
 
   const closedCycle = await findCycle(cycleId);
 

@@ -190,7 +190,7 @@ export const createEmployee = async ({
     message: ACTIVITY_MESSAGES.EMPLOYEE_CREATED,
   });
 
-  emitEvent(EVENTS.ACCOUNT_CREATED, {
+  await emitEvent(EVENTS.ACCOUNT_CREATED, {
     employeeId: employee.id,
     email: employee.email,
     fullName: employee.fullName,
@@ -293,7 +293,7 @@ export const deactivateEmployee = async ({ user, employeeId }) => {
     message: ACTIVITY_MESSAGES.EMPLOYEE_DEACTIVATED,
   });
 
-  emitEvent(EVENTS.ACCOUNT_DEACTIVATED, {
+  await emitEvent(EVENTS.ACCOUNT_DEACTIVATED, {
     employeeId: employee.id,
     email: employee.email,
     fullName: employee.fullName,
@@ -322,7 +322,7 @@ export const reactivateEmployee = async ({ user, employeeId }) => {
 
   await syncActiveCycleReview({ employeeId, actorId: user.id });
 
-  emitEvent(EVENTS.ACCOUNT_REACTIVATED, {
+  await emitEvent(EVENTS.ACCOUNT_REACTIVATED, {
     employeeId: employee.id,
     email: employee.email,
     fullName: employee.fullName,
